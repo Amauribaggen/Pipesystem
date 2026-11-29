@@ -501,8 +501,8 @@ ${extraGlossario(GLOSSARIO_EXTRA[x.id])}
       const outros = D.CMPS.filter(x => x.id !== c.id);
       const body = `      <div class="sheet__head"><div><p class="eyebrow">Comparativo · ${esc(c.tema)}</p><h1 id="sheetTitle" class="page__title">${esc(c.titulo)}</h1></div></div>
       ${D.revisaoHTML({})}
-      ${D.comparativoHTML(c, { page: true, uf: 'SC', erros: '/guias-praticos', cotacao: contato('Cotação de materiais', `Cotação (comparativo: ${c.titulo}): `) })}
-      <p class="cp-note">Custos em Santa Catarina. Na <a href="/guias-praticos">página de Guias práticos</a> você escolhe o estado.</p>
+      ${D.comparativoHTML(c, { page: true, uf: 'SP', erros: '/guias-praticos', cotacao: contato('Cotação de materiais', `Cotação (comparativo: ${c.titulo}): `) })}
+      <p class="cp-note">Custos em São Paulo. Na <a href="/guias-praticos">página de Guias práticos</a> você escolhe o estado.</p>
       <h2 class="page__h">Outros comparativos</h2>${links(outros.map(x => ['/comparativos/' + x.id, x.titulo]))}`;
       pages.push({ url: u, images: [], html: page({ url: u, body, wide: true, reviewed: D.revisaoData({}),
         title: titulo(`${c.titulo} Comparativo | PipeSystem`, `${c.titulo} | PipeSystem`, `${ateInterrogacao(c.titulo)} Comparativo | PipeSystem`, `${ateInterrogacao(c.titulo)} | PipeSystem`, `${ateDoisPontos(c.titulo)} — comparativo | PipeSystem`, `${ateDoisPontos(c.titulo)} | PipeSystem`, `${semParenteses(ateDoisPontos(c.titulo))} | PipeSystem`),

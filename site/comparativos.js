@@ -149,7 +149,7 @@ const CMP_FONTES = {
   api6d: ['API 6D — Válvulas para dutos (pipeline valves), incluindo esfera trunnion', 'https://www.api.org/products-and-services/standards', 'norma'],
   api608: ['API 608 — Válvulas esfera metálicas flangeadas, roscadas e de solda', 'https://www.api.org/products-and-services/standards', 'norma'],
   asmeB1634: ['ASME B16.34 — Válvulas flangeadas, roscadas e de solda: classes de pressão e temperatura', 'https://www.asme.org/codes-standards', 'norma'],
-  sinapi: ['Caixa Econômica Federal — SINAPI 10/2026, preços de insumos sem desoneração, Santa Catarina (base usada pelo Dimensionamento Inteligente do portal)', 'https://www.caixa.gov.br/site/Paginas/downloads.aspx#categoria_888', 'preco'],
+  sinapi: ['Caixa Econômica Federal — SINAPI 10/2026, preços de insumos sem desoneração, São Paulo (estado padrão do Dimensionamento Inteligente do portal)', 'https://www.caixa.gov.br/site/Paginas/downloads.aspx#categoria_888', 'preco'],
 };
 const CMP_KIND = { norma: 'norma', estudo: 'estudo', fab: 'ficha de fabricante', preco: 'preço', artigo: 'artigo técnico' };
 
@@ -835,7 +835,7 @@ function cmpCusto(c, uf) {
 // HTML de um comparativo. o.base: prefixo dos links do portal ('' no site; '' também nas páginas próprias)
 // o.uf: estado do custo · o.erros: link de Erros e patologias · as referências são numeradas dentro de cada comparativo
 function comparativoHTML(c, o = {}) {
-  const uf = o.uf || 'SC', h = o.page ? 'h2' : 'h4';
+  const uf = o.uf || 'SP', h = o.page ? 'h2' : 'h4';
   const ids = []; const num = id => { let k = ids.indexOf(id); if (k < 0) { ids.push(id); k = ids.length - 1; } return k + 1; };
   c.fontes.forEach(num);
   const esc = s => String(s).replace(/"/g, '&quot;');
@@ -1607,7 +1607,7 @@ typeof document !== 'undefined' && document.addEventListener('DOMContentLoaded',
   const corpo = (d, refaz = false) => {
     const b = d.querySelector('.cp-body'); if (b.childElementCount && !refaz) return;
     // custos de referência no estado já escolhido na lista de materiais (padrão SC)
-    let uf = 'SC';
+    let uf = 'SP';
     try { const s = localStorage.getItem('lmUf'); if (s && SINAPI_PRECOS.ufs.includes(s)) uf = s; } catch {}
     const c = byId[d.id.slice(4)];
     b.innerHTML = `${comparativoHTML(c, { uf, erros: '#gp-pats' })}

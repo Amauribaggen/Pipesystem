@@ -297,8 +297,9 @@
   drop.addEventListener('drop', e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) load(f); });
 
   const ufSel = $('lmValUf');
-  ufSel.innerHTML = '<option value="">Escolha o estado…</option>' + (window.lmatApi?.ufs() || []).map(([u, n]) => `<option value="${u}">${u} — ${n}</option>`).join('');
-  try { const s = localStorage.getItem('lmUf'); if (s) ufSel.value = s; } catch {}
+  ufSel.innerHTML = (window.lmatApi?.ufs() || []).map(([u, n]) => `<option value="${u}">${u} — ${n}</option>`).join('');
+  ufSel.value = 'SP';
+  try { const s = localStorage.getItem('lmUf'); if (s && [...ufSel.options].some(o => o.value === s)) ufSel.value = s; } catch {}
   ufSel.addEventListener('change', () => { try { localStorage.setItem('lmUf', ufSel.value); } catch {} render(); });
 
   $('lmValXlsx').addEventListener('click', () => {

@@ -1703,8 +1703,9 @@
     $('lmSinXlsx').textContent = `Baixar planilha com preços SINAPI — ${uf}`;
   }
   if (HAS_SINAPI) {
-    $('lmUf').innerHTML = '<option value="">Escolha o estado da obra…</option>' +
-      SINAPI_PRECOS.ufs.map(u => `<option value="${u}">${u} — ${UF_NOMES[u] || u}</option>`).join('');
+    // sempre há um estado escolhido (padrão: São Paulo), para os valores por grupo aparecerem logo com a lista
+    $('lmUf').innerHTML = SINAPI_PRECOS.ufs.map(u => `<option value="${u}">${u} — ${UF_NOMES[u] || u}</option>`).join('');
+    $('lmUf').value = 'SP';
     try { const s = localStorage.getItem('lmUf'); if (s && SINAPI_PRECOS.ufs.includes(s)) $('lmUf').value = s; } catch {}
     $('lmSinRef').textContent = `SINAPI ${SINAPI_PRECOS.ref}`;
     // data-base: mês de referência dos preços e data em que a Caixa publicou a edição
