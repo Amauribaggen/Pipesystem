@@ -21,7 +21,7 @@ const SINAPI_REGRAS = (() => {
   const galvCx = { // média de cotovelo 90°, tê e união
     '1/2': ['3455', '6294', '9883'], '3/4': ['3456', '6295', '9885'], '1': ['3472', '6323', '9886'], '1 1/4': ['3457', '6296', '9888'],
     '1 1/2': ['3458', '6297', '9884'], '2': ['3471', '6298', '9887'], '2 1/2': ['3470', '6299', '9889'], '3': ['3459', '6322', '9890'], '4': ['3469', '6300', '9891'] };
-  const retencao = { // válvula de retenção vertical de bronze; sem preço estadual na edição 09/2026 → média nacional de 05/2026
+  const retencao = { // válvula de retenção vertical de bronze; sem preço estadual nas edições 09 e 10/2026 → média nacional de 05/2026
     '1/2': '21092', '3/4': '10413', '1': '10418', '1 1/4': '10419', '1 1/2': '10416', '2': '10417', '2 1/2': '12657', '3': '10414', '4': '10415' };
   const retencaoNac = { '1 1/4': 182.54, '2': 306.42, '2 1/2': 491.01, '1': 121.68, '1 1/2': 210.30 };
   const esgoto = { 40: '9835', 50: '9838', 75: '9837', 100: '9836', 150: '20065', 200: '41930' };
@@ -29,7 +29,7 @@ const SINAPI_REGRAS = (() => {
   const caixaPE = { '500': '34637', '1.000': '34636', '1.500': '34639', '2.000': '34640', '3.000': '43977', '5.000': '37105', '10.000': '37106' };
   const orc = 'https://orcamentor.com/insumo/';
   const map = (tab, conv = INCH) => ({ by: Object.fromEntries(Object.entries(tab).map(([k, v]) => [conv(k), Array.isArray(v) ? { c: v } : v])), key: conv });
-  const ret = { ...map(retencao), fbBy: Object.fromEntries(Object.entries(retencaoNac).map(([k, v]) => [k, { v, fonte: 'SINAPI 05/2026, média nacional (sem preço estadual em 09/2026)', url: orc + retencao[k] + '/' }])) };
+  const ret = { ...map(retencao), fbBy: Object.fromEntries(Object.entries(retencaoNac).map(([k, v]) => [k, { v, fonte: 'SINAPI 05/2026, média nacional (sem preço estadual em 10/2026)', url: orc + retencao[k] + '/' }])) };
   const web = (v, fonte, url) => ({ v, fonte, url });
   // Importados sem preço no Brasil: US$ × PTAX venda × 2,5 (internação, impostos, logística e venda interna). Ao atualizar, troque a cotação e as datas.
   const USD = 5.5013, USD_DATA = '06/11/2026', COLETA = '08/11/2026';

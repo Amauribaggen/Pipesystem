@@ -149,7 +149,7 @@ const CMP_FONTES = {
   api6d: ['API 6D — Válvulas para dutos (pipeline valves), incluindo esfera trunnion', 'https://www.api.org/products-and-services/standards', 'norma'],
   api608: ['API 608 — Válvulas esfera metálicas flangeadas, roscadas e de solda', 'https://www.api.org/products-and-services/standards', 'norma'],
   asmeB1634: ['ASME B16.34 — Válvulas flangeadas, roscadas e de solda: classes de pressão e temperatura', 'https://www.asme.org/codes-standards', 'norma'],
-  sinapi: ['Caixa Econômica Federal — SINAPI 09/2026, preços de insumos sem desoneração, Santa Catarina (base usada pelo Dimensionamento Inteligente do portal)', 'https://www.caixa.gov.br/site/Paginas/downloads.aspx#categoria_888', 'preco'],
+  sinapi: ['Caixa Econômica Federal — SINAPI 10/2026, preços de insumos sem desoneração, Santa Catarina (base usada pelo Dimensionamento Inteligente do portal)', 'https://www.caixa.gov.br/site/Paginas/downloads.aspx#categoria_888', 'preco'],
 };
 const CMP_KIND = { norma: 'norma', estudo: 'estudo', fab: 'ficha de fabricante', preco: 'preço', artigo: 'artigo técnico' };
 
