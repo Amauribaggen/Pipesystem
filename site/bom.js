@@ -422,15 +422,26 @@
         add(P_, 'Joelho 90° 150 mm (pluvial)', nCond * 2);
         joints += nCond * 4;
       }
-      add(P_, 'Tubo PEAD corrugado 300 mm — coletor pluvial enterrado (perímetro)', Pg * 0.6, 'm', { pack: ['barra', 6] });
+      // Coletores enterrados pela vazão (NBR 10844: lâmina de 2/3 do diâmetro; Manning n = 0,011 e declividade de 1%).
+      // Capacidade a 2/3: DN 200 ≈ 30 L/s, 250 ≈ 55, 300 ≈ 90, 400 ≈ 195, 500 ≈ 350. Acima disso, mais de um coletor.
+      const coletor = (q, onde, m) => {
+        const dn = [[30, 200], [55, 250], [90, 300], [195, 400], [350, 500]].find(([cap]) => q <= cap);
+        const d = dn ? dn[1] : 500, ramais = dn ? 1 : Math.ceil(q / 350);
+        add(P_, d === 200 ? `Tubo PVC corrugado 200 mm — ${onde}` : `Tubo PEAD corrugado ${d} mm — ${onde}`, m * ramais, 'm',
+          { pack: ['barra', 6], note: `Vazão ${num(q, 0)} L/s; DN ${d} a 1%${ramais > 1 ? `, ${ramais} coletores em paralelo` : ''}` });
+      };
+      const Qcob = 150 * A / 3600;
+      coletor(Qcob, 'coletor pluvial enterrado (perímetro)', Pg * 0.6);
       add(P_, 'Caixa de passagem pluvial 80 x 80 cm', Math.ceil(Pg * 0.6 / 30) + Math.ceil(nCond / 2), 'un', { loss: false });
       if (patio) {
         add(P_, 'Canaleta de drenagem com grelha de ferro fundido (pátio)', 2 * Math.sqrt(patio), 'm');
         add(P_, 'Boca de lobo / caixa com grelha 60 x 60 cm (pátio)', Math.ceil(patio / 400), 'un', { loss: false });
-        add(P_, 'Tubo PEAD corrugado 400 mm — drenagem do pátio', patio / 20, 'm', { pack: ['barra', 6] });
+        coletor(150 * patio / 3600, 'drenagem do pátio', patio / 20);
         add(P_, 'Poço de visita do pátio', Math.ceil(patio / 20 / 30) + 1, 'un', { loss: false });
       }
-      add(P_, 'Reservatório de detenção de águas pluviais (volume útil)', (A + patio) * 0.03, 'm³', { loss: false, note: '≈ 30 mm sobre as áreas impermeáveis, se a lei municipal exigir' });
+      if (A + patio > 500) add(P_, 'Reservatório de detenção de águas pluviais (volume útil)', (A + patio) * 0.03, 'm³', { loss: false, note: '≈ 30 mm sobre as áreas impermeáveis, se a lei municipal exigir' });
+      else warn.push('Reservatório de detenção não incluído: área impermeável até 500 m², abaixo do limite usual das leis municipais (ex.: São Paulo, Lei 13.276/2002). Confira a lei da sua cidade.');
+      if (patio > 4 * A) warn.push(`Pátio de ${int(patio)} m², mais de 4 vezes a área do galpão: confira o valor (o tipo de galpão escolhido traz um pátio típico, que deve ser ajustado à obra).`);
       vertical += nCond * (peG + 2); horizontal += Pg;
 
       // Incêndio: hidrantes em anel e sprinklers (controle ou ESFR)
