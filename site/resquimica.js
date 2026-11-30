@@ -367,7 +367,7 @@ const RQ_COMPILACAO = '30/11/2026';
 const RQ_CONF = {};
 // revisão técnica da tabela inteira (vale para todas as linhas e materiais)
 const RQ_REVISAO_GERAL = { data: '30/11/2026', fonte: 'Revisão técnica da Equipe Técnica PipeSystem', nota: 'Tabela aprovada sem correções',
-  mats: ['pvc', 'cpvc', 'pp', 'pead', 'pvdf', 'pex', 'abs', 'prfv', 'pb', 'aco', 'inox304', 'inox316', 'duplex', 'cobre', 'latao', 'ferro', 'alu', 'epdm', 'nbr', 'fkm', 'ptfe'] };
+  mats: ['pvc', 'cpvc', 'pp', 'pead', 'pvdf', 'pex', 'abs', 'prfv', 'pb', 'aco', 'inox304', 'inox316', 'duplex', 'cobre', 'latao', 'ferro', 'alu', 'epdm', 'nbr', 'fkm', 'ptfe', 'galv'] };   // galv conferido em 30/11/2026, depois de incluído
 // materiais incluídos depois da revisão, ainda sem conferência
 const rqPendentes = () => Object.keys(RQ_MATERIAIS).filter(m => !RQ_REVISAO_GERAL.mats.includes(m) && !Object.values(RQ_CONF).flat().some(c => (c.mats || []).includes(m)));
 const rqConfs = f => [...(RQ_REVISAO_GERAL ? [RQ_REVISAO_GERAL] : []), ...(RQ_CONF[f.id] || [])];
