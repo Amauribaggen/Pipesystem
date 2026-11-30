@@ -325,15 +325,20 @@ const RQ_ORDEM = ['pvc', 'cpvc', 'pp', 'pead', 'pvdf', 'pex', 'abs', 'prfv', 'pb
 { const G = [...new Set(RQ_FLUIDOS.map(f => f.g))]; RQ_FLUIDOS.sort((a, b) => G.indexOf(a.g) - G.indexOf(b.g)); }
 RQ_FLUIDOS.forEach(f => { if (!f.rr) return; f.r = {}; f.rr.split(' ').forEach((c, i) => { if (c !== '-') f.r[RQ_ORDEM[i]] = c; }); delete f.rr; });
 
-// Fator de temperatura da pressão (água, 50 anos), interpolado entre os pontos: [°C, fator]
-// PVC-U: ISO 1452-2 (Anexo A) e tabelas de fabricantes; CPVC: ASTM F441/F442 e tabelas de fabricantes (água, pressão base a 23 °C);
-// PP-R: DIN 8077 / ISO 15874 (relação com a pressão a 20 °C, 50 anos; acima de 70 °C a vida útil das tabelas cai);
-// PE 100: ISO 13761 (até 40 °C).
+// Fator de temperatura da pressão, interpolado entre os pontos [°C, fator] e aplicado à pressão nominal (PN) do material.
+// Fatores indicativos, para pré-seleção; cada fabricante publica a própria tabela (vida útil, SDR e coeficiente de segurança).
+// PVC-U: ISO 1452-2 (Anexo A); CPVC: ASTM F441/F442 (classe a 23 °C); PP-R: DIN 8077 / ISO 15874; PE 100: ISO 13761 (até 40 °C);
+// PEX: ISO 15875; PB: ISO 15876; PVDF e ABS: tabelas de fabricantes de sistemas industriais; PRFV: tabelas de fabricantes (resina éster-vinílica).
 const RQ_PRESSAO = {
-  pvc: { n: 'PVC-U (PN)', base: 20, pts: [[20, 1], [25, 1], [30, 0.88], [35, 0.8], [40, 0.7], [45, 0.63], [50, 0.5], [55, 0.38], [60, 0.25]], pns: [6, 7.5, 10, 12.5, 15, 16, 20], ref: 'ISO 1452-2 (Anexo A) e tabelas de fabricantes' },
-  cpvc: { n: 'CPVC (classe de pressão a 23 °C)', base: 23, pts: [[23, 1], [27, 1], [32, 0.91], [38, 0.82], [43, 0.72], [49, 0.65], [54, 0.57], [60, 0.5], [66, 0.45], [71, 0.4], [77, 0.32], [82, 0.25], [90, 0.2]], pns: [6, 10, 16, 20, 25], ref: 'ASTM F441/F442 e tabelas de fabricantes' },
-  pp: { n: 'PP-R (PN a 20 °C)', base: 20, pts: [[20, 1], [30, 0.85], [40, 0.72], [50, 0.61], [60, 0.51], [70, 0.42], [80, 0.3], [95, 0.18]], pns: [10, 12.5, 16, 20, 25], ref: 'DIN 8077 / ISO 15874 e tabelas de fabricantes' },
-  pead: { n: 'PEAD PE 100 (PN)', base: 20, pts: [[20, 1], [30, 0.87], [40, 0.74]], pns: [4, 6, 8, 10, 12.5, 16, 20, 25], ref: 'ISO 13761' },
+  pvc: { n: 'PVC-U', unid: 'PN', base: 20, vida: 50, pts: [[20, 1], [25, 1], [30, 0.88], [35, 0.8], [40, 0.7], [45, 0.63], [50, 0.5], [55, 0.38], [60, 0.25]], pns: [6, 7.5, 10, 12.5, 15, 16, 20], ref: 'ISO 1452-2 (Anexo A) e tabelas de fabricantes' },
+  cpvc: { n: 'CPVC', unid: 'classe a 23 °C', base: 23, vida: 50, pts: [[23, 1], [27, 1], [32, 0.91], [38, 0.82], [43, 0.72], [49, 0.65], [54, 0.57], [60, 0.5], [66, 0.45], [71, 0.4], [77, 0.32], [82, 0.25], [90, 0.2]], pns: [6, 10, 16, 20, 25], ref: 'ASTM F441/F442 e tabelas de fabricantes' },
+  pp: { n: 'PP-R', unid: 'PN a 20 °C', base: 20, vida: 50, pts: [[20, 1], [30, 0.85], [40, 0.72], [50, 0.61], [60, 0.51], [70, 0.42], [80, 0.3], [95, 0.18]], pns: [10, 12.5, 16, 20, 25], ref: 'DIN 8077 / ISO 15874 e tabelas de fabricantes', nota: 'Acima de 70 °C as tabelas dos fabricantes trazem vida útil menor que 50 anos.' },
+  pead: { n: 'PEAD PE 100', unid: 'PN', base: 20, vida: 50, pts: [[20, 1], [30, 0.87], [40, 0.74]], pns: [4, 6, 8, 10, 12.5, 16, 20, 25], ref: 'ISO 13761' },
+  pex: { n: 'PEX', unid: 'PN a 20 °C', base: 20, vida: 50, pts: [[20, 1], [30, 0.9], [40, 0.8], [50, 0.71], [60, 0.62], [70, 0.53], [80, 0.45], [90, 0.39], [95, 0.36]], pns: [10, 12.5, 16, 20], ref: 'ISO 15875 e tabelas de fabricantes', nota: 'Em água quente sanitária vale a classe de aplicação da ISO 15875 (1, 2, 4 ou 5) informada pelo fabricante.' },
+  pb: { n: 'PB (polibutileno)', unid: 'PN a 20 °C', base: 20, vida: 50, pts: [[20, 1], [30, 0.91], [40, 0.83], [50, 0.75], [60, 0.68], [70, 0.61], [80, 0.55], [90, 0.48], [95, 0.45]], pns: [10, 12.5, 16, 20], ref: 'ISO 15876 e tabelas de fabricantes' },
+  pvdf: { n: 'PVDF', unid: 'PN a 20 °C', base: 20, vida: 25, pts: [[20, 1], [30, 0.92], [40, 0.84], [50, 0.76], [60, 0.68], [70, 0.6], [80, 0.52], [90, 0.44], [100, 0.36], [120, 0.22], [140, 0.12]], pns: [10, 16], ref: 'tabelas de fabricantes de sistemas industriais (25 anos)' },
+  abs: { n: 'ABS', unid: 'PN a 20 °C', base: 20, vida: 25, pts: [[20, 1], [30, 0.85], [40, 0.7], [50, 0.52], [60, 0.35]], pns: [6, 10, 12.5, 16], ref: 'tabelas de fabricantes de sistemas industriais (25 anos)' },
+  prfv: { n: 'PRFV éster-vinílica', unid: 'PN de projeto', base: 20, vida: 50, pts: [[20, 1], [50, 1], [60, 0.95], [70, 0.9], [80, 0.82], [90, 0.72], [100, 0.6]], pns: [6, 10, 16, 20, 25], ref: 'tabelas de fabricantes de tubos de PRFV', nota: 'No PRFV o fabricante dimensiona o laminado para a pressão e a temperatura de projeto: use o fator só para comparar e peça o cálculo do laminado.' },
 };
 // Fator químico aplicado à pressão: A sem redução; B redução indicativa (a confirmar com o fabricante); C não usar
 const RQ_FCR = { A: 1, B: 0.6 };
@@ -439,29 +444,102 @@ function rqFichaHTML(matId, h = 'h4') {
   // calculadora de pressão admissível
   const fT = (mat, T) => { const p = RQ_PRESSAO[mat].pts; if (T < p[0][0]) return 1; if (T > p[p.length - 1][0]) return null;
     for (let i = 1; i < p.length; i++) if (T <= p[i][0]) { const [t0, f0] = p[i - 1], [t1, f1] = p[i]; return f0 + (f1 - f0) * (T - t0) / (t1 - t0); } return null; };
-  $('rqcMat').innerHTML = Object.entries(RQ_PRESSAO).map(([k, v]) => `<option value="${k}">${v.n}</option>`).join('');
+  // classe química na faixa de temperatura igual ou logo acima da informada (lado da segurança)
+  const classeEm = (f, mat, T) => { const i = RQ_TEMPS.findIndex(t => T <= t); return i < 0 ? ['-', T] : [rqClasse(f, mat, i), RQ_TEMPS[i]]; };   // acima de 100 °C a tabela não tem classe
+  // fator combinado (temperatura × química) ou o motivo de não usar
+  const fator = (mat, f, T) => { const ft = fT(mat, T), [c, tc] = classeEm(f, mat, T);
+    if (ft === null) return { ft, c, tc, erro: 'temp' }; if (c === 'C' || c === 'X') return { ft, c, tc, erro: 'quim' }; if (c === '-') return { ft, c, tc, erro: 'sem' };
+    return { ft, c, tc, fcr: RQ_FCR[c], k: ft * RQ_FCR[c] }; };
+  $('rqcMat').innerHTML = Object.entries(RQ_PRESSAO).map(([k, v]) => `<option value="${k}">${v.n} (${v.unid})</option>`).join('');
   $('rqcFluido').innerHTML = RQ_FLUIDOS.map(f => `<option value="${f.id}">${esc(f.n)}${f.c !== '—' ? ' · ' + esc(f.c) : ''}</option>`).join('');
   const pns = () => { const v = $('rqcPn').value; $('rqcPn').innerHTML = RQ_PRESSAO[$('rqcMat').value].pns.map(p => `<option value="${p}">${String(p).replace('.', ',')} bar</option>`).join(''); if ([...$('rqcPn').options].some(o => o.value === v)) $('rqcPn').value = v; };
   const fmt = (n, d = 2) => n.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const bar = n => String(n).replace('.', ',') + ' bar';
+  const MOTIVO = { temp: 'acima da tabela de pressão', quim: 'não resiste ao fluido', sem: 'sem dado químico' };
+
+  // gráfico: pressão admissível ao longo da temperatura (uma série; trechos sem uso ficam em branco)
+  const grafico = (mat, pn, f, T, oper) => {
+    const P = RQ_PRESSAO[mat], t0 = P.pts[0][0], t1 = P.pts[P.pts.length - 1][0];
+    const pts = []; for (let t = t0; t <= t1; t++) { const x = fator(mat, f, t); pts.push([t, x.k === undefined ? null : pn * x.k]); }
+    const W = 640, H = 220, ml = 44, mr = 14, mt = 14, mb = 34, ymax = Math.max(pn, oper || 0) * 1.08;
+    const X = t => ml + (t - t0) / (t1 - t0 || 1) * (W - ml - mr), Y = v => mt + (1 - v / ymax) * (H - mt - mb);
+    const passo = ymax > 20 ? 5 : ymax > 8 ? 2 : 1, ticksY = []; for (let v = 0; v <= ymax; v += passo) ticksY.push(v);
+    const ticksX = []; for (let t = Math.ceil(t0 / 10) * 10; t <= t1; t += t1 - t0 > 60 ? 20 : 10) ticksX.push(t);
+    let d = '', on = false; pts.forEach(([t, v]) => { if (v === null) { on = false; return; } d += `${on ? 'L' : 'M'}${X(t).toFixed(1)},${Y(v).toFixed(1)}`; on = true; });
+    const atual = T >= t0 && T <= t1 ? pts[Math.round(T) - t0] : null;
+    return `<svg class="rqc__svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Pressão admissível de ${P.n} ${bar(pn)} com ${esc(f.n)} de ${t0} a ${t1} °C">
+      ${ticksY.map(v => `<line class="rqc__gl" x1="${ml}" x2="${W - mr}" y1="${Y(v)}" y2="${Y(v)}"/><text class="rqc__tick" x="${ml - 6}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`).join('')}
+      ${ticksX.map(t => `<text class="rqc__tick" x="${X(t)}" y="${H - mb + 16}" text-anchor="middle">${t} °C</text>`).join('')}
+      <text class="rqc__tick" x="${ml - 6}" y="${mt - 2}" text-anchor="end">bar</text>
+      ${oper ? `<line class="rqc__oper" x1="${ml}" x2="${W - mr}" y1="${Y(oper)}" y2="${Y(oper)}"/><text class="rqc__tick rqc__tick--oper" x="${W - mr}" y="${Y(oper) - 5}" text-anchor="end">operação ${fmt(oper, 1)} bar</text>` : ''}
+      <path class="rqc__linha" d="${d}"/>
+      ${atual && atual[1] !== null ? `<circle class="rqc__ponto" cx="${X(atual[0])}" cy="${Y(atual[1])}" r="5"/>` : ''}
+      <line class="rqc__cruz" y1="${mt}" y2="${H - mb}" x1="0" x2="0" hidden/><circle class="rqc__hover" r="4" hidden/>
+      <rect class="rqc__alvo" x="${ml}" y="${mt}" width="${W - ml - mr}" height="${H - mt - mb}" data-t0="${t0}" data-t1="${t1}"/>
+    </svg><div class="rqc__tip" hidden></div>
+    <p class="rqc__ref">Pressão admissível de ${P.n} ${bar(pn)} com ${esc(f.n)}${f.c !== '—' ? ' ' + esc(f.c) : ''}, de ${t0} a ${t1} °C. Trechos em branco: o material não serve ou não há dado.</p>`;
+  };
+
+  // comparação: para a mesma temperatura, fluido e pressão de operação, a menor classe de pressão de cada material que atende
+  const comparar = (f, T, oper) => {
+    const linhas = Object.entries(RQ_PRESSAO).map(([m, P]) => {
+      const x = fator(m, f, T);
+      if (x.k === undefined) return [m, P, x, null, 9];
+      const pn = oper ? P.pns.find(p => p * x.k >= oper) : null;
+      return [m, P, x, pn, oper && !pn ? 8 : x.c === 'A' ? 0 : 1];
+    }).sort((a, b) => a[4] - b[4]);
+    return `<h5 class="rqc__h">Comparar materiais a ${T} °C${oper ? ` para ${fmt(oper, 1)} bar de operação` : ''}</h5>
+      <div class="rq__fwrap"><table class="rq__tab rq__tab--f rqc__tab"><thead><tr><th scope="col">Material</th><th scope="col">Química</th><th scope="col">Fator total</th><th scope="col">${oper ? 'Menor classe que atende' : 'Maior classe da lista'}</th></tr></thead><tbody>` +
+      linhas.map(([m, P, x, pn]) => `<tr><th scope="row"><button type="button" class="rqc__usar" data-usar="${m}">${P.n}</button></th><td>${cel(x.c)}</td>` +
+        (x.k === undefined ? `<td colspan="2" class="rqc__nao">${MOTIVO[x.erro]}</td>` :
+          `<td>${fmt(x.k)}</td><td>${oper ? (pn ? `${bar(pn)} → ${fmt(pn * x.k, 1)} bar` : '<span class="rqc__nao">nenhuma classe da lista atende</span>') : `${bar(P.pns[P.pns.length - 1])} → ${fmt(P.pns[P.pns.length - 1] * x.k, 1)} bar`}</td>`) + '</tr>').join('') +
+      `</tbody></table></div><p class="rqc__ref">Clique no material para levá-lo à calculadora. As classes de cada material são as mais comuns no mercado; o fabricante pode ter outras.</p>`;
+  };
+
   const calc = () => {
     const mat = $('rqcMat').value, P = RQ_PRESSAO[mat], pn = +$('rqcPn').value, T = +$('rqcTemp').value, f = RQ_FLUIDOS.find(x => x.id === $('rqcFluido').value);
+    const oper = parseFloat(String($('rqcOper').value).replace(',', '.')) || 0;
     const out = $('rqcRes');
-    if (!(T >= 0)) { out.innerHTML = '<p>Informe a temperatura.</p>'; return; }
-    const ft = fT(mat, T);
-    // classe química: a da faixa de temperatura igual ou logo acima da informada (lado da segurança)
-    let i = RQ_TEMPS.findIndex(t => T <= t); if (i < 0) i = RQ_TEMPS.length - 1;
-    const c = rqClasse(f, mat, i);
-    const head = `<p class="rqc__lin">Classe química de ${P.n.split(' (')[0]} com ${esc(f.n)}${f.c !== '—' ? ` (${esc(f.c)})` : ''} até ${RQ_TEMPS[i]} °C: ${cel(c)} ${RQ_CLASSES[c]}</p>`;
-    if (ft === null) { out.innerHTML = head + `<p class="rqc__alerta">${T} °C está acima do limite da tabela de pressão deste material (${P.pts[P.pts.length - 1][0]} °C). Use outro material ou consulte o fabricante.</p>`; return; }
-    if (c === 'C' || c === 'X') { out.innerHTML = head + `<p class="rqc__alerta">Não use este material com este fluido nesta temperatura.</p>`; return; }
-    if (c === '-') { out.innerHTML = head + `<p class="rqc__alerta">Sem dado de resistência química nesta temperatura: só o fabricante pode liberar.</p><p class="rqc__lin">Só pela temperatura (água): ${fmt(pn * ft, 1)} bar (fator ${fmt(ft)}).</p>`; return; }
-    const fcr = RQ_FCR[c], pa = pn * ft * fcr;
-    out.innerHTML = head + `<div class="rqc__num"><span>Pressão admissível indicativa</span><b>${fmt(pa, 1)} bar</b><small>≈ ${fmt(pa * 10.197, 0)} m.c.a.</small></div>
-      <p class="rqc__lin">${String(pn).replace('.', ',')} bar × fator de temperatura ${fmt(ft)} (${T} °C) × fator químico ${fmt(fcr)}${c === 'B' ? ' (redução indicativa para resistência limitada)' : ''} = ${fmt(pa, 1)} bar</p>
-      ${c === 'B' ? '<p class="rqc__alerta">Resistência limitada: confirme o fator químico (f<sub>CR</sub>) e a vida útil com o fabricante antes de especificar.</p>' : ''}
-      <p class="rqc__ref">Fator de temperatura: ${P.ref}, água, 50 anos${mat === 'cpvc' ? ' (base a 23 °C)' : ''}. Não inclui o coeficiente de projeto de transientes (golpe de aríete), a perda de resistência das juntas e conexões nem a radiação UV.</p>`;
+    if (!($('rqcTemp').value !== '' && T >= 0)) { out.innerHTML = '<p>Informe a temperatura.</p>'; return; }
+    const x = fator(mat, f, T);
+    const head = `<p class="rqc__lin">Classe química de ${P.n} com ${esc(f.n)}${f.c !== '—' ? ` (${esc(f.c)})` : ''} até ${x.tc} °C: ${cel(x.c)} ${RQ_CLASSES[x.c]}</p>`;
+    let res;
+    if (x.erro === 'temp') res = `<p class="rqc__alerta">${T} °C está acima do limite da tabela de pressão deste material (${P.pts[P.pts.length - 1][0]} °C). Use outro material ou consulte o fabricante.</p>`;
+    else if (x.erro === 'quim') res = `<p class="rqc__alerta">Não use este material com este fluido nesta temperatura.</p>`;
+    else if (x.erro === 'sem') res = `<p class="rqc__alerta">Sem dado de resistência química nesta temperatura: só o fabricante pode liberar.</p><p class="rqc__lin">Só pela temperatura (água): ${fmt(pn * x.ft, 1)} bar (fator ${fmt(x.ft)}).</p>`;
+    else {
+      const pa = pn * x.k, pnMin = oper ? P.pns.find(p => p * x.k >= oper) : null;
+      res = `<div class="rqc__num"><span>Pressão admissível indicativa</span><b>${fmt(pa, 1)} bar</b><small>≈ ${fmt(pa * 10.197, 0)} m.c.a.</small></div>
+      <p class="rqc__lin">${bar(pn)} × fator de temperatura ${fmt(x.ft)} (${T} °C) × fator químico ${fmt(x.fcr)}${x.c === 'B' ? ' (redução indicativa para resistência limitada)' : ''} = ${fmt(pa, 1)} bar</p>
+      ${oper ? (pa >= oper ? `<p class="rqc__ok"><b>Atende:</b> ${fmt(pa, 1)} bar admissíveis para ${fmt(oper, 1)} bar de operação (folga de ${fmt((pa / oper - 1) * 100, 0)}%).${pnMin && pnMin < pn ? ` A menor classe que atende é ${bar(pnMin)}.` : ''}</p>`
+        : `<p class="rqc__alerta"><b>Não atende:</b> ${fmt(pa, 1)} bar admissíveis para ${fmt(oper, 1)} bar de operação. ${pnMin ? `Use a classe ${bar(pnMin)} (${fmt(pnMin * x.k, 1)} bar).` : 'Nenhuma classe da lista atende: veja outro material na comparação abaixo.'}</p>`) : ''}
+      ${x.c === 'B' ? '<p class="rqc__alerta">Resistência limitada: confirme o fator químico (f<sub>CR</sub>) e a vida útil com o fabricante antes de especificar.</p>' : ''}`;
+    }
+    out.innerHTML = head + res + (x.erro === 'temp' ? '' : grafico(mat, pn, f, T, oper)) + comparar(f, T, oper) +
+      `<p class="rqc__ref">Fator de temperatura: ${P.ref}, água, ${P.vida} anos${mat === 'cpvc' ? ' (base a 23 °C)' : ''}.${P.nota ? ' ' + P.nota : ''} A pressão de operação deve incluir os transientes (golpe de aríete). Não inclui a perda de resistência de juntas e conexões, a radiação UV nem o coeficiente de projeto da norma do sistema.</p>`;
   };
-  ['rqcMat', 'rqcPn', 'rqcTemp', 'rqcFluido'].forEach(id => $(id).addEventListener(id === 'rqcTemp' ? 'input' : 'change', () => { if (id === 'rqcMat') pns(); calc(); }));
+  // tooltip do gráfico: temperatura e pressão admissível sob o cursor
+  $('rqcRes').addEventListener('pointermove', e => {
+    const alvo = e.target.closest('.rqc__alvo'), svg = e.target.closest('svg'), tip = $('rqcRes').querySelector('.rqc__tip');
+    if (!alvo || !svg || !tip) return;
+    const r = alvo.getBoundingClientRect(), t0 = +alvo.dataset.t0, t1 = +alvo.dataset.t1;
+    const t = Math.round(t0 + Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * (t1 - t0));
+    const mat = $('rqcMat').value, pn = +$('rqcPn').value, f = RQ_FLUIDOS.find(x => x.id === $('rqcFluido').value), x = fator(mat, f, t);
+    const vb = svg.viewBox.baseVal, sx = vb.width / svg.getBoundingClientRect().width;
+    const ax = +alvo.getAttribute('x'), aw = +alvo.getAttribute('width'), px = ax + (t - t0) / (t1 - t0 || 1) * aw;
+    const cruz = svg.querySelector('.rqc__cruz'), pt = svg.querySelector('.rqc__hover');
+    cruz.setAttribute('x1', px); cruz.setAttribute('x2', px); cruz.hidden = false;
+    if (x.k !== undefined) { const ay = +alvo.getAttribute('y'), ah = +alvo.getAttribute('height'), ymax = Math.max(pn, parseFloat(String($('rqcOper').value).replace(',', '.')) || 0) * 1.08;
+      pt.setAttribute('cx', px); pt.setAttribute('cy', ay + (1 - pn * x.k / ymax) * ah); pt.hidden = false; } else pt.hidden = true;
+    tip.innerHTML = `<b>${t} °C</b> ${x.k !== undefined ? `${fmt(pn * x.k, 1)} bar` : MOTIVO[x.erro]}`;
+    tip.hidden = false;
+    const box = $('rqcRes').getBoundingClientRect(), sr = svg.getBoundingClientRect();
+    tip.style.left = Math.min(sr.right - box.left - 120, Math.max(0, sr.left - box.left + px / sx + 10)) + 'px';
+    tip.style.top = (sr.top - box.top + 8) + 'px';
+  });
+  $('rqcRes').addEventListener('pointerleave', () => { const r = $('rqcRes'); r.querySelector('.rqc__tip')?.setAttribute('hidden', ''); r.querySelectorAll('.rqc__cruz, .rqc__hover').forEach(el => el.setAttribute('hidden', '')); });
+  $('rqcRes').addEventListener('click', e => { const b = e.target.closest('[data-usar]'); if (!b) return; $('rqcMat').value = b.dataset.usar; pns(); calc(); $('rqCalc').scrollIntoView({ block: 'start', behavior: 'smooth' }); });
+  ['rqcMat', 'rqcPn', 'rqcTemp', 'rqcFluido', 'rqcOper'].forEach(id => $(id).addEventListener(['rqcTemp', 'rqcOper'].includes(id) ? 'input' : 'change', () => { if (id === 'rqcMat') pns(); calc(); }));
   pns(); calc();
 
   const render = () => { tabela(); ficha(); };

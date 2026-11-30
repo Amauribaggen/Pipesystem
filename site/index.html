@@ -1869,13 +1869,14 @@
         <div class="rq__ficha" id="rqFicha" hidden></div>
         <div class="rq__wrap" id="rqTabela"></div>
         <div class="rqc" id="rqCalc">
-          <h4>Pressão admissível com o fluido e a temperatura</h4>
-          <p class="rqc__lead">Pressão nominal × fator de temperatura × fator químico. É uma estimativa para escolher o material; a especificação final vem da tabela do fabricante da linha.</p>
+          <h4>Calculadora de pressão admissível</h4>
+          <p class="rqc__lead">Pressão nominal × fator de temperatura × fator químico, para PVC-U, CPVC, PP-R, PEAD, PEX, PB, PVDF, ABS e PRFV. Informe a pressão de operação para saber se a classe atende, qual a menor classe que serve e como os outros materiais se saem. É uma estimativa para escolher o material; a especificação final vem da tabela do fabricante da linha.</p>
           <div class="rqc__grid">
             <label>Material<select id="rqcMat"></select></label>
             <label>Pressão nominal<select id="rqcPn"></select></label>
-            <label>Temperatura (°C)<input type="number" id="rqcTemp" value="20" min="0" max="100" step="1" inputmode="numeric"></label>
-            <label>Fluido<select id="rqcFluido"></select></label>
+            <label>Temperatura (°C)<input type="number" id="rqcTemp" value="20" min="0" max="140" step="1" inputmode="numeric"></label>
+            <label>Pressão de operação (bar)<input type="text" id="rqcOper" placeholder="opcional, ex.: 6" inputmode="decimal" autocomplete="off"></label>
+            <label class="rqc__fluido">Fluido<select id="rqcFluido"></select></label>
           </div>
           <div class="rqc__res" id="rqcRes" aria-live="polite"></div>
         </div>
