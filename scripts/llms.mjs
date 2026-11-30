@@ -12,7 +12,7 @@ const GRUPOS = [
   ['Setor', ['noticias', 'artigos', 'feiras', 'cotacoes', 'assinaturas', 'anuncie']],
   ['Sobre', ['quem-somos', 'politica-editorial', 'termos', 'privacidade']],
 ];
-const CABECALHO = `# PipeSystem — O Portal da Hidráulica
+const CABECALHO = `# PipeSystem — O Portal de Hidráulica
 
 > Portal técnico brasileiro, em português, sobre hidráulica e condução de fluidos: catálogo de materiais com fichas técnicas, sistemas hidráulicos, resumos de normas (ABNT NBR, NR, NFPA, ASME), glossário, comparativos, calculadoras de dimensionamento, preços de referência (SINAPI) e notícias do setor. Voltado a projetistas, instaladores, especificadores, construtoras, fabricantes, revendedores e estudantes.
 

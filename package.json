@@ -2,7 +2,7 @@
   "name": "pipesystem-site",
   "version": "1.0.0",
   "private": true,
-  "description": "PipeSystem — O Portal da Hidráulica. Site estático (HTML, CSS e JavaScript).",
+  "description": "PipeSystem — O Portal de Hidráulica. Site estático (HTML, CSS e JavaScript).",
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",

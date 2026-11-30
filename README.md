@@ -1,4 +1,4 @@
-# PipeSystem — O Portal da Hidráulica
+# PipeSystem — O Portal de Hidráulica
 
 Site estático (HTML, CSS e JavaScript, sem dependências) do portal PipeSystem.
 

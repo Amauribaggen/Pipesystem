@@ -198,7 +198,7 @@ ${body}
 </main>
 <footer class="pg-foot">
   <div class="container pg-foot__inner">
-    <p><strong>PipeSystem</strong> — o portal da hidráulica e dos sistemas de condução de fluidos.</p>
+    <p><strong>PipeSystem</strong> — o portal de hidráulica e sistemas de condução de fluidos.</p>
     <p><a href="/">Página inicial</a> · <a href="/materiais">Catálogo de produtos e materiais</a> · <a href="/normas">Normas</a> · <a href="mailto:info@pipesystem.com.br">info@pipesystem.com.br</a> · <a href="https://wa.me/5547988027372" target="_blank" rel="noopener noreferrer">WhatsApp</a></p>
     <p class="pg-foot__copy">© ${new Date().getFullYear()} ${[EMPRESA.razao, EMPRESA.cnpj && 'CNPJ ' + EMPRESA.cnpj, EMPRESA.endereco].filter(Boolean).join(' · ')} · <a href="/politica-editorial">Política Editorial</a> · <a href="/privacidade">Política de Privacidade</a> · <a href="/termos">Termos de Uso</a></p>
   </div>
@@ -542,7 +542,7 @@ ${extraGlossario(GLOSSARIO_EXTRA[x.id])}
         <p class="nt__fonte"><span>Fonte: ${esc(n.fonte)}</span>${n.relacionado && relTitulo[n.relacionado] ? `<a href="${n.relacionado}">No portal: ${esc(relTitulo[n.relacionado])} →</a>` : ''}</p></div></li>`;
     }).join('');
     const body = `      <div class="nt__hero">
-        <p class="nt__sobre">Portal da Hidráulica</p>
+        <p class="nt__sobre">Portal de Hidráulica</p>
         <h1 id="sheetTitle" class="nt__h1">Notícias do setor</h1>
         <p class="nt__lead">Investimentos, obras, leilões, lançamentos e normas de saneamento, instalações hidráulicas, gás, indústria e combate a incêndio. Selecionadas toda semana, das mais recentes para as mais antigas.</p>
         <p class="nt__abas"><a href="#ntLista">Notícias do setor</a><a href="#cursos">Cursos, treinamentos e eventos</a><a href="#vagas">Vagas do setor</a></p>

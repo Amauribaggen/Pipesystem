@@ -60,7 +60,7 @@ export const PAGINAS = [
     resumo: 'Banners nas páginas do portal e perfil da empresa no guia de fornecedores, diante de projetistas, instaladores e compradores.',
     n: (D, x) => [x.itens.anuncie?.length, 'planos de banner'],
     links: [['Planos', '/anuncie'], ['Onde aparecem', '/anuncie#adMap'], ['Guia de fornecedores', '/anuncie#guia-fornecedores']] },
-  { id: 'sobre', path: '/quem-somos', nome: 'Quem somos', tag: 'PipeSystem', titulo: 'Quem somos — PipeSystem, o portal da hidráulica',
+  { id: 'sobre', path: '/quem-somos', nome: 'Quem somos', tag: 'PipeSystem', titulo: 'Quem somos — PipeSystem, o portal de hidráulica',
     resumo: 'O primeiro portal brasileiro dedicado à hidráulica e à condução de fluidos: quem faz, por que existe e como trabalhamos.',
     n: () => null, links: [['Diretoria', '/quem-somos'], ['Política editorial', '/politica-editorial']] },
 ];
@@ -246,7 +246,7 @@ export function separar(out, D, src) {
         <span class="apres__btn" aria-hidden="true"></span>
       </button>
     </div>
-    <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'VideoObject', name: 'PipeSystem — um passeio pelo portal', description: 'Apresentação do PipeSystem, o 1º portal da hidráulica e condução de fluidos: cotações, sistemas, materiais, Dimensionamento Inteligente, BIM/CAD, guias práticos, normas, notícias e vagas, feiras, PipeSystem Pro e guia de fornecedores.', thumbnailUrl: 'https://www.pipesystem.com.br/img/video-apresentacao.jpg', uploadDate: '2026-11-15T12:00:00-03:00', duration: 'PT2M27S', embedUrl: `https://www.youtube-nocookie.com/embed/${YT}`, contentUrl: `https://www.youtube.com/watch?v=${YT}` })}</script>
+    <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'VideoObject', name: 'PipeSystem — um passeio pelo portal', description: 'Apresentação do PipeSystem, o 1º portal de hidráulica e condução de fluidos: cotações, sistemas, materiais, Dimensionamento Inteligente, BIM/CAD, guias práticos, normas, notícias e vagas, feiras, PipeSystem Pro e guia de fornecedores.', thumbnailUrl: 'https://www.pipesystem.com.br/img/video-apresentacao.jpg', uploadDate: '2026-11-15T12:00:00-03:00', duration: 'PT2M27S', embedUrl: `https://www.youtube-nocookie.com/embed/${YT}`, contentUrl: `https://www.youtube.com/watch?v=${YT}` })}</script>
   </section>`;
   const fica = id => !PAGINAS.some(p => p.id === id || (p.extras || []).includes(id));
   const home = [];
