@@ -145,6 +145,23 @@ for (const url of separar(out, D, src)) pages.push({ url, images: [] });
   writeFileSync(join(out, 'resistencia-quimica.html'), h);
   pages.push({ url: '/resistencia-quimica', images: [] });
 }
+// Livros técnicos com endereço próprio para compartilhar: a página de Notícias, artigos e revistas aberta na seção Livros
+{
+  const T = 'Livros técnicos de hidráulica e condução de fluidos: a bibliografia consagrada no Brasil | PipeSystem';
+  const d = 'Azevedo Netto, Macintyre, Creder, Silva Telles e outros: os livros de referência em hidráulica, instalações prediais e industriais, bombas e tubulações, com editora, edição, ISBN e onde encontrar.';
+  const url = BASE + '/livros-tecnicos';
+  const h = readFileSync(join(out, 'artigos.html'), 'utf8')
+    .replace(/<title>[^<]*<\/title>/, `<title>${T}</title>`)
+    .replace(/(<meta name="description" content=")[^"]*"/, `$1${d}"`)
+    .replace(/(<link rel="canonical" href=")[^"]*"/, `$1${url}"`)
+    .replace(/(<meta property="og:url" content=")[^"]*"/, `$1${url}"`)
+    .replace(/(<meta (?:property="og|name="twitter):title" content=")[^"]*"/g, `$1${T}"`)
+    .replace(/(<meta (?:property="og|name="twitter):description" content=")[^"]*"/g, `$1${d}"`)
+    .replace('<body data-pagina="artigos">', '<body data-pagina="artigos" data-rola="livros">');
+  if (!h.includes('data-rola="livros"')) throw new Error('livros-tecnicos: <body data-pagina="artigos"> não encontrado');
+  writeFileSync(join(out, 'livros-tecnicos.html'), h);
+  pages.push({ url: '/livros-tecnicos', images: [] });
+}
 const fotos = [...new Set([
   ...D.PRODUCTS.flatMap(p => (p.fotos || []).map(f => f.src)),
   ...Object.values(D.SYSTEM_PHOTOS).flatMap(a => a.map(f => f.src)),

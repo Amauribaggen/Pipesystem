@@ -1327,6 +1327,24 @@ if (document.querySelector('[data-num]')) {
         <p class="livro__fonte">Capa: imagem de divulgação, via <a href="${l.capaFonte[1]}" target="_blank" rel="noopener noreferrer">${l.capaFonte[0]}</a></p>
       </div>
     </article>`).join('');
+  // "Compartilhar link" da seção (ex.: /livros-tecnicos): menu de compartilhar do aparelho ou, no computador, copia o endereço
+  document.querySelectorAll('[data-share-link]').forEach(b => b.addEventListener('click', async () => {
+    const url = b.dataset.shareLink, rot = b.textContent;
+    if (navigator.share) { try { await navigator.share({ title: b.dataset.shareTitle, url }); } catch {} return; }
+    try { await navigator.clipboard.writeText(url); b.textContent = 'Link copiado ✓'; } catch { prompt('Copie o link:', url); }
+    setTimeout(() => { b.textContent = rot; }, 2500);
+  }));
+  // endereço próprio de uma seção (ex.: /livros-tecnicos): rola até ela depois que capas e listas carregam
+  const rolaPara = document.body.dataset.rola;
+  if (rolaPara && !location.hash) {
+    const rola = () => document.getElementById(rolaPara)?.scrollIntoView({ block: 'start' });
+    let mexeu = false;   // o visitante rolou por conta própria: não puxa mais a página
+    ['wheel', 'touchstart', 'keydown'].forEach(ev => addEventListener(ev, () => { mexeu = true; }, { once: true, passive: true }));
+    const confere = () => { const t = document.getElementById(rolaPara)?.getBoundingClientRect().top; if (!mexeu && t != null && Math.abs(t) > 150) rola(); };
+    rola();
+    const depois = () => { rola(); setTimeout(confere, 800); setTimeout(confere, 2000); };   // capas e listas podem mudar a altura da página
+    if (document.readyState === 'complete') depois(); else addEventListener('load', depois, { once: true });
+  }
 })();
 
 // Envio de artigo: arquivo ou link
