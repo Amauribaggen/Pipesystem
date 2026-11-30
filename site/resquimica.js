@@ -319,6 +319,36 @@ const RQ_FLUIDOS = [
   { id: 'mercurio', n: 'Mercúrio', c: '100%', g: 'Agro e indústria', k: 'mercury Hg', rr: 'AA AA AA AA AA A A AA A AA AA AA AA C C AA C AA AA AA AAAAA',
     obs: 'Forma amálgama com cobre, latão e alumínio.' },
 ];
+// ===== Fontes por linha =====
+// Documentos de base de cada família de material (valem para todas as linhas daquela família) e normas específicas de cada fluido.
+// RQ_CONF guarda as conferências feitas linha a linha (engenheiro, laboratório ou fabricante), com data e fonte; vazio = ainda não conferida.
+const RQ_FONTES = {
+  isotr10358: { n: 'ISO/TR 10358 — classificação combinada de resistência química de tubos e conexões plásticos', url: 'https://www.iso.org/search.html?q=10358' },
+  iso4433: { n: 'ISO 4433 (partes 1 a 4) — resistência de tubos termoplásticos a produtos químicos líquidos (PE, PP, PVC-U, PVDF)', url: 'https://www.iso.org/search.html?q=4433' },
+  dinbbl: { n: 'DIN 8061 Bbl 1 (PVC-U), DIN 8075 Bbl 1 (PE) e DIN 8078 Bbl 1 (PP) — suplementos de resistência química', url: 'https://www.dinmedia.de/' },
+  fabplast: { n: 'Listas públicas de resistência química de fabricantes de tubos e válvulas plásticas (ex.: GF Piping Systems, Fundamentos de projeto)', url: 'https://www.gfps.com/br/pt-br/downloads-tools/planning-fundamentals/planning-fundamentals-is_gc.html' },
+  corrosao: { n: 'Literatura de corrosão de metais em meios químicos (tabelas de compatibilidade de fabricantes de válvulas, bombas e aços inoxidáveis)', url: '' },
+  fabveda: { n: 'Guias públicos de compatibilidade de elastômeros e PTFE de fabricantes de vedações e anéis O-ring', url: '' },
+  nbr15526: { n: 'ABNT NBR 15526 — redes de distribuição interna para gases combustíveis', url: '' },
+  nbr13523: { n: 'ABNT NBR 13523 — central de gás liquefeito de petróleo (GLP)', url: '' },
+  nbr16069: { n: 'ABNT NBR 16069 — segurança em sistemas frigoríficos (amônia)', url: '' },
+  nbr12188: { n: 'ABNT NBR 12188 — sistemas centralizados de gases medicinais', url: '' },
+  nbr16655: { n: 'ABNT NBR 16655 — instalação de sistemas residenciais de ar-condicionado (split)', url: '' },
+  iso22241: { n: 'ISO 22241 — agente redutor de NOx (ARLA 32 / AdBlue)', url: 'https://www.iso.org/search.html?q=22241' },
+};
+const RQ_FONTES_FAMILIA = { 'Plásticos': ['isotr10358', 'iso4433', 'dinbbl', 'fabplast'], 'Metais': ['corrosao'], 'Vedações': ['fabveda'] };
+const RQ_NORMAS_FLUIDO = { 'gas-natural': ['nbr15526'], glp: ['nbr15526', 'nbr13523'], 'amonia-anidra': ['nbr16069'], oxigenio: ['nbr12188'], 'refrigerante-hfc': ['nbr16655'], arla: ['iso22241'] };
+const RQ_COMPILACAO = '30/11/2026';
+// conferências linha a linha: { 'id-do-fluido': [{ data: 'dd/mm/aaaa', fonte: 'quem conferiu ou documento', mats: ['pvc', ...] (vazio = todos), nota: '' }] }
+const RQ_CONF = {};
+// Situação de uma linha: compilada ou conferida (total ou em parte)
+function rqSituacao(f) {
+  const c = RQ_CONF[f.id] || [];
+  if (!c.length) return { k: 'compilada', t: `Compilação PipeSystem (${RQ_COMPILACAO}), ainda não conferida linha a linha` };
+  const todos = c.some(x => !x.mats || !x.mats.length);
+  return { k: todos ? 'conferida' : 'parcial', t: todos ? `Conferida em ${c[c.length - 1].data}` : `Conferida em parte (${[...new Set(c.flatMap(x => x.mats))].length} materiais)` };
+}
+
 // Ordem das classes na forma compacta (rr) dos fluidos
 const RQ_ORDEM = ['pvc', 'cpvc', 'pp', 'pead', 'pvdf', 'pex', 'abs', 'prfv', 'pb', 'aco', 'inox304', 'inox316', 'duplex', 'cobre', 'latao', 'ferro', 'alu', 'epdm', 'nbr', 'fkm', 'ptfe'];
 // fluidos agrupados na ordem em que cada grupo aparece (a ampliação entra junto do seu grupo)
@@ -511,6 +541,19 @@ const RQC = (() => {
       ${RQ_TEMPS[st.t] > M[2] ? `<p class="rq__obs"><b>Atenção:</b> ${RQ_TEMPS[st.t]} °C está acima da temperatura máxima deste material.</p>` : bloco('C', 'Não recomendado') + bloco('B', 'Resistência limitada') + bloco('A', 'Resistente') + bloco('-', 'Sem dado')}
       <p class="rq__fsub">Clique num fluido para ver todas as temperaturas e os cuidados. Para outra temperatura, use o filtro acima; para outro material, clique no nome dele no topo da tabela.</p>`;
   };
+  // bloco "Fontes desta linha" da ficha do fluido
+  const linkF = k => { const F = RQ_FONTES[k]; return F.url ? `<a href="${F.url}" target="_blank" rel="noopener noreferrer">${esc(F.n)}</a>` : esc(F.n); };
+  const fontesHTML = f => {
+    const sit = rqSituacao(f), conf = RQ_CONF[f.id] || [];
+    const fams = RQ_FAMILIAS.filter(fa => Object.keys(f.r).some(m => RQ_MATERIAIS[m][1] === fa));
+    return `<details class="rq__fontes"${sit.k !== 'compilada' ? ' open' : ''}><summary>Fontes desta linha <span class="rq__sit rq__sit--${sit.k}">${sit.t}</span></summary>
+      <ul>${fams.map(fa => `<li><b>${fa}:</b> ${RQ_FONTES_FAMILIA[fa].map(linkF).join('; ')}</li>`).join('')}
+        ${(RQ_NORMAS_FLUIDO[f.id] || []).length ? `<li><b>Normas deste fluido:</b> ${RQ_NORMAS_FLUIDO[f.id].map(linkF).join('; ')}</li>` : ''}
+        ${conf.map(c => `<li><b>Conferência ${esc(c.data)}:</b> ${esc(c.fonte)}${c.mats && c.mats.length ? ` (${c.mats.map(m => RQ_MATERIAIS[m][0]).join(', ')})` : ''}${c.nota ? `. ${esc(c.nota)}` : ''}</li>`).join('')}</ul>
+      <p>Cada classe resulta do cruzamento desses documentos, feito pela PipeSystem; onde eles divergem, vale a classe mais conservadora. ${sit.k === 'compilada' ? 'Esta linha ainda não foi conferida por engenheiro, laboratório ou fabricante.' : ''}
+        <a href="#contato" data-subject="Consulta técnica" data-question="Conferência da Tabela de Resistência Química: ${esc(f.n)}${f.c !== '—' ? ' ' + esc(f.c) : ''}. Material, temperatura, classe e documento de referência: ">Conferiu esta linha? Envie a fonte</a></p>
+    </details>`;
+  };
   const ficha = () => {
     const f = RQ_FLUIDOS.find(x => x.id === st.sel);
     if (!f) { if (st.mat) fichaMat(); else $('rqFicha').hidden = true; return; }
@@ -524,6 +567,7 @@ const RQC = (() => {
       <div class="rq__fwrap"><table class="rq__tab rq__tab--f"><thead><tr><th scope="col">Material</th>${RQ_TEMPS.map((t, i) => `<th scope="col"${i === st.t ? ' class="is-t"' : ''}>${t} °C</th>`).join('')}<th scope="col">Máx.</th></tr></thead><tbody>` +
       ms.map(m => `<tr><th scope="row">${RQ_MATERIAIS[m][0]}</th>${RQ_TEMPS.map((t, i) => `<td${i === st.t ? ' class="is-t"' : ''}>${cel(rqClasse(f, m, i))}</td>`).join('')}<td class="rq__max">${RQ_MATERIAIS[m][2]} °C</td></tr>`).join('') + `</tbody></table></div>
       ${f.obs ? `<p class="rq__obs"><b>Atenção:</b> ${esc(f.obs)}</p>` : ''}
+      ${fontesHTML(f)}
       <p class="rq__fpe"><button type="button" class="btn btn--ghost btn--sm" data-calc="${f.id}">Calcular a pressão admissível com este fluido</button>
         <a href="#contato" class="rq__corrigir" data-subject="Consulta técnica" data-question="Correção na Tabela de Resistência Química: ${esc(f.n)}${f.c !== '—' ? ' ' + esc(f.c) : ''}. Material, temperatura, classe correta e fonte (norma, ensaio ou ficha técnica): ">Encontrou um erro neste fluido? Envie a correção</a></p>`;
   };
@@ -675,6 +719,24 @@ const RQC = (() => {
   ['rqcMat', 'rqcSerie', 'rqcPn', 'rqcDn', 'rqcSch', 'rqcE', 'rqcRosca', 'rqcFluido'].forEach(id => $(id).addEventListener('change', () => { if (id === 'rqcMat') campos(true); else if (['rqcSerie', 'rqcSch'].includes(id)) campos(false); calc(); }));
   ['rqcTemp', 'rqcOper', 'rqcC'].forEach(id => $(id).addEventListener('input', calc));
   campos(true); calc();
+
+  // planilha para a revisão técnica: uma linha por fluido e material, com as classes, a situação e colunas em branco para o revisor
+  const csv = () => {
+    const q = v => `"${String(v).replace(/"/g, '""')}"`;
+    const cab = ['Grupo', 'Fluido', 'Concentração', 'Material', 'Família', 'Temperatura máxima do material (°C)', ...RQ_TEMPS.map(t => `Classe a ${t} °C`), 'Situação', 'Fontes de base', 'Normas do fluido', 'Classe revisada (por temperatura)', 'Fonte da revisão', 'Observação do revisor'];
+    const linhas = RQ_FLUIDOS.flatMap(f => Object.keys(RQ_MATERIAIS).map(m => [f.g, f.n, f.c, RQ_MATERIAIS[m][0], RQ_MATERIAIS[m][1], RQ_MATERIAIS[m][2],
+      ...RQ_TEMPS.map((t, i) => rqClasse(f, m, i)), rqSituacao(f).t, RQ_FONTES_FAMILIA[RQ_MATERIAIS[m][1]].map(k => RQ_FONTES[k].n.split(' — ')[0]).join('; '),
+      (RQ_NORMAS_FLUIDO[f.id] || []).map(k => RQ_FONTES[k].n.split(' — ')[0]).join('; '), '', '', '']));
+    const texto = '﻿' + [cab, ...linhas].map(l => l.map(q).join(';')).join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([texto], { type: 'text/csv;charset=utf-8' }));
+    a.download = `pipesystem-resistencia-quimica-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  $('rqCsv')?.addEventListener('click', csv);
+  // situação geral da tabela, no rodapé das fontes
+  { const n = RQ_FLUIDOS.filter(f => rqSituacao(f).k !== 'compilada').length, el = $('rqSitGeral');
+    if (el) el.textContent = n ? `${n} de ${RQ_FLUIDOS.length} linhas conferidas linha a linha.` : `Nenhuma das ${RQ_FLUIDOS.length} linhas foi conferida linha a linha até agora.`; }
 
   const render = () => { tabela(); ficha(); };
   $('rqBusca').addEventListener('input', e => { st.q = e.target.value; tabela(); });

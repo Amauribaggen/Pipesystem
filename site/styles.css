@@ -2740,3 +2740,18 @@ table th, table td { text-align: center !important; }
   .livro { grid-template-columns: 84px 1fr; gap: 12px; padding: 14px; }
   .livro__capa { width: 84px; }
 }
+/* Resistência química: fontes por linha e revisão */
+.rq__fontes { margin: 12px 0 0; border: 1px solid #e1e6ec; border-radius: 10px; padding: 10px 12px; background: #fafbfc; font-size: .85rem; }
+.rq__fontes summary { cursor: pointer; font-weight: 700; color: var(--ink); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.rq__fontes ul { margin: 8px 0 6px; padding-left: 18px; }
+.rq__fontes li { margin: 3px 0; color: #3a4556; }
+.rq__fontes p { margin: 6px 0 0; color: var(--muted); }
+.rq__fontes a { color: var(--teal-d, #0e7f8f); }
+.rq__sit { font-size: .74rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #eef1f5; color: #5f6b7a; }
+.rq__sit--conferida { background: #d6f2e0; color: #11602f; }
+.rq__sit--parcial { background: #fdebc4; color: #7a4b00; }
+.rqfon { margin-top: 18px; padding: 16px 18px; background: #fff; color: var(--ink); border: 1px solid var(--box-line); border-radius: 14px; }
+.rqfon h4 { margin: 0 0 8px; font-size: 1rem; color: var(--ink); }
+.rqfon p { margin: 0 0 8px; font-size: .86rem; color: #3a4556; line-height: 1.5; }
+.rqfon__acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 10px 0 0 !important; }
+.rqfon__acoes span { font-size: .8rem; color: var(--muted); }
