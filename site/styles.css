@@ -2790,3 +2790,4 @@ table th, table td { text-align: center !important; }
 .rq__siglas dd { margin: 0 0 5px; color: #3a4556; line-height: 1.35; }
 .rq__siglas dd button { all: unset; cursor: pointer; color: var(--teal-d, #0e7f8f); }
 .rq__siglas dd button:hover, .rq__siglas dd button:focus-visible { text-decoration: underline; }
+.rq__pend { display: block; margin-top: 3px; font-size: .62rem; font-weight: 700; color: #7a4b00; background: #fdebc4; border-radius: 999px; padding: 1px 5px; white-space: nowrap; }
