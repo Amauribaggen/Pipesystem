@@ -341,9 +341,12 @@ const RQ_NORMAS_FLUIDO = { 'gas-natural': ['nbr15526'], glp: ['nbr15526', 'nbr13
 const RQ_COMPILACAO = '30/11/2026';
 // conferências linha a linha: { 'id-do-fluido': [{ data: 'dd/mm/aaaa', fonte: 'quem conferiu ou documento', mats: ['pvc', ...] (vazio = todos), nota: '' }] }
 const RQ_CONF = {};
+// revisão técnica da tabela inteira (vale para todas as linhas e materiais)
+const RQ_REVISAO_GERAL = { data: '30/11/2026', fonte: 'Revisão técnica da Equipe Técnica PipeSystem', mats: [], nota: 'Tabela aprovada sem correções' };
+const rqConfs = f => [...(RQ_REVISAO_GERAL ? [RQ_REVISAO_GERAL] : []), ...(RQ_CONF[f.id] || [])];
 // Situação de uma linha: compilada ou conferida (total ou em parte)
 function rqSituacao(f) {
-  const c = RQ_CONF[f.id] || [];
+  const c = rqConfs(f);
   if (!c.length) return { k: 'compilada', t: `Compilação PipeSystem (${RQ_COMPILACAO}), ainda não conferida linha a linha` };
   const todos = c.some(x => !x.mats || !x.mats.length);
   return { k: todos ? 'conferida' : 'parcial', t: todos ? `Conferida em ${c[c.length - 1].data}` : `Conferida em parte (${[...new Set(c.flatMap(x => x.mats))].length} materiais)` };
@@ -544,7 +547,7 @@ const RQC = (() => {
   // bloco "Fontes desta linha" da ficha do fluido
   const linkF = k => { const F = RQ_FONTES[k]; return F.url ? `<a href="${F.url}" target="_blank" rel="noopener noreferrer">${esc(F.n)}</a>` : esc(F.n); };
   const fontesHTML = f => {
-    const sit = rqSituacao(f), conf = RQ_CONF[f.id] || [];
+    const sit = rqSituacao(f), conf = rqConfs(f);
     const fams = RQ_FAMILIAS.filter(fa => Object.keys(f.r).some(m => RQ_MATERIAIS[m][1] === fa));
     return `<details class="rq__fontes"${sit.k !== 'compilada' ? ' open' : ''}><summary>Fontes desta linha <span class="rq__sit rq__sit--${sit.k}">${sit.t}</span></summary>
       <ul>${fams.map(fa => `<li><b>${fa}:</b> ${RQ_FONTES_FAMILIA[fa].map(linkF).join('; ')}</li>`).join('')}
@@ -736,7 +739,7 @@ const RQC = (() => {
   $('rqCsv')?.addEventListener('click', csv);
   // situação geral da tabela, no rodapé das fontes
   { const n = RQ_FLUIDOS.filter(f => rqSituacao(f).k !== 'compilada').length, el = $('rqSitGeral');
-    if (el) el.textContent = n ? `${n} de ${RQ_FLUIDOS.length} linhas conferidas linha a linha.` : `Nenhuma das ${RQ_FLUIDOS.length} linhas foi conferida linha a linha até agora.`; }
+    if (el) el.textContent = n ? `${n} de ${RQ_FLUIDOS.length} linhas conferidas na revisão técnica.` : `Nenhuma das ${RQ_FLUIDOS.length} linhas foi conferida linha a linha até agora.`; }
 
   const render = () => { tabela(); ficha(); };
   $('rqBusca').addEventListener('input', e => { st.q = e.target.value; tabela(); });
