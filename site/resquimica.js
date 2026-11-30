@@ -31,6 +31,19 @@ const RQ_MATERIAIS = {
   ptfe: ['PTFE (Teflon®)', 'Vedações', 260, 'Inerte a quase todos os químicos. Exceções: metais alcalinos fundidos e flúor elementar.'],
 };
 const RQ_FAMILIAS = ['Plásticos', 'Metais', 'Vedações'];
+// palavras-chave de cada material para as buscas do site e do Pro (sinônimos, nomes comerciais e inglês)
+const RQ_CHAVES_MAT = {
+  pvc: 'PVC rígido PVC-U uPVC policloreto de vinila tubo soldável marrom rigid PVC', cpvc: 'CPVC PVC clorado policloreto de vinila clorado água quente Aquatherm chlorinated PVC',
+  pp: 'polipropileno PPR PP-R PP-H PP-RCT termofusão polypropylene', pead: 'PEAD PE PE100 PE80 polietileno alta densidade HDPE polyethylene',
+  pvdf: 'PVDF polifluoreto de vinilideno Kynar fluoropolímero polyvinylidene fluoride', pex: 'PEX PE-X polietileno reticulado cross-linked polyethylene',
+  abs: 'ABS acrilonitrila butadieno estireno', prfv: 'PRFV fibra de vidro FRP GRP resina éster-vinílica vinyl ester fiberglass',
+  pb: 'PB polibutileno polibuteno polybutylene', aco: 'aço carbono aço preto galvanizado A106 A53 NBR 5580 carbon steel',
+  inox304: 'inox 304 aço inoxidável AISI 304 304L stainless steel', inox316: 'inox 316 aço inoxidável AISI 316 316L molibdênio stainless steel',
+  duplex: 'duplex 2205 S32205 S31803 aço inoxidável duplex stainless', cobre: 'cobre tubo de cobre NBR 13206 copper', latao: 'latão bronze liga de cobre brass bronze',
+  ferro: 'ferro fundido dúctil cinzento FoFo cast iron ductile iron', alu: 'alumínio aluminum aluminium',
+  epdm: 'EPDM borracha etileno propileno dieno vedação anel junta rubber', nbr: 'NBR borracha nitrílica Buna-N nitrile vedação anel O-ring',
+  fkm: 'FKM Viton fluorelastômero FPM vedação O-ring fluoroelastomer', ptfe: 'PTFE Teflon politetrafluoretileno fita veda-rosca vedação',
+};
 // nome completo por trás de cada sigla
 const RQ_NOME = {
   pvc: 'Policloreto de vinila não plastificado (PVC rígido)', cpvc: 'Policloreto de vinila clorado', pp: 'Polipropileno: homopolímero (PP-H) e copolímero random (PP-R)',

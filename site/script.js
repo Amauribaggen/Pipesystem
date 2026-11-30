@@ -1502,6 +1502,10 @@ function ligaBuscaTopo(input) {
 
     if (typeof RQ_FLUIDOS !== 'undefined') {
       const rqText = f => ['resistência química', 'compatibilidade química', 'chemical resistance', f.n, f.c, f.g, f.k].join(' ');
+      // materiais da tabela pela sigla, pelo nome completo e pelos sinônimos (PVDF, polifluoreto de vinilideno, Kynar...)
+      const rqMatText = m => ['resistência química', 'compatibilidade química', 'chemical resistance', RQ_MATERIAIS[m][0], RQ_MATERIAIS[m][1], RQ_NOME[m], RQ_CHAVES_MAT[m] || ''].join(' ');
+      add('Resistência química', pick(Object.keys(RQ_MATERIAIS), rqMatText, m => ({ href: '/resistencia-quimica?m=' + m, title: `${RQ_MATERIAIS[m][0]}: ${RQ_NOME[m]}`,
+        sub: `${RQ_MATERIAIS[m][1]}: todos os fluidos, do resistente ao não recomendado, de ${RQ_TEMPS[0]} a ${RQ_TEMPS[RQ_TEMPS.length - 1]} °C` })));
       add('Resistência química', pick(RQ_FLUIDOS, rqText, f => ({ href: '/guias-praticos#rq-' + f.id, title: f.n + (f.c && f.c !== '—' ? ' ' + f.c : ''),
         sub: `${f.g}: classes de ${Object.keys(RQ_MATERIAIS).length} materiais de ${RQ_TEMPS[0]} a ${RQ_TEMPS[RQ_TEMPS.length - 1]} °C` })));
     }

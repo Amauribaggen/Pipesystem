@@ -1115,6 +1115,7 @@
       ...d.p.map(x => ({ g: 'Erros e soluções', t: x.t, ir: () => irPara('erros', 'bErro', x.t) })),
       ...Object.entries(d.s.ins).map(([c, x]) => ({ g: 'Preços', t: x[0], ir: () => irPara('precos', 'bPreco', x[0]) })),
       { g: 'Cálculos', t: 'Pressão admissível de tubos', b: 'pressão admissível pressão de trabalho classe PN schedule NBR 5580 NBR 13206 classe E A I ASME B31.3 aço inox cobre PVC PPR PEAD PEX', ir: () => abrir('pressao') },
+      ...(typeof RQ_MATERIAIS !== 'undefined' ? Object.keys(RQ_MATERIAIS).map(m => ({ g: 'Resistência química', t: `${RQ_MATERIAIS[m][0]}: ${RQ_NOME[m]}`, b: 'resistência química compatibilidade material ' + RQ_MATERIAIS[m][1] + ' ' + (RQ_CHAVES_MAT[m] || ''), ir: () => { location.href = '/resistencia-quimica?m=' + m; } })) : []),
       ...(d.rq ? d.rq.f.map(x => ({ g: 'Resistência química', t: x.n + (x.c !== '—' ? ' ' + x.c : ''), b: 'resistência química compatibilidade chemical resistance ' + x.g + ' ' + x.k, ir: () => irPara('quimica', 'bQuim', x.n) })) : []),
       ...DETALHES.map(x => ({ g: 'Detalhes típicos', t: x.titulo, b: x.desc, ir: () => irPara('detalhes', 'b_detalhes', x.titulo) })),
       ...d.gu.map(x => ({ g: 'Guias', t: x.titulo, b: x.tema, ir: () => irPara('guias', 'b_guias', x.titulo) })),
