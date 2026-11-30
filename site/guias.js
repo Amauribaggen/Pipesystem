@@ -893,7 +893,7 @@ const CHECKS = [
   });
 
   // Relatório de ensaio de estanqueidade: o responsável preenche e imprime (nada é enviado)
-  const ENSAIO_NORMA = { 'Água fria': 'NBR 5626', 'Água quente': 'NBR 5626', 'Esgoto sanitário': 'NBR 8160', 'Águas pluviais': 'NBR 10844', 'Gás': 'NBR 15526', 'Hidrantes e mangotinhos': 'NBR 13714', 'Sprinklers': 'NBR 10897', 'Outro': '' };
+  const ENSAIO_NORMA = { 'Água fria': 'NBR 5626', 'Água quente': 'NBR 5626', 'Esgoto sanitário': 'NBR 8160', 'Águas pluviais': 'NBR 10844', 'Gás': 'NBR 15526', 'Rede de Hidrantes': 'NBR 13714', 'Rede de Sprinklers': 'NBR 10897', 'Outro': '' };
   const ensLinha = () => `<tr><td><input type="text" aria-label="Trecho ou pavimento"></td><td><input type="text" aria-label="Pressão de ensaio"></td><td><input type="text" aria-label="Duração"></td><td><input type="text" aria-label="Leitura inicial"></td><td><input type="text" aria-label="Leitura final"></td><td><select aria-label="Resultado"><option></option><option>Aprovado</option><option>Reprovado</option></select></td></tr>`;
   if ($('gpEnsaio')) {
     $('ensSistema').innerHTML = Object.keys(ENSAIO_NORMA).map(k => `<option>${k}</option>`).join('');
