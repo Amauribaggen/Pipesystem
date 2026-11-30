@@ -106,6 +106,12 @@
   th:first-child, td:first-child { text-align: left; }
   tr.atual td { background: rgba(242, 160, 61, .18); font-weight: 700; }
   .nota { margin: 12px 0 0; color: var(--suave); font-size: .78rem; }
+  .pmsg { margin: 10px 0 0; font-size: .88rem; }
+  .pmsg:empty { display: none; }
+  .pmsg .nao { color: var(--laranja); }
+  .pmsg .sim { color: var(--ciano); }
+  .pchk { display: flex; align-items: center; gap: 8px; margin: 10px 0 12px; color: var(--texto, inherit); font-size: .9rem; }
+  .pchk input { width: 20px; height: 20px; margin: 0; }
   nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; padding-bottom: env(safe-area-inset-bottom); background: var(--cartao); border-top: 1px solid var(--linha); }
   nav button { flex: 1 1 0; min-width: 0; min-height: 62px; padding: 0; overflow: hidden; white-space: nowrap; letter-spacing: -.01em; border: 0; background: none; color: var(--suave); font: inherit; font-size: clamp(.6rem, 2.85vw, .78rem); font-weight: 600; cursor: pointer; }
   nav button[aria-current="page"] { color: var(--ciano); box-shadow: inset 0 3px 0 var(--ciano); }
@@ -340,6 +346,29 @@
     <a class="acao acao--leve acao--link" href="/dimensionamento">Abrir o Dimensionamento completo no portal</a>
   </section>
 
+  <section id="aba-pressao" hidden>
+    <div class="grupos" data-troca="calc"></div>
+    <h2>Pressão admissível</h2>
+    <p class="ajuda">Tubo plástico ou metálico com o fluido e a temperatura: a pressão admissível, se atende a pressão de operação e a menor classe que serve. Funciona sem internet.</p>
+    <div class="cartao">
+      <label for="pMat">Material</label><select id="pMat"></select>
+      <div data-pso="pl"><label for="pPn">Pressão nominal</label><select id="pPn"></select></div>
+      <div data-pso="me" hidden>
+        <label for="pSer">Norma do tubo</label><select id="pSer"></select>
+        <div class="duas"><div><label for="pDn">Bitola</label><select id="pDn"></select></div><div><label for="pEsp" id="pEspR">Classe</label><select id="pEsp"></select></div></div>
+        <div class="duas"><div><label for="pE">Fabricação</label><select id="pE"><option value="1">Sem costura</option><option value="0.85">Com costura (0,85)</option><option value="0.8">Costura sem raio X (0,80)</option></select></div>
+          <div><label for="pC">Corrosão (mm)</label><input id="pC" type="text" inputmode="decimal" autocomplete="off"></div></div>
+        <label class="pchk"><input type="checkbox" id="pRosca"> Extremidade roscada (desconta a rosca)</label>
+      </div>
+      <div class="duas"><div><label for="pT">Temperatura (°C)</label><input id="pT" type="text" inputmode="decimal" autocomplete="off" value="20"></div><div><label for="pOp">Operação (bar)</label><input id="pOp" type="text" inputmode="decimal" autocomplete="off" placeholder="opcional"></div></div>
+      <label for="pFl">Fluido</label><select id="pFl"></select>
+    </div>
+    <div class="cartao"><ul class="result" id="pRes" aria-live="polite"></ul><p class="pmsg" id="pMsg"></p></div>
+    <button type="button" class="acao" id="shareP">Compartilhar resultado</button>
+    <p class="nota" id="pNota"></p>
+    <a class="acao acao--leve acao--link" href="/resistencia-quimica#rqCalc">Abrir no portal, com gráfico e comparação de materiais</a>
+  </section>
+
   <section id="aba-lista" hidden>
     <div class="grupos" data-troca="obra"></div>
     <h2>Lista de materiais</h2>
@@ -440,6 +469,7 @@
 <input id="fotoCk" type="file" accept="image/*" hidden>
 <script src="/bolso-pdf.js"></script>
 <script src="/detalhes.js"></script>
+<script src="/resquimica.js"></script>
 <div id="toast" role="status" aria-live="polite"></div>
 <nav aria-label="Ferramentas">
   <button type="button" data-aba="inicio" aria-current="page">Início</button>
@@ -904,6 +934,75 @@
     $('bQuim').addEventListener('input', fQ); $('rqT').addEventListener('change', fQ); fQ();
   }).catch(() => {});
 
+  // Pressão admissível: o mesmo cálculo do portal (RQC em resquimica.js, guardado no aparelho)
+  if (typeof RQC !== 'undefined') {
+    const pnum = id => parseFloat(String($(id).value).replace(',', '.'));
+    const pbar = n => String(n).replace('.', ',') + ' bar';
+    const nomeMat = m => RQC.ehMetal(m) ? RQ_METAIS[m].n.split(' (')[0] : RQ_PRESSAO[m].n;
+    $('pMat').innerHTML = `<optgroup label="Plásticos">${Object.entries(RQ_PRESSAO).map(([k, v]) => `<option value="${k}">${v.n} (${v.unid})</option>`).join('')}</optgroup>
+      <optgroup label="Metais (ASME B31.3)">${Object.keys(RQ_METAIS).map(k => `<option value="${k}">${RQ_METAIS[k].n}</option>`).join('')}</optgroup>`;
+    $('pFl').innerHTML = RQ_FLUIDOS.map(f => `<option value="${f.id}">${esc(f.n)}${f.c !== '—' ? ' · ' + esc(f.c) : ''}</option>`).join('');
+    let serAnt = null;
+    const pCampos = trocou => {
+      const m = $('pMat').value, me = RQC.ehMetal(m);
+      document.querySelectorAll('#aba-pressao [data-pso]').forEach(el => { el.hidden = el.dataset.pso !== (me ? 'me' : 'pl'); });
+      if (!me) { const v = $('pPn').value; $('pPn').innerHTML = RQ_PRESSAO[m].pns.map(p => `<option value="${p}">${pbar(p)}</option>`).join(''); if ([...$('pPn').options].some(o => o.value === v)) $('pPn').value = v; return; }
+      const M = RQ_METAIS[m], vs = $('pSer').value;
+      $('pSer').innerHTML = M.series.map(k => `<option value="${k}">${RQ_TUBOS[k].n}</option>`).join('');
+      $('pSer').value = M.series.includes(vs) ? vs : M.series[0];
+      const Tb = RQ_TUBOS[$('pSer').value], vb = $('pDn').value, ve = $('pEsp').value;
+      if (trocou || $('pSer').value !== serAnt) $('pE').value = String(Tb.E);
+      const D0 = (RQ_TUBOS[serAnt] && RQ_TUBOS[serAnt].lista.find(x => x[0] === vb) || [0, 60.3])[1];
+      serAnt = $('pSer').value;
+      $('pEsp').innerHTML = Tb.esp.map(e => `<option value="${e}">${Tb.rot} ${e}</option>`).join('');
+      $('pEsp').value = Tb.esp.includes(ve) ? ve : Tb.esp[1];
+      $('pEspR').textContent = Tb.rot;
+      const dns = Tb.lista.filter(x => x[2][$('pEsp').value] !== undefined);
+      $('pDn').innerHTML = dns.map(x => `<option value="${x[0].replace(/"/g, '&quot;')}">${x[0]}</option>`).join('');
+      $('pDn').value = dns.some(x => x[0] === vb) ? vb : dns.reduce((a, x) => Math.abs(x[1] - D0) < Math.abs(a[1] - D0) ? x : a, dns[0])[0];
+      $('pE').disabled = m === 'cobre'; if (m === 'cobre') $('pE').value = '1';
+      $('pRosca').disabled = !Tb.rosca; if (!Tb.rosca) $('pRosca').checked = false;
+      if (trocou) $('pC').value = String(M.c).replace('.', ',');
+    };
+    let pTexto = '';
+    const pCalc = () => {
+      const m = $('pMat').value, me = RQC.ehMetal(m), T = pnum('pT'), op = pnum('pOp') || 0, f = RQ_FLUIDOS.find(x => x.id === $('pFl').value);
+      const q = { pn: +$('pPn').value, ser: $('pSer').value, bit: $('pDn').value, esp: $('pEsp').value, E: +$('pE').value, c: Math.max(0, pnum('pC') || 0), rosca: $('pRosca').checked };
+      const res = $('pRes'), msg = $('pMsg');
+      if (isNaN(T)) { res.innerHTML = '<li><span>Informe a temperatura</span></li>'; msg.textContent = ''; return; }
+      const x = RQC.aval(m, f, T, q), Sr = me ? RQC.serieDe(m, q) : null;
+      const desc = me ? `${nomeMat(m)} ${q.bit} ${Sr.rot.toLowerCase()} ${q.esp}` : `${nomeMat(m)} ${pbar(q.pn)}`;
+      const linhas = [['Classe química', `${x.c === '-' ? '–' : x.c === 'X' ? '×' : x.c} · ${RQ_CLASSES[x.c]}`]];
+      let aviso = '';
+      if (x.P > 0) {
+        linhas.push(['Pressão admissível', num(x.P, 1) + ' bar'], ['Em metros de coluna d’água', num(x.P * 10.197, 0) + ' m.c.a.']);
+        if (me) linhas.push(['Espessura útil', num(x.t, 2) + ' mm'], ['Tensão admissível (B31.3)', num(x.S, 0) + ' MPa']);
+        else linhas.push(['Fator de temperatura', num(x.ft, 2)], ['Fator químico', num(x.fcr, 2)]);
+        if (op) {
+          const alt = me ? Sr.esp.map(e => [e, RQC.aval(m, f, T, { ...q, esp: e })]).find(([, y]) => y.P >= op) : RQ_PRESSAO[m].pns.map(p => [p, RQC.aval(m, f, T, { pn: p })]).find(([, y]) => y.P >= op);
+          const rot = o => me ? `${Sr.rot.toLowerCase()} ${o}` : `classe ${pbar(o)}`;
+          aviso = x.P >= op ? `<span class="sim">Atende ${num(op, 1)} bar (folga de ${num((x.P / op - 1) * 100, 0)}%).</span>${alt && alt[0] !== (me ? q.esp : q.pn) ? ` O mínimo que atende é ${rot(alt[0])}.` : ''}`
+            : `<span class="nao">Não atende ${num(op, 1)} bar.</span> ${alt ? `Use ${rot(alt[0])} (${num(alt[1].P, 1)} bar).` : 'Nenhuma opção da lista atende: tente outro material.'}`;
+        }
+        if (x.c === 'B') aviso += ` <span class="nao">Resistência limitada${me ? ': o metal perde espessura, aumente a corrosão admitida.' : ': confirme com o fabricante.'}</span>`;
+        if (x.semDado) aviso += ' <span class="nao">Sem dado químico para este metal: confirme a corrosão.</span>';
+        if (x.acima) aviso += ' Acima de 100 °C foi usada a classe química de 100 °C.';
+      } else {
+        const lim = me ? RQ_METAIS[m].S[RQ_METAIS[m].S.length - 1][0] : RQ_PRESSAO[m].pts[RQ_PRESSAO[m].pts.length - 1][0];
+        aviso = `<span class="nao">${x.erro === 'temp' ? `Acima do limite da tabela de pressão (${lim} °C).` : x.erro === 'quim' ? 'Não use este material com este fluido nesta temperatura.' : x.erro === 'parede' ? 'A parede não sobra depois da corrosão e da rosca: use espessura maior.' : 'Sem dado de resistência química: só o fabricante pode liberar.'}</span>`;
+      }
+      res.innerHTML = linhas.map(([k, v]) => `<li><span>${k}</span><b>${v}</b></li>`).join('');
+      msg.innerHTML = aviso;
+      $('pNota').textContent = me ? `ASME B31.3: P = 2·S·E·t ÷ (D − 2·Y·t), Y = 0,4. Tubo: ${Sr.n}. ${RQ_METAIS[m].nota || ''} Flanges, conexões e válvulas têm classe própria.`
+        : `Pressão nominal × fator de temperatura (${RQ_PRESSAO[m].ref}, ${RQ_PRESSAO[m].vida} anos) × fator químico. Estimativa para escolher o material; vale a tabela do fabricante.`;
+      pTexto = `${desc} com ${f.n}${f.c !== '—' ? ' ' + f.c : ''} a ${num(T, 0)} °C: ${x.P > 0 ? num(x.P, 1) + ' bar admissíveis' : 'não serve'}${op && x.P > 0 ? (x.P >= op ? ` (atende ${num(op, 1)} bar)` : ` (não atende ${num(op, 1)} bar)`) : ''}. Cálculo do PipeSystem Pro, para conferência.`;
+    };
+    ['pMat', 'pSer', 'pEsp', 'pDn', 'pPn', 'pE', 'pRosca', 'pFl'].forEach(id => $(id).addEventListener('change', () => { if (id === 'pMat') pCampos(true); else if (['pSer', 'pEsp'].includes(id)) pCampos(false); pCalc(); }));
+    ['pT', 'pOp', 'pC'].forEach(id => $(id).addEventListener('input', pCalc));
+    $('shareP').addEventListener('click', async () => { if (!pTexto) return; try { if (navigator.share) await navigator.share({ text: pTexto }); else { await navigator.clipboard.writeText(pTexto); avisar('Resultado copiado.'); } } catch {} });
+    pCampos(true); pCalc();
+  }
+
   // Nível digital: usa a inclinação frontal do aparelho, com média das últimas leituras
   let nvOff = ler_('nivelOff', 0), nvAng = null, nvBuf = [], nvOuve = false;
   function nvPinta() {
@@ -997,9 +1096,9 @@
   const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]}"/></svg>`;
   const NAV_IC = { inicio: 'casa', conversor: 'conv', tubos: 'tubo', calc: 'calc', obra: 'obra', termos: 'lupa' };
   document.querySelectorAll('nav button').forEach(b => { b.innerHTML = `${ic(NAV_IC[b.dataset.aba])}<span>${b.textContent}</span>`; });
-  Object.assign(IC, { quim: 'M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 006 21h12a1.7 1.7 0 001.5-2.5L14 9V3M7.5 15h9', det: 'M4 4h16v16H4zM4 15h6v5M10 15l5-5M15 10h5M15 10V4', guia: 'M4 5l4 3-4 3zM11 8h9M4 15l4 3-4 3zM11 18h9', video: 'M3 6h18v12H3zM10 9l5 3-5 3z', comp: 'M12 3v18M4 7h16M7 7l-3 7a3 3 0 006 0zM17 7l-3 7a3 3 0 006 0z', news: 'M4 5h13v14H6a2 2 0 01-2-2zM17 9h3v8a2 2 0 01-2 2M8 9h5M8 13h5', curso: 'M3 9l9-5 9 5-9 5zM7 12v5c3 2 7 2 10 0v-5', vaga: 'M4 8h16v11H4zM9 8V5h6v3M4 13h16', rev: 'M6 3h12v18H6zM9 7h6M9 11h6M9 15h4', art: 'M5 3h10l4 4v14H5zM8 12h8M8 16h8M8 8h3', ent: 'M3 21h18M5 21V10l7-5 7 5v11M10 21v-6h4v6', bim: 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5', ferr: 'M15 5a4 4 0 00-5 5l-6 6 3 3 6-6a4 4 0 005-5l-3 3-3-3z', fab: 'M3 21V10l6 4v-4l6 4V5h6v16z', feira: 'M4 6h16v15H4zM4 10h16M8 3v5M16 3v5', sist: 'M6 3v8a3 3 0 003 3h6a3 3 0 013 3v4M3 3h6M15 21h6', leilao: 'M14 4l6 6M11 7l6 6M12.5 5.5l6 6M13 9l-8 8 2 2 8-8M4 21h9', gov: 'M3 21h18M4 10h16M12 3l8 5H4zM6 10v8M10 10v8M14 10v8M18 10v8', invest: 'M3 17l6-6 4 4 8-8M15 7h6v6' });
-  const NOVOS = new Set(['quimica', 'importacoes', 'compras', 'investimentos', 'detalhes', 'videos', 'obra', 'noticias', 'leiloes', 'guias', 'vagas']);   // os mesmos itens com selo Novo no portal
-  const TILES = [['Ferramentas', [['conversor', 'Conversor', 'conv'], ['tubos', 'Tubos', 'tubo'], ['tabelas', 'Tabelas', 'tab'], ['calc', 'Cálculos', 'calc'], ['*dim', 'Dimensionar', 'regua'], ['nivel', 'Nível digital', 'nivel']]], ['Na obra', [['obra', 'Checklists', 'obra'], ['diario', 'Diário de obra', 'foto'], ['lista', 'Lista', 'lista'], ['detalhes', 'Detalhes típicos', 'det'], ['guias', 'Guias', 'guia'], ['videos', 'Vídeos', 'video']]], ['Consulta', [['termos', 'Glossário', 'livro'], ['normas', 'Normas', 'norma'], ['materiais', 'Produtos', 'mat'], ['precos', 'Preços', 'preco'], ['quimica', 'Resistência química', 'quim'], ['importacoes', 'Importações', 'imp'], ['compras', 'Compras públicas', 'gov'], ['investimentos', 'Investimentos', 'invest'], ['erros', 'Erros e soluções', 'erro'], ['comparativos', 'Comparativos', 'comp'], ['sistemas', 'Sistemas', 'sist'], ['bim', 'BIM e CAD', 'bim'], ['ferramentas', 'Ferramentas on-line', 'ferr']]], ['Setor', [['noticias', 'Notícias', 'news'], ['cursos', 'Cursos e eventos', 'curso'], ['vagas', 'Vagas', 'vaga'], ['leiloes', 'Negócios e leilões', 'leilao'], ['feiras', 'Feiras', 'feira'], ['revistas', 'Revistas', 'rev'], ['artigos', 'Artigos técnicos', 'art'], ['entidades', 'Entidades', 'ent'], ['fabricantes', 'Fabricantes', 'fab']]]];
+  Object.assign(IC, { pressao: 'M12 21a8 8 0 100-16 8 8 0 000 16zM12 13l4-4M12 3v2M4 13H3M21 13h-1', quim: 'M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 006 21h12a1.7 1.7 0 001.5-2.5L14 9V3M7.5 15h9', det: 'M4 4h16v16H4zM4 15h6v5M10 15l5-5M15 10h5M15 10V4', guia: 'M4 5l4 3-4 3zM11 8h9M4 15l4 3-4 3zM11 18h9', video: 'M3 6h18v12H3zM10 9l5 3-5 3z', comp: 'M12 3v18M4 7h16M7 7l-3 7a3 3 0 006 0zM17 7l-3 7a3 3 0 006 0z', news: 'M4 5h13v14H6a2 2 0 01-2-2zM17 9h3v8a2 2 0 01-2 2M8 9h5M8 13h5', curso: 'M3 9l9-5 9 5-9 5zM7 12v5c3 2 7 2 10 0v-5', vaga: 'M4 8h16v11H4zM9 8V5h6v3M4 13h16', rev: 'M6 3h12v18H6zM9 7h6M9 11h6M9 15h4', art: 'M5 3h10l4 4v14H5zM8 12h8M8 16h8M8 8h3', ent: 'M3 21h18M5 21V10l7-5 7 5v11M10 21v-6h4v6', bim: 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5', ferr: 'M15 5a4 4 0 00-5 5l-6 6 3 3 6-6a4 4 0 005-5l-3 3-3-3z', fab: 'M3 21V10l6 4v-4l6 4V5h6v16z', feira: 'M4 6h16v15H4zM4 10h16M8 3v5M16 3v5', sist: 'M6 3v8a3 3 0 003 3h6a3 3 0 013 3v4M3 3h6M15 21h6', leilao: 'M14 4l6 6M11 7l6 6M12.5 5.5l6 6M13 9l-8 8 2 2 8-8M4 21h9', gov: 'M3 21h18M4 10h16M12 3l8 5H4zM6 10v8M10 10v8M14 10v8M18 10v8', invest: 'M3 17l6-6 4 4 8-8M15 7h6v6' });
+  const NOVOS = new Set(['pressao', 'quimica', 'importacoes', 'compras', 'investimentos', 'detalhes', 'videos', 'obra', 'noticias', 'leiloes', 'guias', 'vagas']);   // os mesmos itens com selo Novo no portal
+  const TILES = [['Ferramentas', [['conversor', 'Conversor', 'conv'], ['tubos', 'Tubos', 'tubo'], ['tabelas', 'Tabelas', 'tab'], ['calc', 'Cálculos', 'calc'], ['*dim', 'Dimensionar', 'regua'], ['pressao', 'Pressão admissível', 'pressao'], ['nivel', 'Nível digital', 'nivel']]], ['Na obra', [['obra', 'Checklists', 'obra'], ['diario', 'Diário de obra', 'foto'], ['lista', 'Lista', 'lista'], ['detalhes', 'Detalhes típicos', 'det'], ['guias', 'Guias', 'guia'], ['videos', 'Vídeos', 'video']]], ['Consulta', [['termos', 'Glossário', 'livro'], ['normas', 'Normas', 'norma'], ['materiais', 'Produtos', 'mat'], ['precos', 'Preços', 'preco'], ['quimica', 'Resistência química', 'quim'], ['importacoes', 'Importações', 'imp'], ['compras', 'Compras públicas', 'gov'], ['investimentos', 'Investimentos', 'invest'], ['erros', 'Erros e soluções', 'erro'], ['comparativos', 'Comparativos', 'comp'], ['sistemas', 'Sistemas', 'sist'], ['bim', 'BIM e CAD', 'bim'], ['ferramentas', 'Ferramentas on-line', 'ferr']]], ['Setor', [['noticias', 'Notícias', 'news'], ['cursos', 'Cursos e eventos', 'curso'], ['vagas', 'Vagas', 'vaga'], ['leiloes', 'Negócios e leilões', 'leilao'], ['feiras', 'Feiras', 'feira'], ['revistas', 'Revistas', 'rev'], ['artigos', 'Artigos técnicos', 'art'], ['entidades', 'Entidades', 'ent'], ['fabricantes', 'Fabricantes', 'fab']]]];
   $('tiles').innerHTML = TILES.map(([g, l]) => `<h3>${g}</h3>` + l.map(([a, t, i]) => `<button type="button" class="tile" data-tile="${a}"${NOVOS.has(a) ? ' data-novo' : ''}>${ic(i)}<span>${t}</span></button>`).join('')).join('');
   $('tiles').addEventListener('click', e => { const b = e.target.closest('[data-tile]'); if (!b) return; if (b.dataset.tile === '*dim') abrirCalc('Dimensionamento resumido'); else abrir(b.dataset.tile); });
   let INDICE = [];
@@ -1015,6 +1114,7 @@
       ...d.m.map(x => ({ g: 'Produtos', t: x.n, b: [x.c, ...x.f, x.k || ''].join(' '), ir: () => irPara('materiais', 'bMat', x.n) })),
       ...d.p.map(x => ({ g: 'Erros e soluções', t: x.t, ir: () => irPara('erros', 'bErro', x.t) })),
       ...Object.entries(d.s.ins).map(([c, x]) => ({ g: 'Preços', t: x[0], ir: () => irPara('precos', 'bPreco', x[0]) })),
+      { g: 'Cálculos', t: 'Pressão admissível de tubos', b: 'pressão admissível pressão de trabalho classe PN schedule NBR 5580 NBR 13206 classe E A I ASME B31.3 aço inox cobre PVC PPR PEAD PEX', ir: () => abrir('pressao') },
       ...(d.rq ? d.rq.f.map(x => ({ g: 'Resistência química', t: x.n + (x.c !== '—' ? ' ' + x.c : ''), b: 'resistência química compatibilidade chemical resistance ' + x.g + ' ' + x.k, ir: () => irPara('quimica', 'bQuim', x.n) })) : []),
       ...DETALHES.map(x => ({ g: 'Detalhes típicos', t: x.titulo, b: x.desc, ir: () => irPara('detalhes', 'b_detalhes', x.titulo) })),
       ...d.gu.map(x => ({ g: 'Guias', t: x.titulo, b: x.tema, ir: () => irPara('guias', 'b_guias', x.titulo) })),
@@ -1179,8 +1279,8 @@
   aplicaLeilao();
 
   // Abas e abas internas
-  const TROCAS = { setor: [['noticias', 'Notícias'], ['cursos', 'Cursos'], ['vagas', 'Vagas'], ['leiloes', 'Leilões'], ['feiras', 'Feiras'], ['revistas', 'Revistas'], ['artigos', 'Artigos'], ['entidades', 'Entidades'], ['fabricantes', 'Fabricantes']], consulta: [['termos', 'Glossário'], ['normas', 'Normas'], ['materiais', 'Produtos'], ['sistemas', 'Sistemas'], ['precos', 'Preços'], ['quimica', 'Resistência química'], ['importacoes', 'Importações'], ['compras', 'Compras públicas'], ['investimentos', 'Investimentos'], ['erros', 'Erros e soluções'], ['comparativos', 'Comparativos'], ['detalhes', 'Detalhes'], ['guias', 'Guias'], ['videos', 'Vídeos'], ['bim', 'BIM e CAD'], ['ferramentas', 'Ferramentas']], obra: [['obra', 'Checklists'], ['lista', 'Lista'], ['diario', 'Diário']], tubos: [['tubos', 'Tubos'], ['tabelas', 'Tabelas']], calc: [['calc', 'Cálculos'], ['nivel', 'Nível digital']] };
-  const NAV_DE = { importacoes: 'termos', compras: 'termos', investimentos: 'termos', leiloes: 'inicio', sistemas: 'termos', bim: 'termos', ferramentas: 'termos', feiras: 'inicio', revistas: 'inicio', artigos: 'inicio', entidades: 'inicio', fabricantes: 'inicio', comparativos: 'termos', detalhes: 'termos', guias: 'termos', videos: 'termos', noticias: 'inicio', cursos: 'inicio', vagas: 'inicio', normas: 'termos', materiais: 'termos', precos: 'termos', quimica: 'termos', erros: 'termos', lista: 'obra', diario: 'obra', tabelas: 'tubos', nivel: 'calc' };
+  const TROCAS = { setor: [['noticias', 'Notícias'], ['cursos', 'Cursos'], ['vagas', 'Vagas'], ['leiloes', 'Leilões'], ['feiras', 'Feiras'], ['revistas', 'Revistas'], ['artigos', 'Artigos'], ['entidades', 'Entidades'], ['fabricantes', 'Fabricantes']], consulta: [['termos', 'Glossário'], ['normas', 'Normas'], ['materiais', 'Produtos'], ['sistemas', 'Sistemas'], ['precos', 'Preços'], ['quimica', 'Resistência química'], ['importacoes', 'Importações'], ['compras', 'Compras públicas'], ['investimentos', 'Investimentos'], ['erros', 'Erros e soluções'], ['comparativos', 'Comparativos'], ['detalhes', 'Detalhes'], ['guias', 'Guias'], ['videos', 'Vídeos'], ['bim', 'BIM e CAD'], ['ferramentas', 'Ferramentas']], obra: [['obra', 'Checklists'], ['lista', 'Lista'], ['diario', 'Diário']], tubos: [['tubos', 'Tubos'], ['tabelas', 'Tabelas']], calc: [['calc', 'Cálculos'], ['pressao', 'Pressão admissível'], ['nivel', 'Nível digital']] };
+  const NAV_DE = { importacoes: 'termos', compras: 'termos', investimentos: 'termos', leiloes: 'inicio', sistemas: 'termos', bim: 'termos', ferramentas: 'termos', feiras: 'inicio', revistas: 'inicio', artigos: 'inicio', entidades: 'inicio', fabricantes: 'inicio', comparativos: 'termos', detalhes: 'termos', guias: 'termos', videos: 'termos', noticias: 'inicio', cursos: 'inicio', vagas: 'inicio', normas: 'termos', materiais: 'termos', precos: 'termos', quimica: 'termos', erros: 'termos', lista: 'obra', diario: 'obra', tabelas: 'tubos', nivel: 'calc', pressao: 'calc' };
   document.querySelectorAll('[data-troca]').forEach(el => { const dono = el.closest('section').id.slice(4); el.innerHTML = TROCAS[el.dataset.troca].map(([a, t]) => `<button type="button" data-ir="${a}" aria-pressed="${a === dono}"${NOVOS.has(a) ? ' data-novo' : ''}>${t}</button>`).join(''); });
   pintarLista();
   function abrir(a) {

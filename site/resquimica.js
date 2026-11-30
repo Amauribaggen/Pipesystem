@@ -430,6 +430,50 @@ function rqFichaHTML(matId, h = 'h4') {
     <p class="tags__note">Classes de ${RQ_FLUIDOS.length} fluidos de ${RQ_TEMPS[0]} a ${RQ_TEMPS[RQ_TEMPS.length - 1]} °C na <a href="/resistencia-quimica">Tabela de Resistência Química</a>, para orientação: confirme com o fabricante da linha.</p>`;
 }
 
+// Núcleo da calculadora de pressão (usado pela página e pelo PipeSystem Pro): avaliação de um material, num fluido e numa temperatura
+const RQC = (() => {
+  const MOTIVO = { temp: 'acima da tabela de pressão', quim: 'não resiste ao fluido', sem: 'sem dado químico', parede: 'parede insuficiente' };
+  const ehMetal = m => !!RQ_METAIS[m];
+  const interp = (p, T) => { if (T < p[0][0]) return p[0][1]; if (T > p[p.length - 1][0]) return null;
+    for (let i = 1; i < p.length; i++) if (T <= p[i][0]) { const [t0, f0] = p[i - 1], [t1, f1] = p[i]; return f0 + (f1 - f0) * (T - t0) / (t1 - t0); } return null; };
+  const fT = (mat, T) => { const p = RQ_PRESSAO[mat].pts; return T < p[0][0] ? 1 : interp(p, T); };
+  // classe química na faixa igual ou logo acima da temperatura (lado da segurança). Acima de 100 °C: sem dado nos plásticos;
+  // nos metais vale a classe de 100 °C, com aviso
+  const classeEm = (f, mat, T) => { const i = RQ_TEMPS.findIndex(t => T <= t);
+    if (i >= 0) return [rqClasse(f, mat, i), RQ_TEMPS[i], false];
+    return ehMetal(mat) ? [rqClasse(f, mat, RQ_TEMPS.length - 1), RQ_TEMPS[RQ_TEMPS.length - 1], true] : ['-', T, false]; };
+  const faixa = m => ehMetal(m) ? [20, RQ_METAIS[m].S[RQ_METAIS[m].S.length - 1][0]] : [RQ_PRESSAO[m].pts[0][0], RQ_PRESSAO[m].pts[RQ_PRESSAO[m].pts.length - 1][0]];
+  const serieDe = (m, q) => RQ_TUBOS[q && RQ_METAIS[m].series.includes(q.ser) ? q.ser : RQ_METAIS[m].series[0]];
+  const tubo = (m, q) => serieDe(m, q).lista.find(x => x[0] === q.bit && x[2][q.esp] !== undefined);
+  // espessura útil e pressão de um metal (bar), ou null se a parede não sobra
+  const pMetal = (m, T, q) => {
+    const M = RQ_METAIS[m], Sr = serieDe(m, q), tb = tubo(m, q), S0 = interp(M.S, T);
+    if (!tb || S0 === null) return null;
+    const S = S0 * Sr.fS, rosca = q.rosca && Sr.rosca ? rqRosca(q.bit, Sr.rosca) : 0;
+    const t = tb[2][q.esp] * Sr.tol - q.c - rosca;
+    if (t <= 0) return { t, S, D: tb[1], tn: tb[2][q.esp], rosca, P: 0 };
+    return { t, S, D: tb[1], tn: tb[2][q.esp], rosca, P: 2 * S * q.E * t / (tb[1] - 0.8 * t) * 10 };
+  };
+  // avaliação de um material numa temperatura: { P (bar) | erro, c, tc, ... }
+  const aval = (m, f, T, q) => {
+    const [c, tc, acima] = classeEm(f, m, T), base = { c, tc, acima };
+    if (ehMetal(m)) {
+      if (interp(RQ_METAIS[m].S, T) === null) return { ...base, erro: 'temp' };
+      if (c === 'C' || c === 'X') return { ...base, erro: 'quim' };
+      const r = pMetal(m, T, q);
+      if (!r) return { ...base, erro: 'temp' };
+      if (r.P <= 0) return { ...base, ...r, erro: 'parede' };
+      return { ...base, ...r, semDado: c === '-' };
+    }
+    const ft = fT(m, T);
+    if (ft === null) return { ...base, ft, erro: 'temp' };
+    if (c === 'C' || c === 'X') return { ...base, ft, erro: 'quim' };
+    if (c === '-') return { ...base, ft, erro: 'sem' };
+    return { ...base, ft, fcr: RQ_FCR[c], P: q.pn * ft * RQ_FCR[c] };
+  };
+  return { MOTIVO, ehMetal, interp, fT, classeEm, faixa, serieDe, tubo, pMetal, aval };
+})();
+
 (() => {
   const box = typeof document !== 'undefined' && document.getElementById('rqApp');
   if (!box) return;
@@ -488,45 +532,7 @@ function rqFichaHTML(matId, h = 'h4') {
   const fmt = (n, d = 2) => n.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
   const bar = n => String(n).replace('.', ',') + ' bar';
   const num = id => parseFloat(String($(id).value).replace(',', '.'));
-  const MOTIVO = { temp: 'acima da tabela de pressão', quim: 'não resiste ao fluido', sem: 'sem dado químico', parede: 'parede insuficiente' };
-  const ehMetal = m => !!RQ_METAIS[m];
-  const interp = (p, T) => { if (T < p[0][0]) return p[0][1]; if (T > p[p.length - 1][0]) return null;
-    for (let i = 1; i < p.length; i++) if (T <= p[i][0]) { const [t0, f0] = p[i - 1], [t1, f1] = p[i]; return f0 + (f1 - f0) * (T - t0) / (t1 - t0); } return null; };
-  const fT = (mat, T) => { const p = RQ_PRESSAO[mat].pts; return T < p[0][0] ? 1 : interp(p, T); };
-  // classe química na faixa igual ou logo acima da temperatura (lado da segurança). Acima de 100 °C: sem dado nos plásticos;
-  // nos metais vale a classe de 100 °C, com aviso
-  const classeEm = (f, mat, T) => { const i = RQ_TEMPS.findIndex(t => T <= t);
-    if (i >= 0) return [rqClasse(f, mat, i), RQ_TEMPS[i], false];
-    return ehMetal(mat) ? [rqClasse(f, mat, RQ_TEMPS.length - 1), RQ_TEMPS[RQ_TEMPS.length - 1], true] : ['-', T, false]; };
-  const faixa = m => ehMetal(m) ? [20, RQ_METAIS[m].S[RQ_METAIS[m].S.length - 1][0]] : [RQ_PRESSAO[m].pts[0][0], RQ_PRESSAO[m].pts[RQ_PRESSAO[m].pts.length - 1][0]];
-  const serieDe = (m, q) => RQ_TUBOS[q && RQ_METAIS[m].series.includes(q.ser) ? q.ser : RQ_METAIS[m].series[0]];
-  const tubo = (m, q) => serieDe(m, q).lista.find(x => x[0] === q.bit && x[2][q.esp] !== undefined);
-  // espessura útil e pressão de um metal (bar), ou null se a parede não sobra
-  const pMetal = (m, T, q) => {
-    const M = RQ_METAIS[m], Sr = serieDe(m, q), tb = tubo(m, q), S0 = interp(M.S, T);
-    if (!tb || S0 === null) return null;
-    const S = S0 * Sr.fS, rosca = q.rosca && Sr.rosca ? rqRosca(q.bit, Sr.rosca) : 0;
-    const t = tb[2][q.esp] * Sr.tol - q.c - rosca;
-    if (t <= 0) return { t, S, D: tb[1], tn: tb[2][q.esp], rosca, P: 0 };
-    return { t, S, D: tb[1], tn: tb[2][q.esp], rosca, P: 2 * S * q.E * t / (tb[1] - 0.8 * t) * 10 };
-  };
-  // avaliação de um material numa temperatura: { P (bar) | erro, c, tc, ... }
-  const aval = (m, f, T, q) => {
-    const [c, tc, acima] = classeEm(f, m, T), base = { c, tc, acima };
-    if (ehMetal(m)) {
-      if (interp(RQ_METAIS[m].S, T) === null) return { ...base, erro: 'temp' };
-      if (c === 'C' || c === 'X') return { ...base, erro: 'quim' };
-      const r = pMetal(m, T, q);
-      if (!r) return { ...base, erro: 'temp' };
-      if (r.P <= 0) return { ...base, ...r, erro: 'parede' };
-      return { ...base, ...r, semDado: c === '-' };
-    }
-    const ft = fT(m, T);
-    if (ft === null) return { ...base, ft, erro: 'temp' };
-    if (c === 'C' || c === 'X') return { ...base, ft, erro: 'quim' };
-    if (c === '-') return { ...base, ft, erro: 'sem' };
-    return { ...base, ft, fcr: RQ_FCR[c], P: q.pn * ft * RQ_FCR[c] };
-  };
+  const { MOTIVO, ehMetal, interp, fT, classeEm, faixa, serieDe, tubo, pMetal, aval } = RQC;
   const ctx = () => ({ pn: +$('rqcPn').value, ser: $('rqcSerie').value, bit: $('rqcDn').value, esp: $('rqcSch').value, E: +$('rqcE').value, c: Math.max(0, num('rqcC') || 0), rosca: $('rqcRosca').checked });
 
   $('rqcMat').innerHTML = `<optgroup label="Plásticos (classe de pressão)">${Object.entries(RQ_PRESSAO).map(([k, v]) => `<option value="${k}">${v.n} (${v.unid})</option>`).join('')}</optgroup>
