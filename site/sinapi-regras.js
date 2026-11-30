@@ -100,6 +100,12 @@ const SINAPI_REGRAS = (() => {
     [/^Conexão PEX de crimpar: joelhos/, { c: ['39300', '39302', '39308', '39310'], nota: 'média de joelhos e luvas de 16 e 25 mm' }],
     [/^Conexão PEX de crimpar: terminal/, '39304'],
     [/^Tubo PEX 25 mm/, '38826'], [/^Tubo PEX 16 mm/, '38787'],
+    // Água fria em PEX (crimpagem): tubos monocamada e conexões plásticas de 16 a 32 mm
+    [/^Tubo PEX (\d+) mm/, { by: { 16: '38787', 20: '38825', 25: '38826', 32: '38827' }, g: 1 }],
+    [/^Joelho PEX de crimpar com rosca fêmea 20 mm x 1\/2"/, '39305'],
+    [/^Joelho PEX de crimpar (\d+) mm/, { by: { 16: '39300', 20: '39301', 25: '39302', 32: { c: '38916', nota: 'joelho metálico 32 mm (o SINAPI não tem o de crimpar nesta bitola)' } }, g: 1 }],
+    [/^Tê PEX de crimpar (\d+) mm/, { by: { 16: '39322', 20: '39289', 25: '39290', 32: '39291' }, g: 1 }],
+    [/^Luva PEX de crimpar (\d+) mm/, { by: { 16: '39308', 20: '39309', 25: '39310', 32: '39311' }, g: 1 }],
     [/^Tubo PE-RT 20 mm/, { c: '38825', nota: 'aproximação: tubo PEX monocamada 20 mm (o SINAPI não tem PE-RT)' }],
     [/^Cuba de copa/, '1744'], [/^Lavatório ou bancada/, { c: '20269', nota: 'só a cuba; bancada à parte' }],
     [/^Tanque de limpeza/, '20271'],
@@ -169,6 +175,10 @@ const SINAPI_REGRAS = (() => {
     [/^Registro de esfera 1"/, '11746'],
     [/^Registro de esfera 50 mm/, '11677'],
     // Água quente
+    // Água quente em PPR PN 20 (termofusão): distribuição 32 mm e sub-ramais 25 mm
+    [/^Tubo PPR PN 20 32 mm/, '44176'], [/^Tubo PPR PN 20 25 mm/, '36278'],
+    [/^Conexão PPR: joelhos/, { c: ['36360', '36298', '36324', '38434', '38456', '38441'], nota: 'média de joelho 90°, tê e luva de 25 e 32 mm' }],
+    [/^Conexão PPR: terminal/, { c: '38996', nota: 'conector F/M com inserto metálico 25 mm x 1/2"' }],
     [/^Tubo CPVC 28/, '21125'], [/^Tubo CPVC 22/, '21124'],
     [/^Tubo de cobre classe E 22/, '12743'], [/^Tubo de cobre classe E 15/, '12713'],
     [/^Conexão CPVC: terminal/, '38006'], [/^Conexão CPVC: joelhos/, { c: ['37956', '38010'] }],

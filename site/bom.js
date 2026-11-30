@@ -114,6 +114,7 @@
     pex: ['Tubo PEX 25 mm (água quente)', 'Tubo PEX 16 mm (água quente)', 'rolo', 50, 'Conexão PEX de crimpar'],
     cpvc: ['Tubo CPVC 28 mm (1")', 'Tubo CPVC 22 mm (3/4")', 'barra', 3, 'Conexão CPVC'],
     cobre: ['Tubo de cobre classe E 22 mm', 'Tubo de cobre classe E 15 mm', 'barra', 5, 'Conexão de cobre'],
+    ppr: ['Tubo PPR PN 20 32 mm (água quente)', 'Tubo PPR PN 20 25 mm (água quente)', 'barra', 3, 'Conexão PPR'],   // termofusão, sem adesivo
   };
   const GROUPS = ['Reservação e recalque', 'Água fria — rede geral', 'Água fria — colunas e barrilete', 'Água fria — unidades', 'Vestiários e sanitários',
     'Água quente', 'Gás', 'Esgoto sanitário', 'Refeitório', 'Águas pluviais', 'Docas e pátio', 'Combate a incêndio', 'Sprinklers', 'Água de processo',
@@ -223,12 +224,27 @@
       cur.qty += qty; items.set(k, cur);
     };
     const pvc = (g, name, m) => add(g, `Tubo PVC soldável ${name}`, m, 'm', { pack: ['barra', 6] });
-    // água fria: PVC soldável ou PPR (termofusão, barras de 3 m, sem adesivo)
-    const ppr = $('lmAfMat').value === 'ppr', matAF = ppr ? 'ppr' : 'pvc';
+    // água fria: PVC soldável, PPR (termofusão, barras de 3 m, sem adesivo) ou PEX (crimpagem, em rolos) na distribuição das
+    // unidades e nos ramais internos, com colunas, barrilete e rede geral em PVC soldável; áreas externas (docas, garagem,
+    // churrasqueiras) ficam em PVC, pois o PEX não pode ficar exposto ao sol
+    const afMat = $('lmAfMat').value, ppr = afMat === 'ppr', pex = afMat === 'pex', matAF = ppr ? 'ppr' : 'pvc';
+    // PEX: tubo no diâmetro da verificação de pressão; joelhos pela metade (o tubo flexível faz as curvas) e poucas luvas (rolos sem emenda)
+    const afPex = (g, name, m) => {
+      const [label, resto] = name.split(' — '), dP = /\(PEX\)/.test(label) ? parseInt(label, 10) : 20;
+      add(g, `Tubo PEX ${dP} mm (água fria)${resto ? ' — ' + resto : ''}`, m, 'm', { pack: ['rolo', dP >= 32 ? 25 : 50] });
+      if (!FC || !(m > 0)) return;
+      const eq = { 16: 20, 20: 25, 25: 32, 32: 40 }[dP] || 25, ks = Object.keys(FC.ramal).map(Number);
+      const f = FC.ramal[eq] || FC.ramal[ks.reduce((a, b) => Math.abs(b - eq) < Math.abs(a - eq) ? b : a)];
+      const k = m / 10, nota = { note: 'Fator de conexões por metro; o PEX faz as curvas sem joelho e vem em rolo, sem emendas' };
+      add(g, `Joelho PEX de crimpar ${dP} mm`, k * f.j * 0.5, 'un', nota);
+      add(g, `Tê PEX de crimpar ${dP} mm`, k * f.t, 'un', nota);
+      add(g, `Luva PEX de crimpar ${dP} mm`, k * f.l * 0.3, 'un', nota);
+    };
     // cada tubo de água fria traz joelhos, tês e luvas pelo fator de conexões por metro (fatores-conexoes.js);
     // o trecho sai do nome: coluna / recalque / alimentação, barrilete ou ramal (distribuição horizontal)
     const FC = typeof FATORES_CONEXOES !== 'undefined' ? FATORES_CONEXOES : null;
     const af = (g, name, m) => {
+      if (pex && (/\(PEX\)/.test(name.split(' — ')[0]) || (/ramais|pontos de pias/.test(name) && parseInt(name, 10) <= 25))) return afPex(g, name, m);
       if (ppr) add(g, `Tubo PPR ${name}`, m, 'm', { pack: ['barra', 3] }); else pvc(g, name, m);
       if (!FC || !(m > 0)) return;
       const label = name.split(' — ')[0], d = parseInt(label, 10);
@@ -248,7 +264,7 @@
     const plugT = (g, item, n, norma) => { add(g, item, n, 'un', { loss: false, note: `Fecha o ponto de espera para o teste de estanqueidade (${norma})` }); threads += n; };
     const cap = (g, d, n) => add(g, `Tampão de teste PVC esgoto ${d} mm (ponto de espera)`, n, 'un', { note: 'Fecha o ponto de espera para o teste de estanqueidade do esgoto (NBR 8160)' });
     const AF = ppr ? { j: 'Joelho 90° PPR', t: 'Tê PPR', l: 'Luva PPR', bucha: 'Conector PPR com inserto metálico 25 mm x 1/2"', cx: 'Conexões PPR' }
-      : { j: 'Joelho 90° soldável', t: 'Tê soldável', l: 'Luva soldável', bucha: 'Joelho 90° soldável com bucha de latão 25 mm x 1/2" (azul)', cx: 'Conexões soldáveis' };
+      : { j: 'Joelho 90° soldável', t: 'Tê soldável', l: 'Luva soldável', bucha: pex ? 'Joelho PEX de crimpar com rosca fêmea 20 mm x 1/2" (terminal)' : 'Joelho 90° soldável com bucha de latão 25 mm x 1/2" (azul)', cx: 'Conexões soldáveis' };
     const esg = (g, d, m) => add(g, `Tubo PVC ${g === 'Águas pluviais' ? 'para águas pluviais' : 'esgoto série normal'} ${d} mm`, m, 'm', { pack: ['barra', 6] });
     // Arredonda, aplica perdas e ordena a lista
     const build = () => [...items.values()].map(r => {
@@ -305,7 +321,7 @@
       const iRamG = dimPipes[matAF].findIndex(([n]) => n.startsWith('25 mm'));
       const redeT = trecho("Rede geral (castelo d'água ao núcleo mais distante)", matAF, idxPipe(matAF, qG, 2), qG, Lg + 20 + peG + 2, { en: 1, rg: 2, j: 6, td: nucleos, tl: 1 });
       const vestT = trecho('Distribuição do vestiário', matAF, Math.max(2, idxPipe(matAF, qN, 2)), qN, 15, { rg: 1, j: 4, tl: 1, td: 3 });
-      const piorG = verificaPressao([{ carga: peG, trechos: [redeT, vestT, trecho('Sub-ramal do chuveiro', matAF, iRamG, 0.3 * Math.sqrt(hot ? 0.4 : 0.1), 2.5, { rp: 1, j: 2, tl: 1 }, true)] }]);
+      const piorG = verificaPressao([{ carga: peG, trechos: [redeT, vestT, trecho('Sub-ramal do chuveiro', pex ? 'pex' : matAF, pex ? 1 : iRamG, 0.3 * Math.sqrt(hot ? 0.4 : 0.1), 2.5, { rp: 1, j: 2, tl: 1 }, true)] }]);
       const pres = quadroPressao(piorG, 'chuveiro do vestiário mais distante', `Fundo do castelo d'água a ${num(peG + 2, 1)} m do piso`);
       if (piorG.p < PMIN) {
         add(V_, 'Pressurizador (2 bombas) para os vestiários', 1, 'cj', { loss: false, note: `Pressão calculada no chuveiro: ${num(piorG.p, 1)} mca (mínimo 1 mca)` });
@@ -742,16 +758,18 @@
     const caminhos = tp.map(t => {
       const sq = Math.sqrt(Math.max(20, t.area)), Qu = 0.3 * Math.sqrt(pesoDe(t));
       // distribuição com a vazão da unidade até o banheiro; dali, o ramal do banheiro (25 mm) com a vazão de um banheiro
+      // PEX: distribuição em PEX enquanto o de 32 mm atende a 2 m/s; acima disso, a distribuição fica no PVC
+      const mD = pex && 4 * Qu / 1000 / (Math.PI * 0.0232 ** 2) <= 2 ? 'pex' : matAF;
       const d = trecho(casa ? 'Distribuição da casa (até o banheiro)' : med ? 'Ramal de andar e distribuição (até o banheiro)' : 'Distribuição da unidade (até o banheiro)',
-        matAF, idxPipe(matAF, Qu, 2), Qu, 0.6 * (sq + 3) + (casa ? cargaAF : med ? 3 : 0), { j: 3, td: 2 });
-      const rb = trecho('Ramal do banheiro', matAF, iRam, Math.min(Qu, 0.3 * Math.sqrt(0.3 + 0.3 + (hot ? 0.4 : 0.1) + 0.4)), 0.4 * (sq + 3), { rg: 1, j: 2, tl: 1 }, true);
+        mD, idxPipe(mD, Qu, 2), Qu, 0.6 * (sq + 3) + (casa ? cargaAF : med ? 3 : 0), { j: 3, td: 2 });
+      const rb = trecho('Ramal do banheiro', pex ? 'pex' : matAF, pex ? 2 : iRam, Math.min(Qu, 0.3 * Math.sqrt(0.3 + 0.3 + (hot ? 0.4 : 0.1) + 0.4)), 0.4 * (sq + 3), { rg: 1, j: 2, tl: 1 }, true);
       distAF.set(t, d);
       const tr = [];
       if (casa) {
         const b = trecho("Barrilete da caixa d'água", matAF, Math.max(2, idxPipe(matAF, Qu, 2.5)), Qu, 4, { en: 1, rg: 1, j: 2, tl: 1 });
         barAF.set(t, b); tr.push(b);
       } else tr.push(barT, colT);
-      tr.push(d, rb, trecho('Sub-ramal do chuveiro', matAF, iRam, qChu, 2.5, { rp: 1, j: 2, tl: 1 }, true));
+      tr.push(d, rb, trecho('Sub-ramal do chuveiro', pex ? 'pex' : matAF, pex ? 1 : iRam, qChu, 2.5, { rp: 1, j: 2, tl: 1 }, true));
       let extra = 0;
       if (med) { const h = hidrometro(Qu); hidAF.set(t, h); extra = h.hf; }
       return { t, carga: cargaAF, trechos: tr, extra };
@@ -777,10 +795,10 @@
       aptArea += t.area * U; if (chur !== 'nenhuma') nChurVar += vr * U;
 
       // Água fria
-      const dName = dimPipes[matAF][distAF.get(t).i][0];   // bitola pela velocidade, aumentada se faltou pressão
+      const dT = distAF.get(t), dName = dimPipes[dT.mat][dT.i][0];   // bitola pela velocidade, aumentada se faltou pressão
       const lDist = areas * (0.5 * sq + 2) + (casa ? 3 * (pav - 1) : 0), lSub = fria * 2.5;
       af(A_, `${dName} — distribuição interna`, lDist * U);
-      af(A_, '25 mm (3/4") — ramais e sub-ramais', lSub * U);
+      af(A_, pex ? '20 mm (PEX) — ramais e sub-ramais' : '25 mm (3/4") — ramais e sub-ramais', lSub * U);
       add(A_, AF.bucha, fria * U, 'un', { note: 'Saída para os pontos de utilização' });
       plug(A_, fria * U);
       add(A_, 'Registro de gaveta 3/4" com acabamento', (areas - vr) * U, 'un', { loss: false, note: 'Um por ambiente molhado' });
@@ -791,7 +809,7 @@
         add(A_, `Kit cavalete para hidrômetro ${h.rosca} com registro de esfera`, U, 'un', { loss: false });
         af(B_, `${dName} — ramais de andar até os hidrômetros`, U * 3);
       }
-      if (!ppr) joints += fria * U; threads += (fria + areas + ban) * U;
+      if (!ppr && !pex) joints += fria * U; threads += (fria + areas + ban) * U;
 
       // Água quente
       if (hot) {
