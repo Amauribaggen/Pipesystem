@@ -467,6 +467,21 @@ const SYSTEMS = [
 ];
 
 // Fotos de instalações reais (Wikimedia Commons, licenças livres; manter os créditos).
+// Grupos por área, para a apresentação da seção (página inicial e /sistemas).
+// Sistema novo: incluir o id num grupo; o que ficar fora aparece em "Outras áreas".
+const SYSTEM_GROUPS = [
+  { id: 'predial', nome: 'Predial', resumo: 'Edifícios residenciais, comerciais e públicos', cor: '#1fb6c9', icone: 'predio',
+    ids: ['sis-agua', 'sis-agua-quente', 'sis-solar', 'sis-gas', 'sis-sanitarias', 'sis-pluviais', 'sis-ramais', 'sis-reuso', 'sis-piscinas', 'sis-piso-radiante'] },
+  { id: 'industrial', nome: 'Industrial e processos', resumo: 'Utilidades e linhas de processo nas fábricas', cor: '#d9822b', icone: 'fabrica',
+    ids: ['sis-processos-quimicos', 'sis-vapor', 'sis-oleo-termico', 'sis-agua-resfriamento', 'sis-ar', 'sis-gases-industriais', 'sis-oleohidraulica', 'sis-transporte-pneumatico', 'sis-processos-sanitarios', 'sis-industrial', 'sis-combustiveis', 'sis-polpas'] },
+  { id: 'seguranca', nome: 'Segurança e saúde', resumo: 'Proteção contra incêndio e hospitais', cor: '#e5534b', icone: 'escudo',
+    ids: ['sis-incendio', 'sis-gases-medicinais', 'sis-agua-purificada'] },
+  { id: 'clima', nome: 'Climatização e refrigeração', resumo: 'Ar-condicionado, água gelada e frio', cor: '#4fc3f7', icone: 'floco',
+    ids: ['sis-agua-gelada', 'sis-split-vrf', 'sis-refrigeracao'] },
+  { id: 'saneamento', nome: 'Saneamento e infraestrutura', resumo: 'Água, esgoto e drenagem nas cidades e no campo', cor: '#2d7fd3', icone: 'gota',
+    ids: ['sis-saneamento', 'sis-adutoras', 'sis-elevatorias', 'sis-efluentes', 'sis-pocos', 'sis-irrigacao'] },
+];
+
 const SYSTEM_PHOTOS = {
   'sis-processos-quimicos': [
     { src: 'img/materiais/mat-industriais-termoplasticos-gf-pvc.webp', alt: 'Conjunto de tubos, conexões e válvulas de PVC cinza para instalações industriais', legenda: 'Tubos, conexões e válvulas de PVC industrial', autor: 'GF Piping Systems', licenca: 'Divulgação', licUrl: 'https://www.gfps.com/en-us/products-solutions/systems/pvc-u.html', fonte: 'https://www.gfps.com/en-us/products-solutions/systems/pvc-u.html', fab: true },

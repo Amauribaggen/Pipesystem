@@ -167,7 +167,26 @@ const list = items => items.map(i => `<li>${linkNorms(i)}</li>`).join('');
 // Sistemas de aplicação
 const systemById = Object.fromEntries(SYSTEMS.map(s => [s.id, s]));
 const systemsEl = document.getElementById('systems');
-if (systemsEl) systemsEl.innerHTML = SYSTEMS.map(s =>
+// Apresentação agrupada por área (SYSTEM_GROUPS em systems.js); sem grupos, volta à grade simples
+const SYS_ICONES = {
+  predio: '<path d="M4 21V5l8-3v19M12 9l8 3v9M2 21h20M7 8h2M7 12h2M7 16h2M15 14h2M15 18h2"/>',
+  fabrica: '<path d="M2 21V10l6 4V10l6 4V6h4l2 15zM2 21h20M17 6V3"/>',
+  escudo: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM12 8c1.5 2 3 3 3 5a3 3 0 0 1-6 0c0-1 .5-2 1.2-2.8"/>',
+  floco: '<path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2"/>',
+  gota: '<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/>',
+};
+const sysChip = s => `<a class="sysch" href="${'/sistemas/' + s.id.slice(4)}" data-sheet="${s.id}"><span class="sysch__dot" style="--c:${s.color}"></span><span${s.novo ? ' data-novo' : ''}>${s.name}</span></a>`;
+if (systemsEl && typeof SYSTEM_GROUPS !== 'undefined') {
+  const usados = new Set(SYSTEM_GROUPS.flatMap(g => g.ids));
+  const grupos = SYSTEM_GROUPS.map(g => ({ ...g, itens: g.ids.map(id => systemById[id]).filter(Boolean) }));
+  const resto = SYSTEMS.filter(s => !usados.has(s.id));
+  if (resto.length) grupos.push({ id: 'outras', nome: 'Outras áreas', resumo: '', cor: '#5c6b7d', icone: 'gota', itens: resto });
+  systemsEl.classList.add('systems--grupos');
+  systemsEl.innerHTML = grupos.filter(g => g.itens.length).map(g => `<section class="sysgrp" style="--c:${g.cor}" aria-labelledby="sysgrp-${g.id}">
+    <header class="sysgrp__head"><span class="sysgrp__ico" aria-hidden="true"><svg viewBox="0 0 24 24">${SYS_ICONES[g.icone] || ''}</svg></span>
+      <div><h3 id="sysgrp-${g.id}">${g.nome}</h3>${g.resumo ? `<p>${g.resumo}</p>` : ''}</div><span class="sysgrp__n">${g.itens.length}</span></header>
+    <div class="sysgrp__chips">${g.itens.map(sysChip).join('')}</div></section>`).join('');
+} else if (systemsEl) systemsEl.innerHTML = SYSTEMS.map(s =>
   `<a class="sys" href="${'/sistemas/' + s.id.slice(4)}" data-sheet="${s.id}"><span class="sys__dot" style="--c:${s.color}"></span><span${s.novo ? ' data-novo' : ''}>${s.name}</span><span class="sys__more" aria-hidden="true">→</span></a>`).join('');
 
 // Galeria de fotos reais com créditos (licenças livres exigem a atribuição)
@@ -1141,6 +1160,7 @@ if (document.querySelector('[data-num]')) {
     patologias: typeof PATS !== 'undefined' ? PATS.length : 0,
     checklists: typeof CHECKS !== 'undefined' ? CHECKS.length : 0,
     precos: typeof PRECOS !== 'undefined' ? PRECOS.itens.length : 0,
+    quimica: typeof RQ_FLUIDOS !== 'undefined' ? RQ_FLUIDOS.length : 0,
     ferramentas: typeof WEB_TOOLS !== 'undefined' ? WEB_TOOLS.length : 0,
     artigos: ARTICLES.length,
     revistas: MAGAZINES.length,
@@ -1319,6 +1339,12 @@ if (document.querySelector('[data-num]')) {
     const precoText = i => ['comparativo de preços', 'preço', i.nome, i.cat, ...i.chaves, ...i.ofertas.map(o => o[1] + ' ' + LOJAS_PRECOS[o[0]])].join(' ');
     add('Comparativo de Preços', pick(PRECOS.itens, precoText, i => ({ href: '/guias-praticos#preco-' + i.id, title: i.nome,
       sub: `${i.ofertas.length} preços em lojas on-line e a referência SINAPI` })));
+
+    if (typeof RQ_FLUIDOS !== 'undefined') {
+      const rqText = f => ['resistência química', 'compatibilidade química', 'chemical resistance', f.n, f.c, f.g, f.k].join(' ');
+      add('Resistência química', pick(RQ_FLUIDOS, rqText, f => ({ href: '/guias-praticos#rq-' + f.id, title: f.n + (f.c && f.c !== '—' ? ' ' + f.c : ''),
+        sub: `${f.g}: classes de ${Object.keys(RQ_MATERIAIS).length} materiais de ${RQ_TEMPS[0]} a ${RQ_TEMPS[RQ_TEMPS.length - 1]} °C` })));
+    }
 
     const seen = new Set(), norms = [];
     NORM_GROUPS.forEach(g => g.normas.forEach(n => { if (!seen.has(n.code)) { seen.add(n.code); norms.push({ ...n, grupo: g.name }); } }));
@@ -1510,7 +1536,7 @@ if (document.querySelector('[data-num]')) {
     bim: () => group('Fabricantes', bimItens('#bim .bimcard', BIM_LIBS), '#bimGrid') + group('Plataformas', bimItens('#bim .bimplat', BIM_PLATFORMS), '#bimPlats') + group('Como usar', [{ href: '#bimFormatos', label: 'Qual formato serve para quê', attrs: ' data-novo' }, { href: '#bimGuia', label: 'Como abrir no Revit e no AutoCAD', attrs: ' data-novo' }, { href: '#bimParametros', label: 'Parâmetros BIM por produto', attrs: ' data-novo' }, { href: '#bimChecklist', label: 'Checklist de entrega BIM', attrs: ' data-novo' }, { href: '#bimSimbolos', label: 'Símbolos para desenho', attrs: ' data-novo' }]),
     guias: () => group('Comparativos', CMPS.map(c => ({ href: '#cmp-' + c.id, label: c.titulo })), '#comparativos') +
       group('Passo a passo', GUIAS.map(g => ({ href: '#' + g.id, label: g.titulo, attrs: g.novo ? ' data-novo' : '' })), '#gp-guias') +
-      group('', [{ href: '#gp-videos', label: `Vídeos dos fabricantes (${Object.keys(VIDEOS).length})` }, { href: '#gp-pats', label: 'Erros comuns e patologias' }, { href: '#gp-precos', label: 'Comparativo de preços: e-commerce x SINAPI', attrs: ' data-novo' }, { href: '#gp-check', label: 'Checklist de entrega' }, ...(typeof DETALHES !== 'undefined' ? [{ href: '#gp-detalhes', label: `Detalhes típicos para baixar (${DETALHES.length})`, attrs: ' data-novo' }] : []), { href: '#gp-glossario', label: `Glossário técnico (${GLOSSARIO.length} termos)` }]),
+      group('', [{ href: '#gp-videos', label: `Vídeos dos fabricantes (${Object.keys(VIDEOS).length})` }, { href: '#gp-pats', label: 'Erros comuns e patologias' }, { href: '#gp-precos', label: 'Comparativo de preços: e-commerce x SINAPI', attrs: ' data-novo' }, ...(typeof RQ_FLUIDOS !== 'undefined' ? [{ href: '#gp-quimica', label: 'Tabela de resistência química', attrs: ' data-novo' }] : []), { href: '#gp-check', label: 'Checklist de entrega' }, ...(typeof DETALHES !== 'undefined' ? [{ href: '#gp-detalhes', label: `Detalhes típicos para baixar (${DETALHES.length})`, attrs: ' data-novo' }] : []), { href: '#gp-glossario', label: `Glossário técnico (${GLOSSARIO.length} termos)` }]),
     normas: () => ['aplicacao', 'produto'].map(tipo =>
       group(tipo === 'aplicacao' ? 'Por aplicação' : 'Por produto', NORM_GROUPS.filter(g => g.tipo === tipo)
         .map(g => ({ href: '#normas', label: g.name, attrs: ` data-norm-mode="${tipo}" data-norm-group="${g.id}"` })), '#normas', ` data-norm-mode="${tipo}"`)).join(''),
