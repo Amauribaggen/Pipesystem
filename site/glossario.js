@@ -50,7 +50,7 @@ const GLOSSARIO = (() => {
 
     // ----- Água fria e quente -----
     { t: 'Barrilete', en: 'distribution header', tema: 'Água fria e quente', def: 'Tubulação que sai do reservatório superior e distribui a água para as colunas do prédio.',
-      exp: 'Pode ser concentrado (todos os registros juntos, facilita a manutenção) ou ramificado. Fica normalmente sob o reservatório, no ático ou na cobertura.', links: [S('agua')].map(u => ['Sistema de água quente e fria', u[0]]), ver: ['coluna-de-distribuicao', 'ramal'] },
+      exp: 'Pode ser concentrado (todos os registros juntos, facilita a manutenção) ou ramificado. Fica normalmente sob o reservatório, no ático ou na cobertura.', links: [S('agua')].map(u => ['Sistema de água fria', u[0]]), ver: ['coluna-de-distribuicao', 'ramal'] },
     { t: 'Coluna de distribuição', en: 'riser', tema: 'Água fria e quente', def: 'Tubulação vertical que leva a água do barrilete aos ramais de cada andar.',
       exp: 'Recebe um registro no topo para manutenção. Também chamada de prumada.', ver: ['barrilete', 'ramal'] },
     { t: 'Ramal e sub-ramal', slug: 'ramal', en: 'branch / fixture branch', tema: 'Água fria e quente', def: 'Ramal é a tubulação que sai da coluna e alimenta um ambiente; sub-ramal liga o ramal a cada aparelho.',
@@ -74,7 +74,7 @@ const GLOSSARIO = (() => {
     { t: 'Lira de dilatação', en: 'expansion loop', tema: 'Água fria e quente', def: 'Desvio em forma de U na tubulação que absorve a dilatação térmica sem forçar conexões.',
       exp: 'As dimensões dependem do material, do diâmetro e da variação de temperatura e vêm do manual do fabricante.', ver: ['dilatacao-termica'] },
     { t: 'Recirculação de água quente', en: 'hot water recirculation', tema: 'Água fria e quente', def: 'Circuito com retorno e bomba que mantém a água quente circulando, para ela chegar logo ao ponto de uso.',
-      exp: 'Economiza a água desperdiçada até "chegar a quente". Exige isolamento térmico da rede para não perder energia.', links: [M('isolamento')].map(u => ['Isolamento térmico', u[0]]), ver: ['dilatacao-termica'] },
+      exp: 'Economiza a água desperdiçada até "chegar a quente". Exige isolamento térmico da rede para não perder energia.', links: [['Sistema de água quente', S('agua-quente')[0]], ...[M('isolamento')].map(u => ['Isolamento térmico', u[0]])], ver: ['dilatacao-termica'] },
 
     // ----- Esgoto e pluvial -----
     { t: 'Fecho hídrico', en: 'water seal', tema: 'Esgoto e pluvial', def: 'Camada de água que fica retida no sifão e impede que os gases do esgoto voltem para o ambiente.',
@@ -259,7 +259,7 @@ const GLOSSARIO = (() => {
     { t: 'Coletor', en: 'manifold', tema: 'Água fria e quente', def: 'Peça com várias saídas que alimenta cada ponto de consumo com um tubo próprio.', links: [['Coletores', '/materiais/coletores']], ver: ['pex'] },
     { t: 'Pressurizador', en: 'booster pump', tema: 'Água fria e quente', def: 'Bomba que aumenta a pressão da água nos pontos de consumo, quando a altura do reservatório não é suficiente.', links: [['Pressurizadores', '/materiais/pressurizadores']], ver: ['pressao-dinamica'] },
     { t: 'Vaso de expansão', en: 'expansion vessel', tema: 'Água fria e quente', def: 'Reservatório com membrana e ar que absorve a dilatação da água aquecida e amortece variações de pressão.', links: [['Vasos de expansão', '/materiais/vasos-expansao']], ver: ['dilatacao-termica'] },
-    { t: 'Boiler', en: 'hot water storage tank', tema: 'Água fria e quente', def: 'Reservatório isolado termicamente que acumula água quente, em aquecimento central ou solar.', ver: ['recirculacao-de-agua-quente', 'vaso-de-expansao'] },
+    { t: 'Boiler', en: 'hot water storage tank', tema: 'Água fria e quente', def: 'Reservatório isolado termicamente que acumula água quente, em aquecimento central ou solar.', links: [['Sistema de água quente', S('agua-quente')[0]]], ver: ['recirculacao-de-agua-quente', 'vaso-de-expansao'] },
     { t: 'Legionela', en: 'Legionella', tema: 'Água fria e quente', def: 'Bactéria que se multiplica em água morna parada e causa doença respiratória quando inalada em gotículas.',
       exp: 'O risco cresce em boilers, trechos sem circulação e torres de resfriamento. A prevenção inclui manter a temperatura adequada, circular a água e fazer manutenção.', ver: ['recirculacao-de-agua-quente', 'torre-de-resfriamento'] },
     { t: 'Bomba centrífuga', en: 'centrifugal pump', tema: 'Bombas', def: 'Bomba em que um rotor gira e transfere energia à água, aumentando a pressão.', links: [['Bombas', '/materiais/bombas']], ver: ['altura-manometrica', 'curva-da-bomba', 'npsh'] },

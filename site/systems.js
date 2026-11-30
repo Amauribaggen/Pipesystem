@@ -2,19 +2,36 @@
 // Nos esquemas: .p = tubulação principal (cor do sistema), .p2 = linha secundária (quente/retorno),
 // .pe = esgoto, .b = equipamento, text.s / text.e = texto alinhado à esquerda / direita.
 const SYSTEMS = [
-  { id: 'sis-agua', name: 'Água quente e fria', color: '#1fb6c9',
-    desc: 'O sistema predial leva água fria do reservatório superior aos pontos de uso por gravidade, pelo barrilete, colunas, ramais e sub-ramais, ou por pressurização. A água quente vem de aquecedores de passagem, de acumulação, solares ou bombas de calor; em sistemas maiores, um circuito de recirculação mantém a temperatura nos pontos distantes.',
-    componentes: ['Reservatórios inferior e superior', 'Barrilete, colunas e ramais de distribuição', 'Registros de gaveta e de pressão', 'Aquecedor e rede de água quente com isolamento térmico', 'Válvulas redutoras de pressão em edifícios altos'],
-    cuidados: ['Pressão estática de até 400 kPa (40 mca) nos pontos de utilização', 'Velocidades moderadas, para evitar ruído e golpe de aríete', 'Materiais próprios para água quente: CPVC, PPR, PEX ou cobre', 'Ensaio de estanqueidade antes de fechar paredes e forros', 'Em edificações habitacionais, atender à NBR 15575-6: estanqueidade, separação da água não potável, temperatura segura da água quente, ruído e vida útil de projeto mínima de 20 anos'],
-    normas: ['NBR 5626', 'NBR 15569', 'NBR 15575-6'],
-    produtos: ['tubos-pvc', 'tubos-cpvc', 'tubos-cobre', 'conexoes-cpvc', 'registros-latao', 'mat-ppr', 'mat-multicamada', 'mat-reservatorios', 'mat-pressurizadores', 'mat-isolamento'],
-    svg: `<rect class="b" x="16" y="12" width="74" height="30" rx="4"/><text x="53" y="31">Reservatório</text>
-      <path class="p" d="M90 27H210V150"/><path class="p" d="M210 75H288M210 130H288"/>
-      <circle class="b" cx="296" cy="75" r="7"/><rect class="b" x="288" y="122" width="16" height="26" rx="3"/>
-      <rect class="b" x="96" y="92" width="64" height="26" rx="4"/><text x="128" y="109">Aquecedor</text>
-      <path class="p2" d="M160 105H180V142H288"/>
-      <text x="150" y="20">Barrilete</text><text class="s" x="218" y="104">Coluna</text><text x="250" y="68">Ramal</text>
-      <text class="e" x="316" y="164">Ponto de uso</text>` },
+  { id: 'sis-agua', name: 'Água fria', color: '#1fb6c9',
+    desc: 'A rede predial de água fria leva a água potável da concessionária (ramal predial e hidrômetro) aos reservatórios e destes aos pontos de uso. No sistema indireto, o mais comum no Brasil, a água é recalcada do reservatório inferior para o superior e desce por gravidade pelo barrilete, pelas colunas, ramais e sub-ramais até torneiras, chuveiros, bacias e equipamentos. Em edifícios altos, válvulas redutoras de pressão ou reservatórios intermediários limitam a pressão; onde falta altura, um pressurizador garante a vazão nos últimos pavimentos.',
+    componentes: ['Alimentador predial, hidrômetro e registro de entrada', 'Reservatórios inferior e superior, com torneira de boia, extravasor e limpeza', 'Conjunto motobomba de recalque com automação de nível', 'Barrilete, colunas, ramais e sub-ramais em PVC soldável, PPR ou PEX', 'Registros de gaveta (bloqueio) e de pressão (controle)', 'Válvulas redutoras de pressão ou pressurizador, conforme a altura do prédio'],
+    cuidados: ['Pressão estática de até 400 kPa (40 mca) e dinâmica mínima de 10 kPa (1 mca) nos pontos de utilização (NBR 5626)', 'Velocidade de até 3 m/s, para evitar ruído e golpe de aríete', 'Reservação normalmente para 1 a 2 dias de consumo, dividida entre os reservatórios inferior e superior', 'Separação atmosférica e proteção contra refluxo: a rede potável nunca se liga a água de reúso, de chuva ou de poço', 'Ensaio de estanqueidade antes de fechar paredes e forros', 'Limpeza e desinfecção dos reservatórios, recomendadas a cada 6 meses', 'Em edificações habitacionais, atender à NBR 15575-6: estanqueidade, ruído e vida útil de projeto mínima de 20 anos'],
+    normas: ['NBR 5626', 'NBR 5648', 'NBR 15575-6'],
+    produtos: ['tubos-pvc', 'mat-conexoes-pvc', 'mat-ppr', 'mat-pex', 'registros-latao', 'mat-gaveta', 'mat-boia', 'mat-hidrometros', 'mat-reservatorios', 'mat-bombas', 'mat-pressurizadores', 'mat-redutora'],
+    svg: `<rect class="b" x="16" y="112" width="64" height="30" rx="4"/><text x="48" y="131">Inferior</text>
+      <circle class="b" cx="102" cy="127" r="10"/><text x="102" y="158">Recalque</text>
+      <path class="p" d="M80 127H92M112 127H130V27H150"/>
+      <rect class="b" x="150" y="12" width="74" height="30" rx="4"/><text x="187" y="31">Superior</text>
+      <path class="p" d="M224 27H250V150"/><path class="p" d="M250 70H296M250 120H296"/>
+      <circle class="b" cx="303" cy="70" r="7"/><rect class="b" x="296" y="110" width="14" height="22" rx="3"/>
+      <text class="s" x="256" y="100">Coluna</text><text x="276" y="62">Ramal</text>
+      <text x="236" y="10">Barrilete</text><text class="e" x="316" y="160">Ponto de uso</text>` },
+
+  { id: 'sis-agua-quente', novo: true, name: 'Água quente', color: '#d9534f',
+    desc: 'A rede predial de água quente leva água aquecida aos chuveiros, lavatórios, pias e equipamentos. O aquecimento pode ser individual (aquecedor de passagem a gás ou elétrico), central privado, com um aquecedor de acumulação (boiler) por unidade, ou central coletivo, com aquecedores, caldeiras, bombas de calor ou coletores solares atendendo o prédio todo. Nas redes maiores, um circuito de recirculação com bomba mantém a água quente perto dos pontos, para o usuário não desperdiçar água fria esperando esquentar.',
+    componentes: ['Aquecedor de passagem, aquecedor de acumulação (boiler), bomba de calor ou aquecimento solar', 'Rede de distribuição em CPVC, PPR, PEX, multicamada ou cobre', 'Isolamento térmico contínuo na ida e no retorno', 'Circuito de recirculação com bomba, comandado por termostato ou temporizador', 'Misturadoras termostáticas nos pontos de uso', 'Válvula de alívio de pressão e temperatura, respiro e vaso de expansão nos aquecedores de acumulação'],
+    cuidados: ['Usar só materiais classificados para a temperatura e a pressão de trabalho: CPVC, PPR PN 20, PEX, multicamada ou cobre', 'Guardar a água acima de 60 °C, contra a Legionella, e usar misturadora termostática para não queimar no ponto de uso', 'Absorver a dilatação térmica nas linhas longas com liras, curvas e pontos de ancoragem', 'Isolamento térmico em todo o trajeto, inclusive no retorno da recirculação', 'Equilibrar as pressões de água quente e fria nos misturadores (mesma origem ou redutoras ajustadas)', 'Ensaio de estanqueidade, de preferência também com água quente, antes de fechar paredes e forros', 'Em edificações habitacionais, atender à NBR 15575-6: temperatura segura da água quente e estanqueidade'],
+    normas: ['NBR 5626', 'NBR 15884-1', 'NBR 15813-1', 'NBR 15939-1', 'NBR 15569', 'NBR 15575-6'],
+    produtos: ['tubos-cpvc', 'conexoes-cpvc', 'tubos-cobre', 'mat-ppr', 'mat-pex', 'mat-multicamada', 'mat-caldeiras', 'mat-solar', 'mat-termostaticas', 'mat-vasos-expansao', 'mat-seguranca', 'mat-isolamento'],
+    svg: `<rect class="b" x="16" y="14" width="64" height="30" rx="4"/><text x="48" y="33">Água fria</text>
+      <path class="p thin" style="stroke:#3b8fd9" d="M48 44V70"/>
+      <rect class="b" x="16" y="70" width="64" height="40" rx="10"/><text x="48" y="94">Aquecedor</text>
+      <path class="p" d="M80 80H240V60H290M240 80V110H290"/>
+      <circle class="b" cx="297" cy="60" r="7"/><rect class="b" x="290" y="100" width="14" height="22" rx="3"/>
+      <path class="p2" d="M240 110V146H140M120 146H48V110"/>
+      <circle class="b" cx="130" cy="146" r="10"/><text x="130" y="168">Bomba de recirculação</text>
+      <text x="160" y="72">Rede quente isolada</text><text x="190" y="138">Retorno</text>
+      <text class="e" x="316" y="140">Ponto de uso</text>` },
 
   { id: 'sis-solar', name: 'Aquecimento solar de água', color: '#e8a317',
     desc: 'Coletores solares instalados na cobertura aquecem a água, que segue para um reservatório térmico isolado (boiler) por termossifão, com circulação natural, ou por bomba comandada por um controlador diferencial de temperatura. Um aquecimento de apoio, elétrico ou a gás, garante água quente nos dias nublados.',
@@ -461,6 +478,11 @@ const SYSTEM_PHOTOS = {
     { src: 'img/sistemas/sis-combustiveis-2.webp', alt: 'Feixe de dutos de transporte atravessando o campo', legenda: 'Linhas de transporte', autor: 'Kevin Trahar', licenca: 'CC BY-SA 2.0', licUrl: 'https://creativecommons.org/licenses/by-sa/2.0', fonte: 'https://commons.wikimedia.org/wiki/File:BP_oil_pipes_-_geograph.org.uk_-_461650.jpg' },
   ],
   'sis-agua': [
+    { src: 'img/materiais/mat-reservatorios-1.webp', alt: 'Caixa de água azul de polietileno com tampa', legenda: 'Reservatório de água', autor: 'Fortlev', licenca: 'Divulgação', licUrl: 'https://www.fortlev.com.br/produtos/reservatorios/caixa-dagua-de-polietileno-1000l/', fonte: 'https://www.fortlev.com.br/produtos/reservatorios/caixa-dagua-de-polietileno-1000l/', fab: true },
+    { src: 'img/sistemas/sis-ramais-1.webp', alt: 'Hidrômetros individuais instalados em parede', legenda: 'Hidrômetros individuais', autor: 'Nizil Shah', licenca: 'CC BY-SA 4.0', licUrl: 'https://creativecommons.org/licenses/by-sa/4.0', fonte: 'https://commons.wikimedia.org/wiki/File:Water_meters_in_india.jpg' },
+    { src: 'img/materiais/mat-pvc-1.webp', alt: 'Tubo marrom de PVC soldável com bolsa', legenda: 'Tubo de PVC soldável', autor: 'Tigre', licenca: 'Divulgação', licUrl: 'https://www.tigre.com.br/produtos/obras-e-reformas/agua-fria/tubos-e-conexoes-soldaveis', fonte: 'https://www.tigre.com.br/produtos/obras-e-reformas/agua-fria/tubos-e-conexoes-soldaveis', fab: true },
+  ],
+  'sis-agua-quente': [
     { src: 'img/sistemas/ia-central-agua-quente.webp', alt: 'Central de água quente com dois reservatórios azuis, bombas de recirculação e tubos de cobre, PPR e CPVC na parede', legenda: 'Central de água quente', autor: 'PipeSystem', ia: true },
     { src: 'img/sistemas/sis-agua-1.webp', alt: 'Tubulação de cobre de água quente instalada na parede', legenda: 'Rede de cobre', autor: 'Tony Webster', licenca: 'CC BY 2.0', licUrl: 'https://creativecommons.org/licenses/by/2.0', fonte: 'https://commons.wikimedia.org/wiki/File:Water_Pipes_-_Water_Heater.jpg' },
     { src: 'img/sistemas/sis-agua-2.webp', alt: 'Aquecedor de água de acumulação com as ligações de entrada e saída', legenda: 'Aquecedor de acumulação', autor: 'Infrogmation of New Orleans', licenca: 'CC BY-SA 4.0', licUrl: 'https://creativecommons.org/licenses/by-sa/4.0', fonte: 'https://commons.wikimedia.org/wiki/File:Rheem_home_gas_water_heater_tank_-_top_of_tank.jpg' },
