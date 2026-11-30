@@ -102,6 +102,14 @@
   <!-- Faixa superior: links institucionais (no celular eles vão para o menu de três linhas) -->
   <div class="nav__barra">
     <nav class="nav__barra-in" aria-label="Institucional">
+      <div class="topbusca-wrap">
+        <form class="topbusca" action="/" method="get" role="search">
+          <svg class="topbusca__ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m20 20-4.2-4.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          <input type="search" name="q" id="topBusca" placeholder="Buscar no site: válvulas, NBR 5626, PEX…" aria-label="Buscar em todo o site" autocomplete="off" aria-controls="topBuscaRes">
+          <kbd class="topbusca__k" title="Atalho: tecla /">/</kbd>
+        </form>
+        <div class="sresults topbusca__res" id="topBuscaRes" role="region" aria-live="polite" aria-label="Resultados da busca" hidden></div>
+      </div>
       <a href="/pro" data-novo title="PipeSystem Pro: aplicativo gratuito">App Pro</a>
       <a href="#feiras">Feiras</a>
       <a href="#anuncie">Anuncie</a>
@@ -140,6 +148,7 @@
       </button>
     </div>
     <div id="google_translate_element" hidden></div>
+    <button class="topbusca-btn" type="button" aria-label="Buscar no site" aria-expanded="false" aria-controls="topBusca"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m20 20-4.2-4.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
     <button class="nav__toggle" id="navToggle" aria-label="Abrir menu" aria-expanded="false"><span></span><span></span><span></span></button>
   </div>
 </header>

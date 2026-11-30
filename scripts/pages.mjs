@@ -156,9 +156,10 @@ function page({ url, title, description, image, imageAlt, crumbs, body, wide, ke
 <body class="pg"${glossSkip ? ` data-gloss-skip="${glossSkip}"` : ''}>
 <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
 <header class="pg-top">
-  <div class="pg-barra"><nav class="pg-barra__in" aria-label="Institucional">${MENU_TOPO.map(([href, nome, cls, novo]) => `<a href="${href}"${cls ? ` class="${cls}"` : ''}${novo ? ' data-novo' : ''}${href === secaoAtual(url) ? ' aria-current="page"' : ''}>${nome}</a>`).join('')}</nav></div>
+  <div class="pg-barra"><nav class="pg-barra__in" aria-label="Institucional"><div class="topbusca-wrap"><form class="topbusca" action="/" method="get" role="search"><svg class="topbusca__ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m20 20-4.2-4.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><input type="search" name="q" id="topBusca" placeholder="Buscar no site: válvulas, NBR 5626, PEX…" aria-label="Buscar em todo o site" autocomplete="off"><kbd class="topbusca__k" title="Atalho: tecla /">/</kbd></form></div>${MENU_TOPO.map(([href, nome, cls, novo]) => `<a href="${href}"${cls ? ` class="${cls}"` : ''}${novo ? ' data-novo' : ''}${href === secaoAtual(url) ? ' aria-current="page"' : ''}>${nome}</a>`).join('')}</nav></div>
   <div class="container pg-top__inner">
     <a href="/" class="logo" aria-label="PIPESYSTEM — página inicial">${LOGO}</a>
+    <button class="topbusca-btn" type="button" aria-label="Buscar no site" aria-expanded="false" aria-controls="topBusca"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m20 20-4.2-4.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
     <button class="pg-top__toggle" id="pgToggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="pgNav"><span></span><span></span><span></span></button>
     <nav class="pg-top__nav" id="pgNav" aria-label="Seções do portal">
       ${MENU.map(([href, nome, cls, novo]) => `<a href="${href}"${cls ? ` class="${cls}"` : ''}${novo ? ' data-novo' : ''}${href === secaoAtual(url) ? ' aria-current="page"' : ''}>${nome}</a>`).join('')}
@@ -183,6 +184,17 @@ function page({ url, title, description, image, imageAlt, crumbs, body, wide, ke
   ajusta();
   addEventListener('resize', ajusta);
   if (document.fonts) document.fonts.ready.then(ajusta);
+  // Busca do topo: leva à busca completa da página inicial (/?q=); no celular, a lupa abre a faixa só com a busca; atalho "/"
+  const busca = document.getElementById('topBusca'), header = busca.closest('header'), lupa = header.querySelector('.topbusca-btn');
+  const abreBusca = on => { header.classList.toggle('busca-aberta', on); lupa.setAttribute('aria-expanded', on); if (on) busca.focus(); };
+  lupa.addEventListener('click', () => abreBusca(!header.classList.contains('busca-aberta')));
+  busca.addEventListener('keydown', e => { if (e.key === 'Escape') { busca.value = ''; abreBusca(false); } });
+  busca.form.addEventListener('submit', e => { if (busca.value.trim().length < 2) e.preventDefault(); });
+  document.addEventListener('keydown', e => {
+    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input, textarea, select, [contenteditable="true"]')) return;
+    e.preventDefault();
+    if (busca.offsetParent !== null) busca.focus(); else abreBusca(true);
+  });
   btn.addEventListener('click', () => { const a = nav.classList.toggle('open'); btn.setAttribute('aria-expanded', a); btn.setAttribute('aria-label', a ? 'Fechar menu' : 'Abrir menu'); });
 })();
 </script>

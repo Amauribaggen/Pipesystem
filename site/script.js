@@ -1401,6 +1401,20 @@ if (document.querySelector('[data-num]')) {
   });
 })();
 
+// Lupa do celular (abre a faixa superior só com a busca) e atalho "/" para ir ao campo de busca do topo
+function ligaBuscaTopo(input) {
+  const header = input.closest('header'), btn = header.querySelector('.topbusca-btn');
+  const visivel = () => input.offsetParent !== null;
+  const abre = on => { header.classList.toggle('busca-aberta', on); btn?.setAttribute('aria-expanded', on); if (on) input.focus(); };
+  btn?.addEventListener('click', () => abre(!header.classList.contains('busca-aberta')));
+  input.addEventListener('keydown', e => { if (e.key === 'Escape' && header.classList.contains('busca-aberta')) abre(false); });
+  document.addEventListener('keydown', e => {
+    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input, textarea, select, [contenteditable="true"]')) return;
+    e.preventDefault();
+    if (visivel()) input.focus(); else abre(true);
+  });
+}
+
 // ===== Busca geral do portal (caixa da página de abertura) =====
 // As seis caixas de busca do site (página inicial, catálogo, normas, comparativos, glossário e BIM) procuram
 // no site inteiro; as caixas das seções continuam também filtrando a própria lista.
@@ -1637,6 +1651,14 @@ if (document.querySelector('[data-num]')) {
     const input = document.getElementById('heroSearchInput'), render = liga(input, document.getElementById('heroResults'), form);
     const q0 = new URLSearchParams(location.search).get('q');
     if (q0) { input.value = q0; render(); }
+  }
+  // Busca rápida da faixa superior: resultados logo abaixo do campo, em qualquer página que carrega este script
+  const topIn = document.getElementById('topBusca');
+  if (topIn) {
+    const wrap = topIn.closest('.topbusca-wrap');
+    liga(topIn, document.getElementById('topBuscaRes'), topIn.form);
+    document.addEventListener('click', e => { if (!wrap.contains(e.target)) document.getElementById('topBuscaRes').hidden = true; });
+    ligaBuscaTopo(topIn);
   }
   // Caixas das seções: continuam filtrando a lista da seção e mostram, logo abaixo, os resultados do site inteiro
   ['catSearch', 'normSearch', 'cpBusca', 'glSearch', 'bimSearch'].forEach(id => {
