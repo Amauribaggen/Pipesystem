@@ -31,6 +31,16 @@ const RQ_MATERIAIS = {
   ptfe: ['PTFE (Teflon®)', 'Vedações', 260, 'Inerte a quase todos os químicos. Exceções: metais alcalinos fundidos e flúor elementar.'],
 };
 const RQ_FAMILIAS = ['Plásticos', 'Metais', 'Vedações'];
+// nome completo por trás de cada sigla
+const RQ_NOME = {
+  pvc: 'Policloreto de vinila não plastificado (PVC rígido)', cpvc: 'Policloreto de vinila clorado', pp: 'Polipropileno: homopolímero (PP-H) e copolímero random (PP-R)',
+  pead: 'Polietileno de alta densidade (PE 80 e PE 100)', pvdf: 'Polifluoreto de vinilideno', pex: 'Polietileno reticulado', abs: 'Acrilonitrila-butadieno-estireno',
+  prfv: 'Plástico reforçado com fibra de vidro, com resina éster-vinílica', pb: 'Polibutileno (polibuteno-1)',
+  aco: 'Aço carbono sem revestimento', inox304: 'Aço inoxidável austenítico AISI 304', inox316: 'Aço inoxidável austenítico AISI 316, com molibdênio',
+  duplex: 'Aço inoxidável duplex (austenítico-ferrítico) UNS S32205', cobre: 'Cobre', latao: 'Latão (cobre e zinco) e bronze (cobre e estanho)',
+  ferro: 'Ferro fundido cinzento ou dúctil', alu: 'Alumínio e suas ligas', epdm: 'Borracha de etileno-propileno-dieno', nbr: 'Borracha nitrílica (acrilonitrila-butadieno)',
+  fkm: 'Fluorelastômero (Viton® é marca da Chemours)', ptfe: 'Politetrafluoretileno (Teflon® é marca da Chemours)',
+};
 const RQ_CLASSES = { A: 'Resistente', B: 'Resistência limitada', C: 'Não recomendado', '-': 'Sem dado', X: 'Fora do limite de temperatura do material' };
 
 // Fluidos: id, n nome, c concentração, g grupo, k palavras-chave (sinônimos, inglês, fórmula), r classes por material, obs
@@ -519,6 +529,8 @@ const RQC = (() => {
   const cel = (c, extra = '') => `<span class="rq__c rq__c--${c === '-' ? 'n' : c}"${extra}>${c === 'X' ? '×' : c === '-' ? '–' : c}</span>`;
   const nomeF = f => `${f.n}${f.c && f.c !== '—' ? ` <small>${esc(f.c)}</small>` : ''}`;
 
+  $('rqSiglas').innerHTML = RQ_FAMILIAS.map(fa => `<div><dt>${fa}</dt>${Object.keys(RQ_MATERIAIS).filter(m => RQ_MATERIAIS[m][1] === fa).map(m => `<dd><button type="button" data-sigla="${m}"><b>${RQ_MATERIAIS[m][0]}</b></button> ${esc(RQ_NOME[m])}</dd>`).join('')}</div>`).join('');
+  $('rqSiglas').addEventListener('click', e => { const b = e.target.closest('[data-sigla]'); if (!b) return; guardarPosicao(); st.mat = b.dataset.sigla; st.sel = null; render(); $('rqFicha').scrollIntoView({ block: 'start', behavior: 'smooth' }); });
   $('rqTemp').innerHTML = RQ_TEMPS.map((t, i) => `<option value="${i}">${t} °C</option>`).join('');
   $('rqGrupos').innerHTML = `<span>Grupo</span>` + [['', 'Todos'], ...grupos.map(g => [g, g])].map(([g, r]) => `<button type="button" class="chip${!g ? ' is-on' : ''}" data-g="${g}" aria-pressed="${!g}">${r}</button>`).join('');
   $('rqFams').innerHTML = `<span>Materiais</span>` + [['', 'Todos'], ...RQ_FAMILIAS.map(f => [f, f])].map(([f, r]) => `<button type="button" class="chip${!f ? ' is-on' : ''}" data-fam="${f}" aria-pressed="${!f}">${r}</button>`).join('');
@@ -528,18 +540,20 @@ const RQC = (() => {
     const lista = RQ_FLUIDOS.filter(f => (!st.g || f.g === st.g) && terms.every(w => norm([f.n, f.c, f.g, f.k].join(' ')).includes(w)));
     const ms = mats();
     $('rqCount').textContent = `${lista.length} de ${RQ_FLUIDOS.length} fluidos × ${ms.length} materiais a ${RQ_TEMPS[st.t]} °C`;
-    $('rqTabela').innerHTML = lista.length ? `<table class="rq__tab"><thead><tr><th scope="col">Fluido</th>${ms.map(m => `<th scope="col" title="${esc(RQ_MATERIAIS[m][3])}"${st.mat === m ? ' class="is-m"' : ''}><button type="button" data-m="${m}" aria-pressed="${st.mat === m}">${RQ_MATERIAIS[m][0]}</button></th>`).join('')}</tr></thead><tbody>` +
+    $('rqTabela').innerHTML = lista.length ? `<table class="rq__tab"><thead><tr><th scope="col">Fluido</th>${ms.map(m => `<th scope="col" title="${esc(RQ_MATERIAIS[m][0] + ': ' + RQ_NOME[m] + '. Clique para ver todos os fluidos deste material.')}"${st.mat === m ? ' class="is-m"' : ''}><button type="button" data-m="${m}" aria-pressed="${st.mat === m}">${RQ_MATERIAIS[m][0]}</button></th>`).join('')}</tr></thead><tbody>` +
       lista.map(f => `<tr id="rq-${f.id}" class="${st.sel === f.id ? 'is-sel' : ''}"><th scope="row"><button type="button" data-f="${f.id}">${nomeF(f)}</button></th>${ms.map(m => { const c = rqClasse(f, m, st.t); return `<td${st.mat === m ? ' class="is-m"' : ''}>${cel(c, ` title="${RQ_MATERIAIS[m][0]} · ${esc(f.n)} ${esc(f.c)}: ${RQ_CLASSES[c]}"`)}</td>`; }).join('')}</tr>`).join('') + '</tbody></table>'
       : `<p class="rq__vazio">Nenhum fluido encontrado. <a href="#contato" class="link" data-subject="Consulta técnica" data-question="Resistência química: incluir o fluido ">Peça a inclusão →</a></p>`;
   };
 
+  const voltarHTML = '<button type="button" class="rq__voltar" data-voltar>← Voltar à tabela completa</button>';
   // painel de um material: os fluidos de cada classe na temperatura escolhida
   const fichaMat = () => {
     const m = st.mat, M = RQ_MATERIAIS[m];
     const lista = c => RQ_FLUIDOS.filter(f => rqClasse(f, m, st.t) === c);
     const bloco = (c, t) => { const l = lista(c); return l.length ? `<h5>${cel(c)} ${t} <small>(${l.length})</small></h5><p class="rq__fl">${l.map(f => `<button type="button" data-f="${f.id}">${esc(f.n)}${f.c !== '—' ? ` <small>${esc(f.c)}</small>` : ''}</button>`).join('')}</p>` : ''; };
     $('rqFicha').hidden = false;
-    $('rqFicha').innerHTML = `<div class="rq__fhead"><h4>${M[0]} <small>a ${RQ_TEMPS[st.t]} °C</small></h4><button type="button" class="rq__fechar" data-fechar aria-label="Fechar">×</button></div>
+    $('rqFicha').innerHTML = `${voltarHTML}<div class="rq__fhead"><h4>${M[0]} <small>a ${RQ_TEMPS[st.t]} °C</small></h4><button type="button" class="rq__fechar" data-fechar aria-label="Fechar">×</button></div>
+      <p class="rq__nome">${esc(RQ_NOME[m])}</p>
       <p class="rq__fsub">${M[1]} · temperatura máxima de serviço ${M[2]} °C. ${esc(M[3])}</p>
       ${RQ_TEMPS[st.t] > M[2] ? `<p class="rq__obs"><b>Atenção:</b> ${RQ_TEMPS[st.t]} °C está acima da temperatura máxima deste material.</p>` : bloco('C', 'Não recomendado') + bloco('B', 'Resistência limitada') + bloco('A', 'Resistente') + bloco('-', 'Sem dado')}
       <p class="rq__fsub">Clique num fluido para ver todas as temperaturas e os cuidados. Para outra temperatura, use o filtro acima; para outro material, clique no nome dele no topo da tabela.</p>`;
@@ -564,11 +578,11 @@ const RQC = (() => {
     const ms = Object.keys(RQ_MATERIAIS).sort((a, b) => ordem[rqClasse(f, a, st.t)] - ordem[rqClasse(f, b, st.t)]);
     const bloco = (titulo, filtro) => { const l = ms.filter(m => filtro(rqClasse(f, m, st.t))); return l.length ? `<p class="rq__res"><b>${titulo}:</b> ${l.map(m => RQ_MATERIAIS[m][0]).join(', ')}</p>` : ''; };
     $('rqFicha').hidden = false;
-    $('rqFicha').innerHTML = `<div class="rq__fhead"><h4>${nomeF(f)}</h4><button type="button" class="rq__fechar" data-fechar aria-label="Fechar">×</button></div>
+    $('rqFicha').innerHTML = `${voltarHTML}<div class="rq__fhead"><h4>${nomeF(f)}</h4><button type="button" class="rq__fechar" data-fechar aria-label="Fechar">×</button></div>
       <p class="rq__fsub">${esc(f.g)} · classes em todas as temperaturas · em destaque, ${RQ_TEMPS[st.t]} °C</p>
       ${bloco('Resistem a ' + RQ_TEMPS[st.t] + ' °C', c => c === 'A')}${bloco('Com restrição', c => c === 'B')}${bloco('Não usar', c => c === 'C')}
       <div class="rq__fwrap"><table class="rq__tab rq__tab--f"><thead><tr><th scope="col">Material</th>${RQ_TEMPS.map((t, i) => `<th scope="col"${i === st.t ? ' class="is-t"' : ''}>${t} °C</th>`).join('')}<th scope="col">Máx.</th></tr></thead><tbody>` +
-      ms.map(m => `<tr><th scope="row">${RQ_MATERIAIS[m][0]}</th>${RQ_TEMPS.map((t, i) => `<td${i === st.t ? ' class="is-t"' : ''}>${cel(rqClasse(f, m, i))}</td>`).join('')}<td class="rq__max">${RQ_MATERIAIS[m][2]} °C</td></tr>`).join('') + `</tbody></table></div>
+      ms.map(m => `<tr><th scope="row" title="${esc(RQ_NOME[m])}">${RQ_MATERIAIS[m][0]}</th>${RQ_TEMPS.map((t, i) => `<td${i === st.t ? ' class="is-t"' : ''}>${cel(rqClasse(f, m, i))}</td>`).join('')}<td class="rq__max">${RQ_MATERIAIS[m][2]} °C</td></tr>`).join('') + `</tbody></table></div>
       ${f.obs ? `<p class="rq__obs"><b>Atenção:</b> ${esc(f.obs)}</p>` : ''}
       ${fontesHTML(f)}
       <p class="rq__fpe"><button type="button" class="btn btn--ghost btn--sm" data-calc="${f.id}">Calcular a pressão admissível com este fluido</button>
@@ -742,14 +756,22 @@ const RQC = (() => {
     if (el) el.textContent = n ? `${n} de ${RQ_FLUIDOS.length} linhas conferidas na revisão técnica.` : `Nenhuma das ${RQ_FLUIDOS.length} linhas foi conferida linha a linha até agora.`; }
 
   const render = () => { tabela(); ficha(); };
-  $('rqBusca').addEventListener('input', e => { st.q = e.target.value; tabela(); });
+  // fecha o painel do material e a ficha do fluido e volta para a tabela (na posição em que a pessoa estava)
+  const fecharPaineis = (rolar = true) => {
+    const tinha = st.mat || st.sel; st.mat = null; st.sel = null; render();
+    if (rolar && tinha) { if (st.y !== undefined) scrollTo({ top: st.y }); else $('rqTabela').scrollIntoView({ block: 'start' }); }
+    st.y = undefined;
+  };
+  const guardarPosicao = () => { if (!st.mat && !st.sel) st.y = scrollY; };
+  $('rqBusca').addEventListener('input', e => { st.q = e.target.value; if (st.mat || st.sel) fecharPaineis(false); else tabela(); });
   $('rqTemp').addEventListener('change', e => { st.t = +e.target.value; render(); });
-  $('rqGrupos').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b) return; st.g = b.dataset.g; $('rqGrupos').querySelectorAll('[data-g]').forEach(x => { x.setAttribute('aria-pressed', x === b); x.classList.toggle('is-on', x === b); }); tabela(); });
-  $('rqFams').addEventListener('click', e => { const b = e.target.closest('[data-fam]'); if (!b) return; st.fam = b.dataset.fam; $('rqFams').querySelectorAll('[data-fam]').forEach(x => { x.setAttribute('aria-pressed', x === b); x.classList.toggle('is-on', x === b); }); tabela(); });
-  $('rqTabela').addEventListener('click', e => { const h = e.target.closest('[data-m]'); if (!h) return; st.mat = st.mat === h.dataset.m ? null : h.dataset.m; st.sel = null; render(); if (st.mat) $('rqFicha').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
-  $('rqTabela').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; st.sel = st.sel === b.dataset.f ? null : b.dataset.f; render(); if (st.sel) $('rqFicha').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
+  $('rqGrupos').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b) return; st.g = b.dataset.g; st.mat = null; st.sel = null; ficha(); $('rqGrupos').querySelectorAll('[data-g]').forEach(x => { x.setAttribute('aria-pressed', x === b); x.classList.toggle('is-on', x === b); }); tabela(); });
+  $('rqFams').addEventListener('click', e => { const b = e.target.closest('[data-fam]'); if (!b) return; st.fam = b.dataset.fam; st.mat = null; st.sel = null; ficha(); $('rqFams').querySelectorAll('[data-fam]').forEach(x => { x.setAttribute('aria-pressed', x === b); x.classList.toggle('is-on', x === b); }); tabela(); });
+  $('rqTabela').addEventListener('click', e => { const h = e.target.closest('[data-m]'); if (!h) return; guardarPosicao(); st.mat = st.mat === h.dataset.m ? null : h.dataset.m; st.sel = null; render(); if (st.mat) $('rqFicha').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
+  $('rqTabela').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; guardarPosicao(); st.sel = st.sel === b.dataset.f ? null : b.dataset.f; render(); if (st.sel) $('rqFicha').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
   $('rqFicha').addEventListener('click', e => {
-    if (e.target.closest('[data-fechar]')) { if (st.sel) st.sel = null; else st.mat = null; render(); return; }
+    if (e.target.closest('[data-voltar]')) { fecharPaineis(); return; }
+    if (e.target.closest('[data-fechar]')) { if (st.sel && st.mat) { st.sel = null; render(); } else fecharPaineis(); return; }
     const fl = e.target.closest('[data-f]'); if (fl) { st.sel = fl.dataset.f; render(); $('rqFicha').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
     const b = e.target.closest('[data-calc]'); if (!b) return;
     $('rqcFluido').value = b.dataset.calc; $('rqcTemp').value = RQ_TEMPS[st.t]; calc(); $('rqCalc').scrollIntoView({ block: 'start', behavior: 'smooth' });
