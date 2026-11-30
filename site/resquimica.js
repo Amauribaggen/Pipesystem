@@ -340,6 +340,29 @@ const RQ_PRESSAO = {
   abs: { n: 'ABS', unid: 'PN a 20 °C', base: 20, vida: 25, pts: [[20, 1], [30, 0.85], [40, 0.7], [50, 0.52], [60, 0.35]], pns: [6, 10, 12.5, 16], ref: 'tabelas de fabricantes de sistemas industriais (25 anos)' },
   prfv: { n: 'PRFV éster-vinílica', unid: 'PN de projeto', base: 20, vida: 50, pts: [[20, 1], [50, 1], [60, 0.95], [70, 0.9], [80, 0.82], [90, 0.72], [100, 0.6]], pns: [6, 10, 16, 20, 25], ref: 'tabelas de fabricantes de tubos de PRFV', nota: 'No PRFV o fabricante dimensiona o laminado para a pressão e a temperatura de projeto: use o fator só para comparar e peça o cálculo do laminado.' },
 };
+// Metais: tensão admissível S (MPa) pela temperatura, ASME B31.3 Tabela A-1 (valores convertidos de ksi e arredondados);
+// pressão pela fórmula de parede fina da B31.3 (eq. 3a), com Y = 0,4 e W = 1. tol = espessura mínima da norma do tubo / nominal.
+const RQ_METAIS = {
+  aco: { n: 'Aço carbono (ASTM A106 Gr B / A53 Gr B)', tubo: 'aco', tol: 0.875, c: 1.5, S: [[38, 138], [204, 138], [260, 130], [316, 119], [343, 117], [371, 114], [400, 101]] },
+  inox304: { n: 'Inox 304 (ASTM A312 TP304)', tubo: 'aco', tol: 0.875, c: 0, S: [[38, 138], [149, 138], [204, 128], [260, 121], [316, 114], [371, 112], [400, 110]], nota: 'Para 304L use cerca de 85% destes valores (tensão admissível menor).' },
+  inox316: { n: 'Inox 316 (ASTM A312 TP316)', tubo: 'aco', tol: 0.875, c: 0, S: [[38, 138], [149, 138], [204, 133], [260, 123], [316, 117], [371, 114], [400, 113]], nota: 'Para 316L use cerca de 85% destes valores (tensão admissível menor).' },
+  duplex: { n: 'Inox duplex 2205 (ASTM A790)', tubo: 'aco', tol: 0.875, c: 0, S: [[38, 207], [93, 207], [149, 199], [204, 192], [260, 188], [316, 185]], nota: 'Duplex não deve trabalhar acima de cerca de 300 °C (fragilização).' },
+  cobre: { n: 'Cobre rígido (ASTM B88, têmpera dura)', tubo: 'cobre', tol: 0.9, c: 0, S: [[38, 71], [121, 71], [149, 69], [177, 67], [204, 65]], nota: 'Cobre recozido (flexível) tem cerca de 60% desta pressão. Juntas com solda branda (estanho) limitam a pressão acima de 90 °C: em água quente e vapor, use brasagem.' },
+};
+// Tubos: [bitola, diâmetro externo mm, { espessura: parede nominal mm }]
+const RQ_TUBOS = {
+  aco: { rot: 'Schedule', esp: ['10S', '40', '80'], lista: [
+    ['1/2"', 21.3, { '10S': 2.11, 40: 2.77, 80: 3.73 }], ['3/4"', 26.7, { '10S': 2.11, 40: 2.87, 80: 3.91 }], ['1"', 33.4, { '10S': 2.77, 40: 3.38, 80: 4.55 }],
+    ['1 1/4"', 42.2, { '10S': 2.77, 40: 3.56, 80: 4.85 }], ['1 1/2"', 48.3, { '10S': 2.77, 40: 3.68, 80: 5.08 }], ['2"', 60.3, { '10S': 2.77, 40: 3.91, 80: 5.54 }],
+    ['2 1/2"', 73.0, { '10S': 3.05, 40: 5.16, 80: 7.01 }], ['3"', 88.9, { '10S': 3.05, 40: 5.49, 80: 7.62 }], ['4"', 114.3, { '10S': 3.05, 40: 6.02, 80: 8.56 }],
+    ['6"', 168.3, { '10S': 3.40, 40: 7.11, 80: 10.97 }], ['8"', 219.1, { '10S': 3.76, 40: 8.18, 80: 12.70 }], ['10"', 273.1, { '10S': 4.19, 40: 9.27, 80: 15.09 }], ['12"', 323.9, { '10S': 4.57, 40: 10.31, 80: 17.48 }]] },
+  cobre: { rot: 'Tipo', esp: ['M', 'L', 'K'], lista: [
+    ['1/2"', 15.875, { M: 0.711, L: 1.016, K: 1.245 }], ['3/4"', 22.225, { M: 0.813, L: 1.143, K: 1.651 }], ['1"', 28.575, { M: 0.889, L: 1.270, K: 1.651 }],
+    ['1 1/4"', 34.925, { M: 1.067, L: 1.397, K: 1.651 }], ['1 1/2"', 41.275, { M: 1.245, L: 1.524, K: 1.829 }], ['2"', 53.975, { M: 1.473, L: 1.778, K: 2.108 }],
+    ['2 1/2"', 66.675, { M: 1.651, L: 2.032, K: 2.413 }], ['3"', 79.375, { M: 1.829, L: 2.286, K: 2.769 }], ['4"', 104.775, { M: 2.413, L: 2.794, K: 3.404 }]] },
+};
+// profundidade da rosca cônica (NPT/BSP, cerca de 0,8 × passo), descontada da parede
+const rqRosca = bit => ['1/2"', '3/4"'].includes(bit) ? 1.45 : ['1"', '1 1/4"', '1 1/2"', '2"'].includes(bit) ? 1.77 : 2.54;
 // Fator químico aplicado à pressão: A sem redução; B redução indicativa (a confirmar com o fabricante); C não usar
 const RQ_FCR = { A: 1, B: 0.6 };
 
@@ -438,109 +461,177 @@ function rqFichaHTML(matId, h = 'h4') {
       <div class="rq__fwrap"><table class="rq__tab rq__tab--f"><thead><tr><th scope="col">Material</th>${RQ_TEMPS.map((t, i) => `<th scope="col"${i === st.t ? ' class="is-t"' : ''}>${t} °C</th>`).join('')}<th scope="col">Máx.</th></tr></thead><tbody>` +
       ms.map(m => `<tr><th scope="row">${RQ_MATERIAIS[m][0]}</th>${RQ_TEMPS.map((t, i) => `<td${i === st.t ? ' class="is-t"' : ''}>${cel(rqClasse(f, m, i))}</td>`).join('')}<td class="rq__max">${RQ_MATERIAIS[m][2]} °C</td></tr>`).join('') + `</tbody></table></div>
       ${f.obs ? `<p class="rq__obs"><b>Atenção:</b> ${esc(f.obs)}</p>` : ''}
-      <p class="rq__fpe"><button type="button" class="btn btn--ghost btn--sm" data-calc="${f.id}">Calcular a pressão admissível com este fluido</button></p>`;
+      <p class="rq__fpe"><button type="button" class="btn btn--ghost btn--sm" data-calc="${f.id}">Calcular a pressão admissível com este fluido</button>
+        <a href="#contato" class="rq__corrigir" data-subject="Consulta técnica" data-question="Correção na Tabela de Resistência Química: ${esc(f.n)}${f.c !== '—' ? ' ' + esc(f.c) : ''}. Material, temperatura, classe correta e fonte (norma, ensaio ou ficha técnica): ">Encontrou um erro neste fluido? Envie a correção</a></p>`;
   };
 
-  // calculadora de pressão admissível
-  const fT = (mat, T) => { const p = RQ_PRESSAO[mat].pts; if (T < p[0][0]) return 1; if (T > p[p.length - 1][0]) return null;
-    for (let i = 1; i < p.length; i++) if (T <= p[i][0]) { const [t0, f0] = p[i - 1], [t1, f1] = p[i]; return f0 + (f1 - f0) * (T - t0) / (t1 - t0); } return null; };
-  // classe química na faixa de temperatura igual ou logo acima da informada (lado da segurança)
-  const classeEm = (f, mat, T) => { const i = RQ_TEMPS.findIndex(t => T <= t); return i < 0 ? ['-', T] : [rqClasse(f, mat, i), RQ_TEMPS[i]]; };   // acima de 100 °C a tabela não tem classe
-  // fator combinado (temperatura × química) ou o motivo de não usar
-  const fator = (mat, f, T) => { const ft = fT(mat, T), [c, tc] = classeEm(f, mat, T);
-    if (ft === null) return { ft, c, tc, erro: 'temp' }; if (c === 'C' || c === 'X') return { ft, c, tc, erro: 'quim' }; if (c === '-') return { ft, c, tc, erro: 'sem' };
-    return { ft, c, tc, fcr: RQ_FCR[c], k: ft * RQ_FCR[c] }; };
-  $('rqcMat').innerHTML = Object.entries(RQ_PRESSAO).map(([k, v]) => `<option value="${k}">${v.n} (${v.unid})</option>`).join('');
-  $('rqcFluido').innerHTML = RQ_FLUIDOS.map(f => `<option value="${f.id}">${esc(f.n)}${f.c !== '—' ? ' · ' + esc(f.c) : ''}</option>`).join('');
-  const pns = () => { const v = $('rqcPn').value; $('rqcPn').innerHTML = RQ_PRESSAO[$('rqcMat').value].pns.map(p => `<option value="${p}">${String(p).replace('.', ',')} bar</option>`).join(''); if ([...$('rqcPn').options].some(o => o.value === v)) $('rqcPn').value = v; };
+  // calculadora de pressão admissível: plásticos pela classe de pressão × fatores; metais pela ASME B31.3
   const fmt = (n, d = 2) => n.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
   const bar = n => String(n).replace('.', ',') + ' bar';
-  const MOTIVO = { temp: 'acima da tabela de pressão', quim: 'não resiste ao fluido', sem: 'sem dado químico' };
+  const num = id => parseFloat(String($(id).value).replace(',', '.'));
+  const MOTIVO = { temp: 'acima da tabela de pressão', quim: 'não resiste ao fluido', sem: 'sem dado químico', parede: 'parede insuficiente' };
+  const ehMetal = m => !!RQ_METAIS[m];
+  const interp = (p, T) => { if (T < p[0][0]) return p[0][1]; if (T > p[p.length - 1][0]) return null;
+    for (let i = 1; i < p.length; i++) if (T <= p[i][0]) { const [t0, f0] = p[i - 1], [t1, f1] = p[i]; return f0 + (f1 - f0) * (T - t0) / (t1 - t0); } return null; };
+  const fT = (mat, T) => { const p = RQ_PRESSAO[mat].pts; return T < p[0][0] ? 1 : interp(p, T); };
+  // classe química na faixa igual ou logo acima da temperatura (lado da segurança). Acima de 100 °C: sem dado nos plásticos;
+  // nos metais vale a classe de 100 °C, com aviso
+  const classeEm = (f, mat, T) => { const i = RQ_TEMPS.findIndex(t => T <= t);
+    if (i >= 0) return [rqClasse(f, mat, i), RQ_TEMPS[i], false];
+    return ehMetal(mat) ? [rqClasse(f, mat, RQ_TEMPS.length - 1), RQ_TEMPS[RQ_TEMPS.length - 1], true] : ['-', T, false]; };
+  const faixa = m => ehMetal(m) ? [20, RQ_METAIS[m].S[RQ_METAIS[m].S.length - 1][0]] : [RQ_PRESSAO[m].pts[0][0], RQ_PRESSAO[m].pts[RQ_PRESSAO[m].pts.length - 1][0]];
+  const tubo = (m, bit) => RQ_TUBOS[RQ_METAIS[m].tubo].lista.find(x => x[0] === bit);
+  // espessura útil e pressão de um metal (bar), ou null se a parede não sobra
+  const pMetal = (m, T, bit, esp, E, c, rosca) => {
+    const M = RQ_METAIS[m], tb = tubo(m, bit), S = interp(M.S, T);
+    if (!tb || S === null) return null;
+    const t = tb[2][esp] * M.tol - c - (rosca && M.tubo === 'aco' ? rqRosca(bit) : 0);
+    if (t <= 0) return { t, S, D: tb[1], P: 0 };
+    return { t, S, D: tb[1], tn: tb[2][esp], P: 2 * S * E * t / (tb[1] - 0.8 * t) * 10 };
+  };
+  // avaliação de um material numa temperatura: { P (bar) | erro, c, tc, ... }
+  const aval = (m, f, T, q) => {
+    const [c, tc, acima] = classeEm(f, m, T), base = { c, tc, acima };
+    if (ehMetal(m)) {
+      if (interp(RQ_METAIS[m].S, T) === null) return { ...base, erro: 'temp' };
+      if (c === 'C' || c === 'X') return { ...base, erro: 'quim' };
+      const r = pMetal(m, T, q.bit, q.esp, q.E, q.c, q.rosca);
+      if (!r) return { ...base, erro: 'temp' };
+      if (r.P <= 0) return { ...base, ...r, erro: 'parede' };
+      return { ...base, ...r, semDado: c === '-' };
+    }
+    const ft = fT(m, T);
+    if (ft === null) return { ...base, ft, erro: 'temp' };
+    if (c === 'C' || c === 'X') return { ...base, ft, erro: 'quim' };
+    if (c === '-') return { ...base, ft, erro: 'sem' };
+    return { ...base, ft, fcr: RQ_FCR[c], P: q.pn * ft * RQ_FCR[c] };
+  };
+  const ctx = () => ({ pn: +$('rqcPn').value, bit: $('rqcDn').value, esp: $('rqcSch').value, E: +$('rqcE').value, c: Math.max(0, num('rqcC') || 0), rosca: $('rqcRosca').checked });
 
-  // gráfico: pressão admissível ao longo da temperatura (uma série; trechos sem uso ficam em branco)
-  const grafico = (mat, pn, f, T, oper) => {
-    const P = RQ_PRESSAO[mat], t0 = P.pts[0][0], t1 = P.pts[P.pts.length - 1][0];
-    const pts = []; for (let t = t0; t <= t1; t++) { const x = fator(mat, f, t); pts.push([t, x.k === undefined ? null : pn * x.k]); }
-    const W = 640, H = 220, ml = 44, mr = 14, mt = 14, mb = 34, ymax = Math.max(pn, oper || 0) * 1.08;
-    const X = t => ml + (t - t0) / (t1 - t0 || 1) * (W - ml - mr), Y = v => mt + (1 - v / ymax) * (H - mt - mb);
-    const passo = ymax > 20 ? 5 : ymax > 8 ? 2 : 1, ticksY = []; for (let v = 0; v <= ymax; v += passo) ticksY.push(v);
-    const ticksX = []; for (let t = Math.ceil(t0 / 10) * 10; t <= t1; t += t1 - t0 > 60 ? 20 : 10) ticksX.push(t);
-    let d = '', on = false; pts.forEach(([t, v]) => { if (v === null) { on = false; return; } d += `${on ? 'L' : 'M'}${X(t).toFixed(1)},${Y(v).toFixed(1)}`; on = true; });
-    const atual = T >= t0 && T <= t1 ? pts[Math.round(T) - t0] : null;
-    return `<svg class="rqc__svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Pressão admissível de ${P.n} ${bar(pn)} com ${esc(f.n)} de ${t0} a ${t1} °C">
-      ${ticksY.map(v => `<line class="rqc__gl" x1="${ml}" x2="${W - mr}" y1="${Y(v)}" y2="${Y(v)}"/><text class="rqc__tick" x="${ml - 6}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`).join('')}
-      ${ticksX.map(t => `<text class="rqc__tick" x="${X(t)}" y="${H - mb + 16}" text-anchor="middle">${t} °C</text>`).join('')}
-      <text class="rqc__tick" x="${ml - 6}" y="${mt - 2}" text-anchor="end">bar</text>
-      ${oper ? `<line class="rqc__oper" x1="${ml}" x2="${W - mr}" y1="${Y(oper)}" y2="${Y(oper)}"/><text class="rqc__tick rqc__tick--oper" x="${W - mr}" y="${Y(oper) - 5}" text-anchor="end">operação ${fmt(oper, 1)} bar</text>` : ''}
-      <path class="rqc__linha" d="${d}"/>
-      ${atual && atual[1] !== null ? `<circle class="rqc__ponto" cx="${X(atual[0])}" cy="${Y(atual[1])}" r="5"/>` : ''}
-      <line class="rqc__cruz" y1="${mt}" y2="${H - mb}" x1="0" x2="0" hidden/><circle class="rqc__hover" r="4" hidden/>
-      <rect class="rqc__alvo" x="${ml}" y="${mt}" width="${W - ml - mr}" height="${H - mt - mb}" data-t0="${t0}" data-t1="${t1}"/>
-    </svg><div class="rqc__tip" hidden></div>
-    <p class="rqc__ref">Pressão admissível de ${P.n} ${bar(pn)} com ${esc(f.n)}${f.c !== '—' ? ' ' + esc(f.c) : ''}, de ${t0} a ${t1} °C. Trechos em branco: o material não serve ou não há dado.</p>`;
+  $('rqcMat').innerHTML = `<optgroup label="Plásticos (classe de pressão)">${Object.entries(RQ_PRESSAO).map(([k, v]) => `<option value="${k}">${v.n} (${v.unid})</option>`).join('')}</optgroup>
+    <optgroup label="Metais (diâmetro e espessura, ASME B31.3)">${Object.entries(RQ_METAIS).map(([k, v]) => `<option value="${k}">${v.n}</option>`).join('')}</optgroup>`;
+  $('rqcFluido').innerHTML = RQ_FLUIDOS.map(f => `<option value="${f.id}">${esc(f.n)}${f.c !== '—' ? ' · ' + esc(f.c) : ''}</option>`).join('');
+  // campos de cada tipo: classe de pressão (plásticos) ou bitola, espessura, fabricação, corrosão e rosca (metais)
+  const campos = trocou => {
+    const m = $('rqcMat').value, me = ehMetal(m);
+    document.querySelectorAll('#rqCalc [data-so]').forEach(el => { el.hidden = el.dataset.so !== (me ? 'me' : 'pl'); });
+    if (!me) { const v = $('rqcPn').value; $('rqcPn').innerHTML = RQ_PRESSAO[m].pns.map(p => `<option value="${p}">${bar(p)}</option>`).join(''); if ([...$('rqcPn').options].some(o => o.value === v)) $('rqcPn').value = v; return; }
+    const Tb = RQ_TUBOS[RQ_METAIS[m].tubo], vb = $('rqcDn').value, ve = $('rqcSch').value;
+    $('rqcDn').innerHTML = Tb.lista.map(x => `<option value="${x[0].replace(/"/g, '&quot;')}">${x[0]} (Ø ${fmt(x[1], 1)} mm)</option>`).join('');
+    $('rqcDn').value = Tb.lista.some(x => x[0] === vb) ? vb : '2"';
+    $('rqcSch').innerHTML = Tb.esp.map(e => `<option value="${e}">${Tb.rot} ${e}</option>`).join('');
+    $('rqcSch').value = Tb.esp.includes(ve) ? ve : Tb.esp[1];
+    $('rqcEsp').firstChild.textContent = Tb.rot === 'Tipo' ? 'Tipo (ASTM B88)' : 'Schedule';
+    const cobre = RQ_METAIS[m].tubo === 'cobre';
+    $('rqcE').disabled = cobre; if (cobre) $('rqcE').value = '1';
+    $('rqcRosca').disabled = cobre; if (cobre) $('rqcRosca').checked = false;
+    if (trocou) $('rqcC').value = String(RQ_METAIS[m].c).replace('.', ',');
   };
 
-  // comparação: para a mesma temperatura, fluido e pressão de operação, a menor classe de pressão de cada material que atende
-  const comparar = (f, T, oper) => {
-    const linhas = Object.entries(RQ_PRESSAO).map(([m, P]) => {
-      const x = fator(m, f, T);
-      if (x.k === undefined) return [m, P, x, null, 9];
-      const pn = oper ? P.pns.find(p => p * x.k >= oper) : null;
-      return [m, P, x, pn, oper && !pn ? 8 : x.c === 'A' ? 0 : 1];
-    }).sort((a, b) => a[4] - b[4]);
+  // gráfico: pressão admissível ao longo da temperatura (uma série; trechos sem uso ficam em branco)
+  let serie = null;
+  const grafico = (m, f, T, oper, q, nome) => {
+    const [t0, t1] = faixa(m), pts = [];
+    for (let t = t0; t <= t1; t += t1 - t0 > 150 ? 2 : 1) { const x = aval(m, f, t, q); pts.push([t, x.P > 0 ? x.P : null]); }
+    const vmax = Math.max(...pts.map(p => p[1] || 0), oper || 0, 1) * 1.1;
+    const W = 640, H = 220, ml = 48, mr = 14, mt = 16, mb = 34;
+    const X = t => ml + (t - t0) / (t1 - t0 || 1) * (W - ml - mr), Y = v => mt + (1 - v / vmax) * (H - mt - mb);
+    const passo = [1, 2, 5, 10, 20, 25, 50, 100, 200].find(p => vmax / p <= 6) || 500, ticksY = []; for (let v = 0; v <= vmax; v += passo) ticksY.push(v);
+    const px = [10, 20, 50, 100].find(p => (t1 - t0) / p <= 8), ticksX = []; for (let t = Math.ceil(t0 / px) * px; t <= t1; t += px) ticksX.push(t);
+    let d = '', on = false; pts.forEach(([t, v]) => { if (v === null) { on = false; return; } d += `${on ? 'L' : 'M'}${X(t).toFixed(1)},${Y(v).toFixed(1)}`; on = true; });
+    const xa = T >= t0 && T <= t1 ? aval(m, f, T, q) : null;
+    serie = { m, f, q, t0, t1, X, Y };
+    return `<svg class="rqc__svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Pressão admissível de ${esc(nome)} com ${esc(f.n)} de ${t0} a ${t1} °C">
+      ${ticksY.map(v => `<line class="rqc__gl" x1="${ml}" x2="${W - mr}" y1="${Y(v)}" y2="${Y(v)}"/><text class="rqc__tick" x="${ml - 6}" y="${Y(v) + 5}" text-anchor="end">${v}</text>`).join('')}
+      ${ticksX.map(t => `<text class="rqc__tick" x="${X(t)}" y="${H - mb + 18}" text-anchor="middle">${t} °C</text>`).join('')}
+      <text class="rqc__tick" x="${ml - 6}" y="${mt - 4}" text-anchor="end">bar</text>
+      ${oper ? `<line class="rqc__oper" x1="${ml}" x2="${W - mr}" y1="${Y(oper)}" y2="${Y(oper)}"/><text class="rqc__tick rqc__tick--oper" x="${W - mr}" y="${Y(oper) - 6}" text-anchor="end">operação ${fmt(oper, 1)} bar</text>` : ''}
+      <path class="rqc__linha" d="${d}"/>
+      ${xa && xa.P > 0 ? `<circle class="rqc__ponto" cx="${X(T)}" cy="${Y(xa.P)}" r="5"/>` : ''}
+      <line class="rqc__cruz" y1="${mt}" y2="${H - mb}" x1="0" x2="0" hidden/><circle class="rqc__hover" r="4" hidden/>
+      <rect class="rqc__alvo" x="${ml}" y="${mt}" width="${W - ml - mr}" height="${H - mt - mb}"/>
+    </svg><div class="rqc__tip" hidden></div>
+    <p class="rqc__ref">Pressão admissível de ${esc(nome)} com ${esc(f.n)}${f.c !== '—' ? ' ' + esc(f.c) : ''}, de ${t0} a ${t1} °C. Trechos em branco: o material não serve ou não há dado.</p>`;
+  };
+
+  // comparação: mesma temperatura, fluido e pressão de operação; plásticos pela classe, metais na mesma bitola
+  const comparar = (f, T, oper, q) => {
+    const bit = q.bit || '2"';
+    const linhas = [...Object.keys(RQ_PRESSAO), ...Object.keys(RQ_METAIS)].map(m => {
+      const me = ehMetal(m), nome = me ? RQ_METAIS[m].n.split(' (')[0] : RQ_PRESSAO[m].n;
+      const opcoes = me ? (tubo(m, bit) ? RQ_TUBOS[RQ_METAIS[m].tubo].esp : []) : RQ_PRESSAO[m].pns;
+      if (me && !opcoes.length) return { m, nome, x: { c: classeEm(f, m, T)[0] }, txt: `<span class="rqc__nao">sem tubo ${bit} na tabela</span>`, ord: 9 };
+      const qq = o => me ? { ...q, bit, esp: o, c: RQ_METAIS[m].c } : { pn: o };
+      const rotulo = o => me ? `${RQ_TUBOS[RQ_METAIS[m].tubo].rot} ${o}` : bar(o);
+      const xs = opcoes.map(o => [o, aval(m, f, T, qq(o))]);
+      const x = xs[xs.length - 1][1];
+      if (!(x.P > 0)) return { m, nome, x, txt: `<span class="rqc__nao">${MOTIVO[x.erro] || 'não atende'}</span>`, ord: 9 };
+      const ok = oper ? xs.find(([, y]) => y.P >= oper) : xs[xs.length - 1];
+      return { m, nome, x, txt: ok ? `${rotulo(ok[0])} → ${fmt(ok[1].P, 1)} bar` : '<span class="rqc__nao">nenhuma da lista atende</span>', ord: oper && !ok ? 8 : x.c === 'A' ? 0 : 1 };
+    }).sort((a, b) => a.ord - b.ord);
     return `<h5 class="rqc__h">Comparar materiais a ${T} °C${oper ? ` para ${fmt(oper, 1)} bar de operação` : ''}</h5>
-      <div class="rq__fwrap"><table class="rq__tab rq__tab--f rqc__tab"><thead><tr><th scope="col">Material</th><th scope="col">Química</th><th scope="col">Fator total</th><th scope="col">${oper ? 'Menor classe que atende' : 'Maior classe da lista'}</th></tr></thead><tbody>` +
-      linhas.map(([m, P, x, pn]) => `<tr><th scope="row"><button type="button" class="rqc__usar" data-usar="${m}">${P.n}</button></th><td>${cel(x.c)}</td>` +
-        (x.k === undefined ? `<td colspan="2" class="rqc__nao">${MOTIVO[x.erro]}</td>` :
-          `<td>${fmt(x.k)}</td><td>${oper ? (pn ? `${bar(pn)} → ${fmt(pn * x.k, 1)} bar` : '<span class="rqc__nao">nenhuma classe da lista atende</span>') : `${bar(P.pns[P.pns.length - 1])} → ${fmt(P.pns[P.pns.length - 1] * x.k, 1)} bar`}</td>`) + '</tr>').join('') +
-      `</tbody></table></div><p class="rqc__ref">Clique no material para levá-lo à calculadora. As classes de cada material são as mais comuns no mercado; o fabricante pode ter outras.</p>`;
+      <div class="rq__fwrap"><table class="rq__tab rq__tab--f rqc__tab"><thead><tr><th scope="col">Material</th><th scope="col">Química</th><th scope="col">${oper ? 'Menor classe ou espessura que atende' : 'Maior classe ou espessura da lista'}</th></tr></thead><tbody>` +
+      linhas.map(l => `<tr><th scope="row"><button type="button" class="rqc__usar" data-usar="${l.m}">${l.nome}</button></th><td>${cel(l.x.c)}</td><td>${l.txt}</td></tr>`).join('') +
+      `</tbody></table></div><p class="rqc__ref">Plásticos pelas classes de pressão mais comuns; metais na bitola ${bit}, sem costura, com a sobre-espessura de corrosão padrão de cada um (aço carbono 1,5 mm; inox, duplex e cobre 0)${q.rosca ? ' e roscados' : ''}. Clique no material para levá-lo à calculadora.</p>`;
   };
 
   const calc = () => {
-    const mat = $('rqcMat').value, P = RQ_PRESSAO[mat], pn = +$('rqcPn').value, T = +$('rqcTemp').value, f = RQ_FLUIDOS.find(x => x.id === $('rqcFluido').value);
-    const oper = parseFloat(String($('rqcOper').value).replace(',', '.')) || 0;
-    const out = $('rqcRes');
+    const m = $('rqcMat').value, me = ehMetal(m), T = +$('rqcTemp').value, f = RQ_FLUIDOS.find(x => x.id === $('rqcFluido').value);
+    const oper = num('rqcOper') || 0, q = ctx(), out = $('rqcRes');
     if (!($('rqcTemp').value !== '' && T >= 0)) { out.innerHTML = '<p>Informe a temperatura.</p>'; return; }
-    const x = fator(mat, f, T);
-    const head = `<p class="rqc__lin">Classe química de ${P.n} com ${esc(f.n)}${f.c !== '—' ? ` (${esc(f.c)})` : ''} até ${x.tc} °C: ${cel(x.c)} ${RQ_CLASSES[x.c]}</p>`;
+    const x = aval(m, f, T, q);
+    const nome = me ? `${RQ_METAIS[m].n.split(' (')[0]} ${q.bit} ${RQ_TUBOS[RQ_METAIS[m].tubo].rot} ${q.esp}` : `${RQ_PRESSAO[m].n} ${bar(q.pn)}`;
+    const nomeMat = me ? RQ_METAIS[m].n.split(' (')[0] : RQ_PRESSAO[m].n;
+    const head = `<p class="rqc__lin">Classe química de ${nomeMat} com ${esc(f.n)}${f.c !== '—' ? ` (${esc(f.c)})` : ''} até ${x.tc} °C: ${cel(x.c)} ${RQ_CLASSES[x.c]}</p>` +
+      (x.acima && !x.erro ? `<p class="rqc__alerta">A tabela química vai até 100 °C: acima disso foi usada a classe de 100 °C. Confirme a corrosão na temperatura real.</p>` : '');
+    const limite = me ? RQ_METAIS[m].S[RQ_METAIS[m].S.length - 1][0] : RQ_PRESSAO[m].pts[RQ_PRESSAO[m].pts.length - 1][0];
     let res;
-    if (x.erro === 'temp') res = `<p class="rqc__alerta">${T} °C está acima do limite da tabela de pressão deste material (${P.pts[P.pts.length - 1][0]} °C). Use outro material ou consulte o fabricante.</p>`;
+    if (x.erro === 'temp') res = `<p class="rqc__alerta">${T} °C está acima do limite da tabela de pressão deste material (${limite} °C). Use outro material ou consulte o fabricante.</p>`;
     else if (x.erro === 'quim') res = `<p class="rqc__alerta">Não use este material com este fluido nesta temperatura.</p>`;
-    else if (x.erro === 'sem') res = `<p class="rqc__alerta">Sem dado de resistência química nesta temperatura: só o fabricante pode liberar.</p><p class="rqc__lin">Só pela temperatura (água): ${fmt(pn * x.ft, 1)} bar (fator ${fmt(x.ft)}).</p>`;
+    else if (x.erro === 'sem') res = `<p class="rqc__alerta">Sem dado de resistência química nesta temperatura: só o fabricante pode liberar.</p><p class="rqc__lin">Só pela temperatura (água): ${fmt(q.pn * x.ft, 1)} bar (fator ${fmt(x.ft)}).</p>`;
+    else if (x.erro === 'parede') res = `<p class="rqc__alerta">A parede não sobra: ${fmt(x.t + q.c + (q.rosca ? rqRosca(q.bit) : 0), 2)} mm de espessura mínima contra ${fmt(q.c, 1)} mm de corrosão${q.rosca ? ` e ${fmt(rqRosca(q.bit), 2)} mm de rosca` : ''}. Use espessura maior${q.rosca ? ' ou junta soldada/flangeada' : ''}.</p>`;
     else {
-      const pa = pn * x.k, pnMin = oper ? P.pns.find(p => p * x.k >= oper) : null;
-      res = `<div class="rqc__num"><span>Pressão admissível indicativa</span><b>${fmt(pa, 1)} bar</b><small>≈ ${fmt(pa * 10.197, 0)} m.c.a.</small></div>
-      <p class="rqc__lin">${bar(pn)} × fator de temperatura ${fmt(x.ft)} (${T} °C) × fator químico ${fmt(x.fcr)}${x.c === 'B' ? ' (redução indicativa para resistência limitada)' : ''} = ${fmt(pa, 1)} bar</p>
-      ${oper ? (pa >= oper ? `<p class="rqc__ok"><b>Atende:</b> ${fmt(pa, 1)} bar admissíveis para ${fmt(oper, 1)} bar de operação (folga de ${fmt((pa / oper - 1) * 100, 0)}%).${pnMin && pnMin < pn ? ` A menor classe que atende é ${bar(pnMin)}.` : ''}</p>`
-        : `<p class="rqc__alerta"><b>Não atende:</b> ${fmt(pa, 1)} bar admissíveis para ${fmt(oper, 1)} bar de operação. ${pnMin ? `Use a classe ${bar(pnMin)} (${fmt(pnMin * x.k, 1)} bar).` : 'Nenhuma classe da lista atende: veja outro material na comparação abaixo.'}</p>`) : ''}
-      ${x.c === 'B' ? '<p class="rqc__alerta">Resistência limitada: confirme o fator químico (f<sub>CR</sub>) e a vida útil com o fabricante antes de especificar.</p>' : ''}`;
+      let alt = null;
+      if (oper) alt = me ? RQ_TUBOS[RQ_METAIS[m].tubo].esp.map(e => [e, aval(m, f, T, { ...q, esp: e })]).find(([, y]) => y.P >= oper)
+                         : RQ_PRESSAO[m].pns.map(p => [p, aval(m, f, T, { pn: p })]).find(([, y]) => y.P >= oper);
+      const rot = o => me ? `${RQ_TUBOS[RQ_METAIS[m].tubo].rot} ${o}` : `classe ${bar(o)}`;
+      const conta = me
+        ? `P = 2 × S × E × t ÷ (D − 2 × Y × t) = 2 × ${fmt(x.S, 0)} MPa × ${fmt(q.E)} × ${fmt(x.t)} mm ÷ (${fmt(x.D, 1)} − 2 × 0,4 × ${fmt(x.t)}) = ${fmt(x.P, 1)} bar.
+           Espessura útil t = ${fmt(x.tn)} mm × ${fmt(RQ_METAIS[m].tol, 3)} (tolerância de fabricação)${q.c ? ` − ${fmt(q.c, 1)} mm de corrosão` : ''}${q.rosca && RQ_METAIS[m].tubo === 'aco' ? ` − ${fmt(rqRosca(q.bit))} mm de rosca` : ''} = ${fmt(x.t)} mm; S a ${T} °C pela ASME B31.3.`
+        : `${bar(q.pn)} × fator de temperatura ${fmt(x.ft)} (${T} °C) × fator químico ${fmt(x.fcr)}${x.c === 'B' ? ' (redução indicativa para resistência limitada)' : ''} = ${fmt(x.P, 1)} bar`;
+      res = `<div class="rqc__num"><span>Pressão admissível ${me ? 'de projeto (ASME B31.3)' : 'indicativa'}</span><b>${fmt(x.P, 1)} bar</b><small>≈ ${fmt(x.P * 10.197, 0)} m.c.a.</small></div>
+      <p class="rqc__lin">${conta}</p>
+      ${oper ? (x.P >= oper ? `<p class="rqc__ok"><b>Atende:</b> ${fmt(x.P, 1)} bar admissíveis para ${fmt(oper, 1)} bar de operação (folga de ${fmt((x.P / oper - 1) * 100, 0)}%).${alt && alt[0] !== (me ? q.esp : q.pn) ? ` O mínimo que atende é ${rot(alt[0])}.` : ''}</p>`
+        : `<p class="rqc__alerta"><b>Não atende:</b> ${fmt(x.P, 1)} bar admissíveis para ${fmt(oper, 1)} bar de operação. ${alt ? `Use ${rot(alt[0])} (${fmt(alt[1].P, 1)} bar).` : 'Nenhuma opção da lista atende: veja outro material na comparação abaixo.'}</p>`) : ''}
+      ${me && x.c === 'B' ? '<p class="rqc__alerta">Resistência limitada: o metal perde espessura com o tempo. Aumente a sobre-espessura de corrosão pela taxa de corrosão esperada ou escolha um material classe A.</p>' : ''}
+      ${me && x.semDado ? '<p class="rqc__alerta">Sem dado de resistência química para este metal com este fluido: o cálculo considera só a pressão. Confirme a corrosão antes de especificar.</p>' : ''}
+      ${!me && x.c === 'B' ? '<p class="rqc__alerta">Resistência limitada: confirme o fator químico (f<sub>CR</sub>) e a vida útil com o fabricante antes de especificar.</p>' : ''}`;
     }
-    out.innerHTML = head + res + (x.erro === 'temp' ? '' : grafico(mat, pn, f, T, oper)) + comparar(f, T, oper) +
-      `<p class="rqc__ref">Fator de temperatura: ${P.ref}, água, ${P.vida} anos${mat === 'cpvc' ? ' (base a 23 °C)' : ''}.${P.nota ? ' ' + P.nota : ''} A pressão de operação deve incluir os transientes (golpe de aríete). Não inclui a perda de resistência de juntas e conexões, a radiação UV nem o coeficiente de projeto da norma do sistema.</p>`;
+    const ref = me ? `Metais: ASME B31.3 (tubulações de processo), tensão admissível da Tabela A-1, Y = 0,4, eficiência de solda E = ${fmt(q.E)}. Dimensões ASME B36.10M/B36.19M (aço e inox) e ASTM B88 (cobre). ${RQ_METAIS[m].nota || ''} Para instalações prediais, a norma do sistema pode pedir coeficiente maior; flanges, roscas de conexões e válvulas têm classe de pressão própria.`
+      : `Fator de temperatura: ${RQ_PRESSAO[m].ref}, água, ${RQ_PRESSAO[m].vida} anos${m === 'cpvc' ? ' (base a 23 °C)' : ''}.${RQ_PRESSAO[m].nota ? ' ' + RQ_PRESSAO[m].nota : ''} Não inclui a perda de resistência de juntas e conexões nem a radiação UV.`;
+    out.innerHTML = head + res + (x.erro === 'temp' ? '' : grafico(m, f, T, oper, q, nome)) + comparar(f, T, oper, q) +
+      `<p class="rqc__ref">${ref} A pressão de operação deve incluir os transientes (golpe de aríete).</p>`;
   };
   // tooltip do gráfico: temperatura e pressão admissível sob o cursor
   $('rqcRes').addEventListener('pointermove', e => {
     const alvo = e.target.closest('.rqc__alvo'), svg = e.target.closest('svg'), tip = $('rqcRes').querySelector('.rqc__tip');
-    if (!alvo || !svg || !tip) return;
-    const r = alvo.getBoundingClientRect(), t0 = +alvo.dataset.t0, t1 = +alvo.dataset.t1;
-    const t = Math.round(t0 + Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * (t1 - t0));
-    const mat = $('rqcMat').value, pn = +$('rqcPn').value, f = RQ_FLUIDOS.find(x => x.id === $('rqcFluido').value), x = fator(mat, f, t);
-    const vb = svg.viewBox.baseVal, sx = vb.width / svg.getBoundingClientRect().width;
-    const ax = +alvo.getAttribute('x'), aw = +alvo.getAttribute('width'), px = ax + (t - t0) / (t1 - t0 || 1) * aw;
-    const cruz = svg.querySelector('.rqc__cruz'), pt = svg.querySelector('.rqc__hover');
-    cruz.setAttribute('x1', px); cruz.setAttribute('x2', px); cruz.hidden = false;
-    if (x.k !== undefined) { const ay = +alvo.getAttribute('y'), ah = +alvo.getAttribute('height'), ymax = Math.max(pn, parseFloat(String($('rqcOper').value).replace(',', '.')) || 0) * 1.08;
-      pt.setAttribute('cx', px); pt.setAttribute('cy', ay + (1 - pn * x.k / ymax) * ah); pt.hidden = false; } else pt.hidden = true;
-    tip.innerHTML = `<b>${t} °C</b> ${x.k !== undefined ? `${fmt(pn * x.k, 1)} bar` : MOTIVO[x.erro]}`;
+    if (!alvo || !svg || !tip || !serie) return;
+    const r = alvo.getBoundingClientRect(), { t0, t1, X, Y } = serie;
+    const t = Math.round(t0 + Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * (t1 - t0)), x = aval(serie.m, serie.f, t, serie.q);
+    const sx = svg.viewBox.baseVal.width / svg.getBoundingClientRect().width, cruz = svg.querySelector('.rqc__cruz'), pt = svg.querySelector('.rqc__hover');
+    cruz.setAttribute('x1', X(t)); cruz.setAttribute('x2', X(t)); cruz.hidden = false;
+    if (x.P > 0) { pt.setAttribute('cx', X(t)); pt.setAttribute('cy', Y(x.P)); pt.hidden = false; } else pt.hidden = true;
+    tip.innerHTML = `<b>${t} °C</b> ${x.P > 0 ? `${fmt(x.P, 1)} bar` : MOTIVO[x.erro] || ''}`;
     tip.hidden = false;
     const box = $('rqcRes').getBoundingClientRect(), sr = svg.getBoundingClientRect();
-    tip.style.left = Math.min(sr.right - box.left - 120, Math.max(0, sr.left - box.left + px / sx + 10)) + 'px';
+    tip.style.left = Math.min(sr.right - box.left - 130, Math.max(0, sr.left - box.left + X(t) / sx + 10)) + 'px';
     tip.style.top = (sr.top - box.top + 8) + 'px';
   });
   $('rqcRes').addEventListener('pointerleave', () => { const r = $('rqcRes'); r.querySelector('.rqc__tip')?.setAttribute('hidden', ''); r.querySelectorAll('.rqc__cruz, .rqc__hover').forEach(el => el.setAttribute('hidden', '')); });
-  $('rqcRes').addEventListener('click', e => { const b = e.target.closest('[data-usar]'); if (!b) return; $('rqcMat').value = b.dataset.usar; pns(); calc(); $('rqCalc').scrollIntoView({ block: 'start', behavior: 'smooth' }); });
-  ['rqcMat', 'rqcPn', 'rqcTemp', 'rqcFluido', 'rqcOper'].forEach(id => $(id).addEventListener(['rqcTemp', 'rqcOper'].includes(id) ? 'input' : 'change', () => { if (id === 'rqcMat') pns(); calc(); }));
-  pns(); calc();
+  $('rqcRes').addEventListener('click', e => { const b = e.target.closest('[data-usar]'); if (!b) return; $('rqcMat').value = b.dataset.usar; campos(true); calc(); $('rqCalc').scrollIntoView({ block: 'start', behavior: 'smooth' }); });
+  ['rqcMat', 'rqcPn', 'rqcDn', 'rqcSch', 'rqcE', 'rqcRosca', 'rqcFluido'].forEach(id => $(id).addEventListener('change', () => { if (id === 'rqcMat') campos(true); calc(); }));
+  ['rqcTemp', 'rqcOper', 'rqcC'].forEach(id => $(id).addEventListener('input', calc));
+  campos(true); calc();
 
   const render = () => { tabela(); ficha(); };
   $('rqBusca').addEventListener('input', e => { st.q = e.target.value; tabela(); });

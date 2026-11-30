@@ -2697,3 +2697,22 @@ table th, table td { text-align: center !important; }
 .rqc__nao { color: #9b1c13; font-size: .82rem; }
 .rqc__usar { all: unset; cursor: pointer; font-weight: 600; color: var(--teal-d, #0e7f8f); text-align: left; }
 .rqc__usar:hover, .rqc__usar:focus-visible { text-decoration: underline; }
+/* Calculadora: campos dos metais */
+.rqc__grid .rqc__chk { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--ink); align-self: end; padding-bottom: 10px; }
+.rqc__grid .rqc__chk input { width: 18px; height: 18px; }
+.rqc__grid select:disabled, .rqc__grid input:disabled { opacity: .5; }
+/* Banner: correções da Tabela de Resistência Química */
+.rqban { display: grid; grid-template-columns: auto 1fr auto; gap: 14px 18px; align-items: center; margin: 18px 0 0; padding: 18px 20px; background: #0b1220; color: #fff; border-radius: 14px; border-left: 6px solid #f2a03d; }
+.rqban__ico { width: 48px; height: 48px; border-radius: 12px; background: rgba(242,160,61,.16); display: grid; place-items: center; color: #f2a03d; }
+.rqban__ico svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.rqban h4 { margin: 0 0 4px; font-size: 1.05rem; color: #fff; }
+.rqban p { margin: 0; font-size: .87rem; color: #c9d4e2; line-height: 1.45; }
+.rqban__acoes { display: flex; flex-direction: column; gap: 8px; }
+.rqban__acoes .btn { white-space: nowrap; text-align: center; }
+.rqban__acoes .btn--ghost { color: #fff; border-color: rgba(255,255,255,.45); background: transparent; }
+.rq__corrigir { display: inline-block; margin-left: 10px; font-size: .84rem; color: var(--teal-d, #0e7f8f); font-weight: 600; }
+@media (max-width: 760px) {
+  .rqban { grid-template-columns: 1fr; }
+  .rqban__ico { display: none; }
+  .rqban__acoes { flex-direction: row; flex-wrap: wrap; }
+}

@@ -185,7 +185,7 @@
       </g>
     </svg>
     <div class="container hero__content">
-      <h1>O primeiro portal da hidráulica e sistemas de <span class="grad">condução de fluidos.</span></h1>
+      <h1>O primeiro portal de hidráulica e sistemas de <span class="grad">condução de fluidos.</span></h1>
       <p class="lead">Informações técnicas, Consultoria e intermediação de negócios num único lugar — destinado a Especificadores, Projetistas, Instaladores, Fabricantes, Revendedores, Engenheiros, Estudantes.</p>
       <form class="search" id="heroSearch" role="search">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
@@ -1868,13 +1868,29 @@
         <p class="bim__count" id="rqCount" aria-live="polite"></p>
         <div class="rq__ficha" id="rqFicha" hidden></div>
         <div class="rq__wrap" id="rqTabela"></div>
+        <aside class="rqban" aria-labelledby="rqbanT">
+          <div class="rqban__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 006 21h12a1.7 1.7 0 001.5-2.5L14 9V3M7.5 15h9"/></svg></div>
+          <div class="rqban__txt">
+            <h4 id="rqbanT">Viu uma classe errada? Ajude a corrigir esta tabela</h4>
+            <p>Engenheiros, químicos, laboratórios e fabricantes de tubos, válvulas e vedações: envie o fluido, a concentração, o material, a temperatura, a classe correta e a fonte (norma, ensaio de imersão ou ficha técnica). A Equipe Técnica PipeSystem confere cada envio antes de alterar a tabela. Também recebemos pedidos de fluidos e materiais novos.</p>
+          </div>
+          <div class="rqban__acoes">
+            <a href="#contato" class="btn" data-subject="Consulta técnica" data-question="Correção na Tabela de Resistência Química. Fluido e concentração: ; material: ; temperatura: ; classe correta: ; fonte (norma, ensaio ou ficha técnica): ">Enviar correção</a>
+            <a href="#contato" class="btn btn--ghost" data-subject="Consulta técnica" data-question="Tabela de Resistência Química: incluir o fluido ou material ">Pedir fluido ou material</a>
+          </div>
+        </aside>
         <div class="rqc" id="rqCalc">
           <h4>Calculadora de pressão admissível</h4>
-          <p class="rqc__lead">Pressão nominal × fator de temperatura × fator químico, para PVC-U, CPVC, PP-R, PEAD, PEX, PB, PVDF, ABS e PRFV. Informe a pressão de operação para saber se a classe atende, qual a menor classe que serve e como os outros materiais se saem. É uma estimativa para escolher o material; a especificação final vem da tabela do fabricante da linha.</p>
+          <p class="rqc__lead">Plásticos (PVC-U, CPVC, PP-R, PEAD, PEX, PB, PVDF, ABS e PRFV): pressão nominal × fator de temperatura × fator químico. Metais (aço carbono, inox 304 e 316, duplex e cobre): fórmula da ASME B31.3 com a bitola, a espessura, a sobre-espessura de corrosão e a rosca. Informe a pressão de operação para saber se a classe atende, qual a menor classe que serve e como os outros materiais se saem. É uma estimativa para escolher o material; a especificação final vem da tabela do fabricante da linha.</p>
           <div class="rqc__grid">
             <label>Material<select id="rqcMat"></select></label>
-            <label>Pressão nominal<select id="rqcPn"></select></label>
-            <label>Temperatura (°C)<input type="number" id="rqcTemp" value="20" min="0" max="140" step="1" inputmode="numeric"></label>
+            <label data-so="pl">Pressão nominal<select id="rqcPn"></select></label>
+            <label data-so="me" hidden>Bitola<select id="rqcDn"></select></label>
+            <label data-so="me" hidden id="rqcEsp">Schedule<select id="rqcSch"></select></label>
+            <label data-so="me" hidden>Fabricação<select id="rqcE"><option value="1">Sem costura (E = 1,0)</option><option value="0.85">Com costura ERW/EFW (E = 0,85)</option><option value="0.8">Com costura, solda sem radiografia (E = 0,80)</option></select></label>
+            <label data-so="me" hidden>Sobre-espessura de corrosão (mm)<input type="text" id="rqcC" inputmode="decimal" autocomplete="off"></label>
+            <label data-so="me" hidden class="rqc__chk"><input type="checkbox" id="rqcRosca"> Extremidade roscada (desconta a rosca)</label>
+            <label>Temperatura (°C)<input type="number" id="rqcTemp" value="20" min="0" max="400" step="1" inputmode="numeric"></label>
             <label>Pressão de operação (bar)<input type="text" id="rqcOper" placeholder="opcional, ex.: 6" inputmode="decimal" autocomplete="off"></label>
             <label class="rqc__fluido">Fluido<select id="rqcFluido"></select></label>
           </div>
