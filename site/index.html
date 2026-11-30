@@ -695,9 +695,15 @@
               </label>
               <label>Tubos da rede de incêndio <span>prumadas, barriletes e sprinklers</span>
                 <select id="lmIncMat">
-                  <option value="galv">Aço galvanizado com conexões roscadas</option>
+                  <option value="galv">Aço NBR 5580 classe média, com conexões roscadas</option>
                   <option value="groove">Aço NBR 5580 classe leve, ranhurado (Grooved)</option>
                   <option value="groove10">Aço NBR 5590 SCH 10, ranhurado (Grooved)</option>
+                </select>
+              </label>
+              <label>Acabamento dos tubos e conexões de aço <span>hidrantes e sprinklers</span>
+                <select id="lmIncAcab">
+                  <option value="galv">Galvanizados (zincados a fogo)</option>
+                  <option value="preto">Pretos, sem proteção (pintura na obra)</option>
                 </select>
               </label>
             </div>
@@ -770,7 +776,13 @@
                 <select id="lgIncMat">
                   <option value="groove" selected>Aço NBR 5580 classe leve, ranhurado (Grooved)</option>
                   <option value="groove10">Aço NBR 5590 SCH 10, ranhurado (Grooved)</option>
-                  <option value="galv">Aço galvanizado com conexões roscadas</option>
+                  <option value="galv">Aço NBR 5580 classe média, com conexões roscadas</option>
+                </select>
+              </label>
+              <label>Acabamento dos tubos e conexões de aço
+                <select id="lgIncAcab">
+                  <option value="galv">Galvanizados (zincados a fogo)</option>
+                  <option value="preto">Pretos, sem proteção (pintura na obra)</option>
                 </select>
               </label>
               <label>Margem para perdas e cortes <span>%</span><input type="number" id="lgPerda" value="10" min="0" max="50" step="1"></label>

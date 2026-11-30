@@ -17,10 +17,11 @@ const SINAPI_REGRAS = (() => {
   const pvcTe = { 20: '7138', 25: '7139', 32: '7140', 40: '7141', 50: '7130', 60: '7143', 75: '7144', 85: '7145', 110: '7146' };
   const pvcLuva = { 20: '3861', 25: '3904', 32: '3903', 40: '3862', 50: '3863', 60: '3864', 75: '3865', 85: '3866', 110: '3867' };
   const gaveta = { '1/2': '6020', '3/4': '6016', '1': '6019', '1 1/4': '6017', '1 1/2': '6010', '2': '6028', '2 1/2': '6011', '3': '6012', '4': '6027' };
-  const galv = { '1/2': '7691', '3/4': '7700', '1': '40626', '1 1/4': '7698', '1 1/2': '7697', '2': '7696', '2 1/2': '7701', '3': '7694', '4': '7693' };
+  const galv = { '1/2': '7691', '3/4': '7700', '1': '40626', '1 1/4': '7698', '1 1/2': '7697', '2': '7696', '2 1/2': '7701', '3': '7694', '4': '7693', '6': '7695' };
   const galvCx = { // média de cotovelo 90°, tê e união
     '1/2': ['3455', '6294', '9883'], '3/4': ['3456', '6295', '9885'], '1': ['3472', '6323', '9886'], '1 1/4': ['3457', '6296', '9888'],
-    '1 1/2': ['3458', '6297', '9884'], '2': ['3471', '6298', '9887'], '2 1/2': ['3470', '6299', '9889'], '3': ['3459', '6322', '9890'], '4': ['3469', '6300', '9891'] };
+    '1 1/2': ['3458', '6297', '9884'], '2': ['3471', '6298', '9887'], '2 1/2': ['3470', '6299', '9889'], '3': ['3459', '6322', '9890'], '4': ['3469', '6300', '9891'],
+    '6': ['3461', '6301', '3917'] };   // 6": o SINAPI não tem união; entra a luva
   const retencao = { // válvula de retenção vertical de bronze; sem preço estadual nas edições 09 e 10/2026 → média nacional de 05/2026
     '1/2': '21092', '3/4': '10413', '1': '10418', '1 1/4': '10419', '1 1/2': '10416', '2': '10417', '2 1/2': '12657', '3': '10414', '4': '10415' };
   const retencaoNac = { '1 1/4': 182.54, '2': 306.42, '2 1/2': 491.01, '1': 121.68, '1 1/2': 210.30 };
@@ -28,6 +29,12 @@ const SINAPI_REGRAS = (() => {
   const pluvial = { 75: '9839', 100: '9841', 150: '9840' };
   const caixaPE = { '500': '34637', '1.000': '34636', '1.500': '34639', '2.000': '34640', '3.000': '43977', '5.000': '37105', '10.000': '37106' };
   const orc = 'https://orcamentor.com/insumo/';
+  // Aço preto (sem galvanização): o SINAPI só tem tubo preto NBR 5580 em poucas bitolas e nenhuma conexão preta de ferro maleável.
+  // Preço = insumo galvanizado × PRETO, a mediana da razão preto/galvanizado dos 7 pares de tubos NBR 5580 (classes leve e média)
+  // com preço nos mesmos estados no SINAPI 10/2026 (insumos 20999, 21001, 21003, 21006, 21019, 21021, 21024). Recalcular a cada SINAPI novo.
+  const PRETO = 0.685, NOTA_PRETO = 'aço preto ≈ 68,5% do galvanizado (mediana da razão preto/galvanizado dos tubos NBR 5580 no SINAPI 10/2026; o SINAPI não tem conexões pretas)';
+  const leve = { '1': '21010', '1 1/4': '21011', '1 1/2': '21012', '2': '21013', '2 1/2': '21014', '3': '21015', '4': '21016' };
+  const xPreto = tab => Object.fromEntries(Object.entries(tab).map(([k, v]) => [INCH(k), { c: v, f: PRETO }]));
   const map = (tab, conv = INCH) => ({ by: Object.fromEntries(Object.entries(tab).map(([k, v]) => [conv(k), Array.isArray(v) ? { c: v } : v])), key: conv });
   const ret = { ...map(retencao), fbBy: Object.fromEntries(Object.entries(retencaoNac).map(([k, v]) => [k, { v, fonte: 'SINAPI 05/2026, média nacional (sem preço estadual em 10/2026)', url: orc + retencao[k] + '/' }])) };
   const web = (v, fonte, url) => ({ v, fonte, url });
@@ -85,6 +92,9 @@ const SINAPI_REGRAS = (() => {
     [/^Tê de redução com saída 1\/2" para bico/, { c: '6320', nota: 'tê galvanizado 1" x 1/2"' }],
     [/^Tê de redução com saída para bico \(3\/4"\)/, { c: '6304', nota: 'tê galvanizado 1 1/2" x 3/4"' }],
     [/^Tê de redução com saída para bico \(1"\)/, { c: '6305', nota: 'tê galvanizado 2" x 1"' }],
+    [/^Tê de redução preto com saída 1\/2" para bico/, { c: '6320', f: PRETO, nota: 'tê galvanizado 1" x 1/2"; ' + NOTA_PRETO }],
+    [/^Tê de redução preto com saída para bico \(3\/4"\)/, { c: '6304', f: PRETO, nota: 'tê galvanizado 1 1/2" x 3/4"; ' + NOTA_PRETO }],
+    [/^Tê de redução preto com saída para bico \(1"\)/, { c: '6305', f: PRETO, nota: 'tê galvanizado 2" x 1"; ' + NOTA_PRETO }],
     [/^Suporte de tubulação \(tirante/, { c: '390', nota: 'suporte para tubo 2" com rosca mecânica; tirante e chumbador à parte' }],
     [/^Bujão de ferro galvanizado 1" para/, '4890'], [/^Bujão de ferro galvanizado 3\/4" para saída de sprinkler/, '4889'],
     [/^Conexão PEX de crimpar: joelhos/, { c: ['39300', '39302', '39308', '39310'], nota: 'média de joelhos e luvas de 16 e 25 mm' }],
@@ -103,14 +113,18 @@ const SINAPI_REGRAS = (() => {
     [/^Tubo PVC corrugado 200/, { c: '38033', nota: 'tubo de PVC corrugado de parede dupla DN 200 (o SINAPI não tem o de PEAD neste diâmetro)' }],
     [/^Tubo de cobre 28 mm — drenos/, '12744'],
     [/^Tubo de aço carbono DN (\d+)/, { by: { 50: '21148', 65: '21147', 80: '42576', 100: '21151', 150: '7672', 200: '7661' }, g: 1, nota: 'tubo sem costura schedule 40' }],
-    [/^Tubo de aço SCH 10 ranhurado 6"/, { c: '7695', nota: 'referência aproximada: tubo galvanizado 6" classe média; o SINAPI não tem insumo de tubo SCH 10' }],
+    [/^Tubo de aço SCH 10 galvanizado ranhurado 6"/, { c: '7695', nota: 'referência aproximada: tubo galvanizado 6" classe média; o SINAPI não tem insumo de tubo SCH 10' }],
+    [/^Tubo de aço SCH 10 preto ranhurado 6"/, { c: '7695', f: PRETO, nota: 'referência aproximada: tubo galvanizado 6" classe média; o SINAPI não tem insumo de tubo SCH 10; ' + NOTA_PRETO }],
     [/^Tubo de aço galvanizado leve ranhurado 6"/, { c: '7695', nota: 'tubo galvanizado 6" classe média; sem classe leve nesta bitola' }],
+    [/^Tubo de aço preto leve ranhurado 6"/, { c: '7695', f: PRETO, nota: 'tubo galvanizado 6" classe média, sem classe leve nesta bitola; ' + NOTA_PRETO }],
     // Reservação e recalque
     [/^Pressurizador com 2 bombas/, web(10778, '2 bombas pressurizadoras com inversor Komeco Smartpress 5/7 (3 cv), R$ 5.389,00 cada (Extra)', 'https://www.extra.com.br/bomba-inversora-pressurizadora-de-agua-smartpress-57-3cv-komeco/p/1576679499')],
     [/^Reservatório (inferior|superior)|^Cisterna de água de chuva/, { c: '43982', f: 1 / 20, nota: 'reservatório em fibra de vidro 20.000 L ÷ 20 m³' }],
     [/^Caixa d'água de polietileno ([\d.]+) L/, { ...map(caixaPE, k => k), g: 1 }],
     [/^Tubo de aço galvanizado ([\d /]+)"/, { ...map(galv), g: 1 }],
     [/^Conexões galvanizadas ([\d /]+)"/, { ...map(galvCx), g: 1, nota: 'média de cotovelo, tê e união' }],
+    [/^Tubo de aço preto ([\d /]+)"/, { by: xPreto(galv), key: INCH, g: 1, nota: 'tubo galvanizado classe média NBR 5580; ' + NOTA_PRETO }],
+    [/^Conexões de ferro maleável pretas ([\d /]+)"/, { by: xPreto(galvCx), key: INCH, g: 1, nota: 'média de cotovelo, tê e união galvanizados; ' + NOTA_PRETO }],
     [/^Válvula de retenção (?:vertical )?([\d /]+)"/, { ...ret, g: 1 }],
     [/^Registro de gaveta \d+ mm \(([\d /]+)"\)/, { ...map(gaveta), g: 1 }],
     [/^Registro de gaveta (3\/4" com acabamento|água quente)/, '6005'],
@@ -132,8 +146,10 @@ const SINAPI_REGRAS = (() => {
     [/^Conexões PPR 25 e 32/, { c: ['36360', '36298', '38434', '38456'] }],
     [/^Conexões PPR 25 mm/, { c: ['36360', '36298'] }],
     // Incêndio em aço ranhurado (Grooved): tubo de aço carbono schedule 40 ranhurado; peças de ferro fundido
-    [/^Tubo de aço SCH 10 ranhurado ([\d /]+)"/, { by: { '1': '21010', '1 1/4': '21011', '1 1/2': '21012', '2': '21013', '2 1/2': '21014', '3': '21015', '4': '21016' }, g: 1, nota: 'referência aproximada: tubo galvanizado classe leve NBR 5580; o SINAPI não tem insumo de tubo SCH 10' }],
-    [/^Tubo de aço galvanizado leve ranhurado ([\d /]+)"/, { by: { '1': '21010', '1 1/4': '21011', '1 1/2': '21012', '2': '21013', '2 1/2': '21014', '3': '21015', '4': '21016' }, g: 1, nota: 'tubo galvanizado classe leve NBR 5580' }],
+    [/^Tubo de aço SCH 10 galvanizado ranhurado ([\d /]+)"/, { by: leve, g: 1, nota: 'referência aproximada: tubo galvanizado classe leve NBR 5580; o SINAPI não tem insumo de tubo SCH 10' }],
+    [/^Tubo de aço SCH 10 preto ranhurado ([\d /]+)"/, { by: xPreto(leve), key: INCH, g: 1, nota: 'referência aproximada: tubo galvanizado classe leve NBR 5580, o SINAPI não tem insumo de tubo SCH 10; ' + NOTA_PRETO }],
+    [/^Tubo de aço galvanizado leve ranhurado ([\d /]+)"/, { by: leve, g: 1, nota: 'tubo galvanizado classe leve NBR 5580' }],
+    [/^Tubo de aço preto leve ranhurado ([\d /]+)"/, { by: xPreto(leve), key: INCH, g: 1, nota: 'tubo galvanizado classe leve NBR 5580; ' + NOTA_PRETO }],
     [/^Tê ranhurado ([\d /]+)"/, { by: { '2': '40419', '2 1/2': '40420', '3': '40421' }, g: 1 }],
     [/^Curva 90° ranhurada ([\d /]+)"/, { by: { '2': '40413', '2 1/2': '40415', '3': '40417' }, g: 1 }],
     [/^Acoplamento rígido ranhurado ([\d /]+)"/, { by: { '2': '40410', '2 1/2': '40411', '3': '40412' }, g: 1 }],

@@ -270,7 +270,7 @@
       const A = Math.max(200, v('lgArea')), peG = Math.max(4, v('lgPe') || 10), est = v('lgEstoq'), esc = v('lgEsc');
       const F = Math.max(1, Math.round(v('lgFunc'))), tur = Math.min(3, Math.max(1, Math.round(v('lgTurnos') || 1)));
       const ref = $('lgRef').value, docas = Math.round(v('lgDocas')), patio = v('lgPatio'), sif = $('lgPluv').value === 'sif';
-      const spkG = $('lgSpk').value, hidMarc = $('lgHid').checked, sch10 = $('lgIncMat').value === 'groove10', groove = sch10 || $('lgIncMat').value === 'groove', chuvaG = $('lgChuva').checked;
+      const spkG = $('lgSpk').value, hidMarc = $('lgHid').checked, sch10 = $('lgIncMat').value === 'groove10', groove = sch10 || $('lgIncMat').value === 'groove', preto = $('lgIncAcab').value === 'preto', chuvaG = $('lgChuva').checked;
       const Lg = Math.sqrt(2 * A), Wg = A / Lg, Pg = 2 * (Lg + Wg);   // planta retangular 2:1
       // Hidrantes: exigidos acima de 750 m² de área construída (Decreto SP 63.911/2018, referência usada no país); abaixo disso ficam de fora
       const hid = hidMarc && A > 750;
@@ -453,10 +453,13 @@
       vertical += nCond * (peG + 2); horizontal += Pg;
 
       // Incêndio: hidrantes em anel e sprinklers (controle ou ESFR)
+      // acabamento: galvanizado (zincado a fogo) ou preto (sem proteção, pintado na obra com fundo anticorrosivo e esmalte vermelho, NBR 6493)
+      const acab = preto ? 'preto' : 'galvanizado', cxAco = preto ? 'Conexões de ferro maleável pretas' : 'Conexões galvanizadas';
+      const notaPreto = preto ? '. Sem proteção: pintar na obra com fundo anticorrosivo e esmalte vermelho (NBR 6493)' : '';
       const steel = (g, pol, dn, trecho, m, tes, curvas) => {
-        add(g, `Tubo de aço ${sch10 ? 'SCH 10 ranhurado' : groove ? 'galvanizado leve ranhurado' : 'galvanizado'} ${pol}" (DN ${dn}) — ${trecho}`, m, 'm',
-          { pack: ['barra', 6], note: sch10 ? 'NBR 5590 Schedule 10, parede fina: só ranhura laminada, não aceita rosca' : groove ? 'Classe leve NBR 5580, ranhura laminada' : 'Classe média NBR 5580, roscável' });
-        if (!groove) return add(g, `Conexões galvanizadas ${pol}" (tês, joelhos, uniões)`, tes + curvas + Math.ceil(m / 6));
+        add(g, `Tubo de aço ${sch10 ? `SCH 10 ${acab} ranhurado` : groove ? `${acab} leve ranhurado` : acab} ${pol}" (DN ${dn}) — ${trecho}`, m, 'm',
+          { pack: ['barra', 6], note: (sch10 ? 'NBR 5590 Schedule 10, parede fina: só ranhura laminada, não aceita rosca' : groove ? 'Classe leve NBR 5580, ranhura laminada' : 'Classe média NBR 5580, roscável') + notaPreto });
+        if (!groove) return add(g, `${cxAco} ${pol}" (tês, joelhos, uniões)`, tes + curvas + Math.ceil(m / 6), 'un', preto ? { note: notaPreto.slice(2) } : undefined);
         if (tes) add(g, `Tê ranhurado ${pol}" (DN ${dn})`, tes);
         if (curvas) add(g, `Curva 90° ranhurada ${pol}" (DN ${dn})`, curvas);
         add(g, `Acoplamento rígido ranhurado ${pol}" (DN ${dn})`, Math.ceil(m / 6) + tes * 3 + curvas * 2, 'un', { note: 'Emendas das barras e ligações de tês e curvas' });
@@ -491,7 +494,7 @@
         if (bSeco) add(S_, 'Bico de sprinkler seco pendente (dry pendent) — câmaras congeladas', bSeco, 'un', { loss: false });
         add(S_, 'Bicos de reserva com armário e chave de troca', Math.max(6, Math.ceil(b * 0.02)), 'un', { loss: false });
         steel(S_, esfr ? '2' : '1 1/2', esfr ? 50 : 40, 'ramais de sprinklers', lRam, 0, Math.ceil(lRam / 40));
-        add(S_, `Tê de redução com saída para bico (${esfr ? '1"' : '3/4"'})`, b);
+        add(S_, `Tê de redução ${preto ? 'preto ' : ''}com saída para bico (${esfr ? '1"' : '3/4"'})`, b);
         plugT(S_, `Bujão de ferro galvanizado ${esfr ? '1"' : '3/4"'} para saída de sprinkler`, b, 'teste hidrostático, NBR 10897 / NFPA 13, antes da instalação dos bicos');
         // troncos: os ramais saem por tê mecânico (abraça o tubo, sem cortar nem emendar); tês e curvas só nas pontas dos troncos
         steel(S_, '6', 150, 'troncos (subgerais) de sprinklers', lTr, nTr, nTr * 2);
@@ -1128,11 +1131,14 @@
       // tubulação da rede de incêndio: aço galvanizado classe média roscado, ou classe leve ranhurado (Grooved) com acoplamento em cada emenda
       // (a ranhura laminada não corta a parede, por isso o sistema ranhurado aceita o tubo leve)
       // no ranhurado o tubo pode ser também o NBR 5590 Schedule 10, de parede fina
-      const sch10 = $('lmIncMat').value === 'groove10', groove = sch10 || $('lmIncMat').value === 'groove';
+      const sch10 = $('lmIncMat').value === 'groove10', groove = sch10 || $('lmIncMat').value === 'groove', preto = $('lmIncAcab').value === 'preto';
+      // acabamento: galvanizado (zincado a fogo) ou preto (sem proteção, pintado na obra com fundo anticorrosivo e esmalte vermelho, NBR 6493)
+      const acab = preto ? 'preto' : 'galvanizado', cxAco = preto ? 'Conexões de ferro maleável pretas' : 'Conexões galvanizadas';
+      const notaPreto = preto ? '. Sem proteção: pintar na obra com fundo anticorrosivo e esmalte vermelho (NBR 6493)' : '';
       const steel = (g, pol, dn, trecho, m, tes, curvas) => {
-        add(g, `Tubo de aço ${sch10 ? 'SCH 10 ranhurado' : groove ? 'galvanizado leve ranhurado' : 'galvanizado'} ${pol}" (DN ${dn}) — ${trecho}`, m, 'm',
-          { pack: ['barra', 6], note: sch10 ? 'NBR 5590 Schedule 10, parede fina: só ranhura laminada, não aceita rosca' : groove ? 'Classe leve NBR 5580, ranhura laminada' : 'Classe média NBR 5580, roscável' });
-        if (!groove) return add(g, `Conexões galvanizadas ${pol}" (tês, joelhos, uniões)`, tes + curvas + Math.ceil(m / 6));
+        add(g, `Tubo de aço ${sch10 ? `SCH 10 ${acab} ranhurado` : groove ? `${acab} leve ranhurado` : acab} ${pol}" (DN ${dn}) — ${trecho}`, m, 'm',
+          { pack: ['barra', 6], note: (sch10 ? 'NBR 5590 Schedule 10, parede fina: só ranhura laminada, não aceita rosca' : groove ? 'Classe leve NBR 5580, ranhura laminada' : 'Classe média NBR 5580, roscável') + notaPreto });
+        if (!groove) return add(g, `${cxAco} ${pol}" (tês, joelhos, uniões)`, tes + curvas + Math.ceil(m / 6), 'un', preto ? { note: notaPreto.slice(2) } : undefined);
         add(g, `Tê ranhurado ${pol}" (DN ${dn})`, tes);
         add(g, `Curva 90° ranhurada ${pol}" (DN ${dn})`, curvas);
         add(g, `Acoplamento rígido ranhurado ${pol}" (DN ${dn})`, Math.ceil(m / 6) + tes * 3 + curvas * 2, 'un', { note: 'Emendas das barras e ligações de tês e curvas' });
@@ -1192,11 +1198,11 @@
           add(S_, 'Bico de sprinkler spray padrão 68 °C 1/2" — corredores do mall', bC, 'un', { loss: false, note: `${int(aCorr)} m² de corredores, 1 bico a cada 12 m²` });
         } else add(S_, PF && PF !== PERFIS.hotel ? `Bico de sprinkler spray padrão 68 °C 1/2" — ${PF.plu} e circulações` : `Bico de sprinkler residencial 68 °C 1/2" — ${PF ? 'quartos' : 'apartamentos'} e circulações`, bA, 'un', { loss: false });
         add(S_, 'Bicos de reserva com armário e chave de troca', Math.max(6, Math.ceil(b * 0.02)), 'un', { loss: false });
-        // ramais de 1" e 1 1/4" sempre roscados (galvanizados); subgerais, prumada e barrilete conforme o material escolhido
-        add(S_, 'Tubo de aço galvanizado 1" (DN 25) — ramais de sprinklers', b * 3, 'm', { pack: ['barra', 6] });
-        add(S_, 'Tubo de aço galvanizado 1 1/4" (DN 32) — ramais de sprinklers', b * 0.6, 'm', { pack: ['barra', 6] });
-        add(S_, 'Conexões galvanizadas 1" e 1 1/4" (tês, joelhos, reduções)', b * 1.2);
-        add(S_, 'Tê de redução com saída 1/2" para bico', b);
+        // ramais de 1" e 1 1/4" sempre roscados, no acabamento escolhido; subgerais, prumada e barrilete conforme o material escolhido
+        add(S_, `Tubo de aço ${acab} 1" (DN 25) — ramais de sprinklers`, b * 3, 'm', { pack: ['barra', 6], note: notaPreto.slice(2) });
+        add(S_, `Tubo de aço ${acab} 1 1/4" (DN 32) — ramais de sprinklers`, b * 0.6, 'm', { pack: ['barra', 6], note: notaPreto.slice(2) });
+        add(S_, `${cxAco} 1" e 1 1/4" (tês, joelhos, reduções)`, b * 1.2, 'un', { note: notaPreto.slice(2) });
+        add(S_, `Tê de redução ${preto ? 'preto ' : ''}com saída 1/2" para bico`, b);
         plugT(S_, 'Bujão de ferro galvanizado 1/2" para saída de sprinkler', b, 'teste hidrostático, NBR 10897, antes da instalação dos bicos');
         steel(S_, '2', 50, 'subgerais de sprinklers', b * 0.4, Math.ceil(b / 8), floors * 2);
         steel(S_, '4', 100, 'prumada de sprinklers', (spk === 'todo' ? H : 0) + Hs + 3, floors, 2);
@@ -1514,7 +1520,7 @@
   const FAB_FICHA = [
     [/^Tubo PVC soldável|^Conexões soldáveis/i, 'mat-pvc'], [/esgoto|^Junção|^Caixa sifonada|^Ralo/i, 'mat-pvc-esgoto'],
     [/PPR/, 'mat-ppr'], [/CPVC/, 'mat-cpvc'], [/PE-RT|PEX/, 'mat-pex'], [/PEAD corrugado/i, 'mat-corrugados'], [/PEAD/, 'mat-pe'],
-    [/cobre/i, 'mat-cobre'], [/galvaniz/i, 'mat-galv'], [/ranhurad/i, 'mat-grooved'], [/Tubo de aço/i, 'mat-aco'], [/alumínio/i, 'mat-ar-comprimido'],
+    [/cobre/i, 'mat-cobre'], [/galvaniz|maleável/i, 'mat-galv'], [/ranhurad/i, 'mat-grooved'], [/Tubo de aço/i, 'mat-aco'], [/alumínio/i, 'mat-ar-comprimido'],
     [/Registro de gaveta/i, 'mat-gaveta'], [/Registro de esfera|Válvula de esfera|Válvula de bloqueio/i, 'mat-esfera-monobloco'], [/Registro de pressão/i, 'mat-registros'],
     [/Válvula de retenção/i, 'mat-retencao'], [/Válvula redutora/i, 'mat-redutora'], [/Regulador de pressão/i, 'mat-reguladores'],
     [/Válvula de governo|pré-ação/i, 'mat-acessorios-sprinkler'], [/sprinkler/i, 'mat-sprinklers'], [/Registro de recalque|Válvula angular/i, 'mat-valvula-hidrante'],

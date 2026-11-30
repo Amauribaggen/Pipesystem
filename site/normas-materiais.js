@@ -18,10 +18,10 @@ const NORMAS_MATERIAIS = [
   [/^Caixa sifonada|^Ralo (seco|sifonado|linear)|^Caixa de gordura|^Caixa de inspeção|^Coletor predial/, 'ABNT NBR 8160 (sistema)'],
   [/^Ralo hemisférico|^Calha|^Bocal de calha|^Caixa de areia/, 'ABNT NBR 10844 (sistema)'],
   // Aço
-  [/^Tubo de aço galvanizado/, 'ABNT NBR 5580'],
-  [/^Tubo de aço SCH 10 ranhurado/, 'ABNT NBR 5590'],
+  [/^Tubo de aço (galvanizado|preto)/, 'ABNT NBR 5580'],
+  [/^Tubo de aço SCH 10/, 'ABNT NBR 5590'],
   [/^Tubo de aço carbono/, 'ASTM A106'],
-  [/^Conexões galvanizadas|^Bujão de ferro galvanizado/, 'ABNT NBR 6943'],
+  [/^Conexões galvanizadas|^Conexões de ferro maleável|^Bujão de ferro galvanizado/, 'ABNT NBR 6943'],
   [/ranhurad|^Acoplamento rígido/, 'AWWA C606'],
   // Gás
   [/^Flexível metálico para gás/, 'ABNT NBR 14177'],
