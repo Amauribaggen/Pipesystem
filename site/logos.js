@@ -63,7 +63,7 @@ const LOGOS_FAB = {
   'danfoss.com': 'danfoss.svg',
   'deca.com.br': 'deca.svg',
   'dezurik.com': 'dezurik.svg',
-  'dinamicadistribuidor.com.br': 'dinamica.png',
+  'dinamicacomercial.com.br': 'dinamica-comercial.png',
   'docol.com.br': 'docol.png',
   'eagleburgmann.com': 'eagleburgmann.svg',
   'ebara.com.br': 'ebara.png',
@@ -365,6 +365,44 @@ const PBQP_H = {
   'mat-flexiveis': ['metais', ['Tigre', 'Krona']],
   'mat-sifoes': ['metais', ['Tigre', 'Astra', 'Docol', 'Deca', 'Krona']],
 };
+// ===== Chamada "UL/FM" nas fichas de incêndio: linha do fabricante que ele declara UL Listed e/ou FM Approved =====
+// Fonte: o próprio site ou catálogo do fabricante (levantamento de 30/11/2026); não foi conferido nas bases da UL (Product iQ) e da FM (Approval Guide),
+// que exigem conta. A aprovação vale por modelo, diâmetro e classe de risco: a chamada diz a linha e a nota manda conferir o modelo.
+// { 'mat-x': { 'Fabricante (nome como na lista)': [rótulo, linha, endereço da declaração] } }
+const UL_FM_GUIA = 'https://www.approvalguide.com', UL_IQ = 'https://productiq.ulprospector.com';
+const UL_FM = {
+  'mat-grooved': {
+    'Tupy': ['UL/FM', 'linha TupyGrooved', 'https://www.tupy.com.br/conexoes/tupy-grooved/'],
+    'Comercial Rimar': ['UL/FM', 'conexões ranhuradas (a marca não é informada)', 'https://rimar.com.br/conexoes-ranhuradas-ul-fm/'],
+    'Victaulic': ['UL/FM', 'linha FireLock, conforme modelo e Schedule do tubo', 'https://assets.victaulic.com/assets/uploads/literature/PB-400.pdf'],
+    'Shurjoint': ['FM', 'acoplamentos e conexões (FM 1920)', 'https://aalberts.compano.com/Data/Environments/000001/Attachment/Bijlage/PRD/ProductGroup/Shurjoint/FM%20Approvals%20-%20Approval%20Guide%20-%20XH-1000.pdf'],
+  },
+  'mat-ranhurado': {
+    'Tupy': ['UL/FM', 'linha TupyGrooved', 'https://www.tupy.com.br/conexoes/tupy-grooved/'],
+    'Victaulic': ['UL/FM', 'linha FireLock, conforme modelo e Schedule do tubo', 'https://assets.victaulic.com/assets/uploads/literature/PB-400.pdf'],
+    'ASC Engineered Solutions (Gruvlok)': ['UL/FM', 'acoplamentos Fig. 7400 e FP7074SLT', 'https://news.thomasnet.com/fullstory/new-fp7074slt-and-se5-slt-couplings-are-ul-ulc-listed-and-fm-approved-40035047'],
+    'Shurjoint': ['FM', 'acoplamentos e conexões (FM 1920)', 'https://aalberts.compano.com/Data/Environments/000001/Attachment/Bijlage/PRD/ProductGroup/Shurjoint/FM%20Approvals%20-%20Approval%20Guide%20-%20XH-1000.pdf'],
+  },
+  'mat-galv': {
+    'Tupy': ['UL/FM', 'linha TupyNPT (a TupyBSP não é declarada)', 'https://www.tupy.com.br/conexoes/tupy-npt/'],
+    'ASC Engineered Solutions (Anvil)': ['UL/FM', 'ferro maleável classes 150 e 300', 'https://firealarm.com/?p=113066'],
+  },
+  'mat-sprinklers': {
+    'Skop': ['FM', 'linha JCR (a UL citada é a UL-BR, certificação brasileira; a linha RTR tem só ABNT)', 'https://skop.com.br/Folhetos/SKOP/Skop_Catalogo_Sprinkler_JCR_RTR_B-11_INT.pdf'],
+    'Tyco (Johnson Controls)': ['UL/FM', 'série TY-FRB e demais modelos, conforme a folha técnica', 'https://www.tyco-fire.com/Products-and-Solutions/Sprinklers-Nozzles-and-Accessories/Standard-Coverage/ty-frb_fis/series-ty-frb-sprinklers'],
+    'Viking': ['UL/FM', 'cULus e FM indicados na folha técnica de cada modelo', 'https://www.vikinggroupinc.com/products'],
+    'Reliable': ['UL/FM', 'série F1FR e demais modelos (em alguns, FM só para risco leve)', 'https://reliablesprinkler.com/files/bulletins/065.pdf'],
+  },
+  'mat-cpvc': {
+    'Amanco Wavin': ['UL/FM', 'linha Fire BlazeMaster (UL 1821 nº EX27034, FM nº 3057912)', 'https://mediahub.wavin.com/m/2b5bf711bfbdaeff/original/FT-CPVC-Fire.pdf'],
+    'Spears': ['UL/FM', 'linha FlameGuard (UL 1821 e FM 1635)', 'https://www.spearsmfg.com/super_sourcebook/SSB-1%20Part%202%20Technical%20Information%20Catalog/106%20Appendix%20C%20-%20Product%20Approvals%20&%20Certifications.pdf'],
+  },
+  'mat-bombas-incendio': {
+    'KSB': ['UL/FM', 'Etanorm FXM e Omega FXF, aprovadas por FM ou UL conforme o modelo', 'https://www.ksb.com/en-nl/solutions/building-services/fire-fighting/sprinklers'],
+    'Armstrong': ['UL/FM', 'bombas FirePak e conjuntos, com UL, ULC e/ou FM conforme o modelo', 'https://armstrongfluidtechnology.com/en/products-and-services/fire-safety'],
+    'Ruhrpumpen': ['UL/FM', 'bipartida, sucção axial e turbina vertical (UL 448 e FM 1311; a in-line está pendente)', 'https://www.ruhrpumpen.com/products/fire/split-case-fire-pump'],
+  },
+};
 // Catálogos técnicos dos fabricantes, por ficha: { 'mat-x': { 'Fabricante': [[rótulo, endereço, 'PDF · tamanho', 'título completo']] } }.
 // O link vai à página oficial do arquivo (o fabricante não publica o endereço do PDF; ali o download é um clique),
 // que muda menos que o arquivo. Conferidos na Biblioteca Técnica de cada empresa em 28/11/2026.
@@ -523,9 +561,14 @@ const pbqpFab = (matId, nome) => {
   const s = PBQP_PSQ[p[0]];
   return `<a class="fabs__cert fabs__cert--pbqp" href="${s.url}" target="_blank" rel="noopener noreferrer" title="Ver a classificação das empresas no PBQP-H (${s.rs})">Qualificada PBQP-H</a>`;
 };
+const ulfmFab = (matId, nome) => {
+  const u = UL_FM[matId] && UL_FM[matId][nome];
+  return u ? `<a class="fabs__cert fabs__cert--ulfm" href="${u[2]}" target="_blank" rel="noopener noreferrer" title="${u[0] === 'UL/FM' ? 'UL Listed e FM Approved' : u[0] === 'FM' ? 'FM Approved' : 'UL Listed'}, declarado pelo fabricante: ${u[1]}. Confira o modelo na base da UL ou da FM">${u[0]}</a>` : '';
+};
 const certFab = (matId, nome) => {
   const c = CERT_INMETRO[matId], reg = c && c.fab[nome];
-  return catFab(matId, nome) + (reg ? `<a class="fabs__cert" href="${/^http/.test(reg) ? reg : `https://registro.inmetro.gov.br/consulta/detalhe.aspx?pag=1&amp;NumeroRegistro=${reg}`}" target="_blank" rel="noopener noreferrer" title="${/^http/.test(reg) ? 'Ver a referência da certificação' : 'Ver o registro no Inmetro'}">Certificado INMETRO</a>` : '') + pbqpFab(matId, nome);
+  return catFab(matId, nome) + ulfmFab(matId, nome) + (reg ? `<a class="fabs__cert" href="${/^http/.test(reg) ? reg : `https://registro.inmetro.gov.br/consulta/detalhe.aspx?pag=1&amp;NumeroRegistro=${reg}`}" target="_blank" rel="noopener noreferrer" title="${/^http/.test(reg) ? 'Ver a referência da certificação' : 'Ver o registro no Inmetro'}">Certificado INMETRO</a>` : '') + pbqpFab(matId, nome);
 };
 const certNota = matId => (CERT_INMETRO[matId] ? `<p class="fabs__note"><b>Certificado INMETRO:</b> ${CERT_INMETRO[matId].nota || `a empresa tem modelos com certificado ativo em ${CERT_INMETRO[matId].prog}, conforme a consulta pública do Inmetro em novembro de 2026. Confirme o modelo escolhido no link da chamada.`}</p>` : '')
+  + (UL_FM[matId] ? `<p class="fabs__note"><b>UL/FM:</b> os fabricantes marcados declaram estas linhas listadas pela UL (Underwriters Laboratories) e/ou aprovadas pela FM Approvals (${Object.entries(UL_FM[matId]).map(([f, u]) => `${f.replace(/^ASC Engineered Solutions \((.*)\)$/, '$1').replace(/ \(.*\)$/, '')}: ${u[1]}`).join('; ')}). A aprovação vale para modelos, diâmetros e classes de risco específicos e é exigida por seguradoras e pela NFPA 13 em muitas obras: confira o modelo escolhido no <a href="${UL_FM_GUIA}" target="_blank" rel="noopener noreferrer">FM Approval Guide</a> ou no <a href="${UL_IQ}" target="_blank" rel="noopener noreferrer">UL Product iQ</a> (consultas gratuitas, com cadastro). Levantamento nos sites dos fabricantes em novembro de 2026.</p>` : '')
   + (PBQP_H[matId] ? `<p class="fabs__note"><b>Qualificada PBQP-H:</b> a empresa consta como "Qualificada" no Programa Setorial da Qualidade de ${PBQP_PSQ[PBQP_H[matId][0]].prog} do PBQP-H (${PBQP_PSQ[PBQP_H[matId][0]].rs}). A classificação é revista a cada relatório; confira a versão em vigor no link da chamada.</p>` : '');

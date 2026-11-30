@@ -725,6 +725,8 @@ body { background: #071a31; }
 .fabs a.fabs__cert:hover { background: var(--teal); color: #fff; }
 .fabs a.fabs__cert--pbqp { border-color: #1d7a45; color: #1d6b3a; }
 .fabs a.fabs__cert--pbqp:hover { background: #1d7a45; color: #fff; }
+.fabs a.fabs__cert--ulfm { border-color: #b3261e; color: #9c1f19; }
+.fabs a.fabs__cert--ulfm:hover { background: #b3261e; color: #fff; }
 .fabs a.fabs__cert--cat small { font-weight: 500; opacity: .75; }
 /* origem Nacional: bandeira do Brasil no lugar da palavra (28/11/2026) */
 .fabs__tag.fabs__flag { padding: 0; background: none; line-height: 0; }
