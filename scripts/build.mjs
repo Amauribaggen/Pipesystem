@@ -129,7 +129,7 @@ for (const url of separar(out, D, src)) pages.push({ url, images: [] });
 }
 // Tabela de Resistência Química com endereço próprio: a página de Guias práticos aberta na aba Resistência química
 {
-  const T = 'Tabela de Resistência Química: PVC, CPVC, PP, PEAD, PVDF, inox, cobre, EPDM, NBR, FKM, PTFE | PipeSystem';
+  const T = 'Tabela de Resistência Química: PVC, CPVC, PP, PEAD, PVDF, PRFV, inox, duplex, cobre, alumínio, EPDM, NBR, FKM, PTFE | PipeSystem';
   const d = 'Compatibilidade química de tubos, metais e vedações com ácidos, bases, cloro, solventes e combustíveis de 20 a 100 °C, com a pressão admissível de PVC, CPVC, PP-R e PEAD.';
   const url = BASE + '/resistencia-quimica';
   const h = readFileSync(join(out, 'guias-praticos.html'), 'utf8')
