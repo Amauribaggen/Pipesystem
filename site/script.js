@@ -175,7 +175,7 @@ if (systemsEl) systemsEl.innerHTML = SYSTEMS.map(s =>
 // créditos: fotos reais (autor e licença) e, à parte, as imagens geradas por IA (ia: true)
 function creditosFotos(fotos) {
   const reais = fotos.filter(f => !f.ia);
-  const txt = reais.length ? `Fotos: ${reais.filter((f, i, a) => a.findIndex(x => x.autor === f.autor && x.licenca === f.licenca) === i).map(f => `<a href="${f.fonte}" target="_blank" rel="noopener noreferrer" class="notranslate" translate="no">${f.autor}</a> (<a href="${f.licUrl}" target="_blank" rel="noopener noreferrer">${f.licenca}</a>)`).join(', ')}${reais.every(f => f.divulgacao) ? ', imagens de divulgação do fabricante' : ', via Wikimedia Commons'}` : '';
+  const txt = reais.length ? `Fotos: ${reais.filter((f, i, a) => a.findIndex(x => x.autor === f.autor && x.licenca === f.licenca) === i).map(f => `<a href="${f.fonte}" target="_blank" rel="noopener noreferrer" class="notranslate" translate="no">${f.autor}</a> (<a href="${f.licUrl}" target="_blank" rel="noopener noreferrer">${f.licenca}</a>)`).join(', ')}${reais.every(f => f.divulgacao || f.fab) ? ', imagens de divulgação do fabricante' : reais.some(f => f.divulgacao || f.fab) ? ', via Wikimedia Commons e divulgação dos fabricantes' : ', via Wikimedia Commons'}` : '';
   return [txt, fotos.some(f => f.ia) ? IA_CREDITO : ''].filter(Boolean).join(' · ');
 }
 // imagens geradas por IA abaixo da foto principal da ficha (MATERIAL_EXTRA)
@@ -1308,7 +1308,7 @@ if (document.querySelector('[data-num]')) {
     if (typeof DETALHES !== 'undefined') add('Detalhes típicos para baixar', pick(DETALHES, d => [d.titulo, d.desc, d.normas, ...d.chaves].join(' '),
       d => ({ href: '/guias-praticos#detalhe-' + d.id, title: d.titulo, sub: d.desc })));
 
-    const sysText = s => [s.name, s.desc, ...s.componentes, ...s.cuidados, ...s.normas].join(' ');
+    const sysText = s => [s.name, ...(s.chaves || []), s.desc, ...s.componentes, ...s.cuidados, ...s.normas].join(' ');
     add('Áreas de aplicação', pick(SYSTEMS, sysText, s => ({ href: '/sistemas/' + s.id.slice(4), sheet: s.id, title: s.name, sub: snippet(sysText(s), terms, s.desc) })));
 
     const matText = m => { const p = productById[m.rel] || { tipos: m.tipos || [], escolha: m.escolha || [], normas: [], desc: '' };

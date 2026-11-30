@@ -96,7 +96,7 @@ writeFileSync(join(out, 'img-sizes.js'), 'window.IMG_SIZES=' + JSON.stringify(SI
       guia: [...((h.match(/<div class="bimguia">([\s\S]*?)\n      <\/div>/) ||['', ''])[1].matchAll(/<details[^>]*>[\s\S]*?<\/details>/g))].map(m => m[0]) }))(readFileSync(join(src, 'index.html'), 'utf8')),
     im: impResumoMateriais(D),   // Radar de Importações (resumo por material)
     cp: cpResumoMateriais(D),   // Radar de Compras Públicas (resumo por material)
-    wt: D.WEB_TOOLS, si: D.SYSTEMS.map(({ id, name, desc, componentes, cuidados, normas }) => ({ id, name, desc, componentes, cuidados, normas })),
+    wt: D.WEB_TOOLS, si: D.SYSTEMS.map(({ id, name, chaves, desc, componentes, cuidados, normas }) => ({ id, name, ch: chaves, desc, componentes, cuidados, normas })),
     c: CHECKS,
     p: vm.runInNewContext(guias.slice(guias.indexOf('const PATS'), guias.indexOf('];', guias.indexOf('const PATS')) + 2) + ';PATS').map(({ tema, sev, t, sint, causa, sol }) => ({ tema, sev, t, sint, causa, sol })),
     t: D.CATALOG.flatMap(m => (m.tabelas || []).map(x => ({ titulo: x.titulo, colunas: x.colunas, linhas: x.linhas, ficha: m.name }))),

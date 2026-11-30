@@ -52,7 +52,7 @@ function fotosHTML(fotos, titulo = '', zoom = true) {
   const reais = fotos.filter(f => !f.ia);   // ia: true = imagem gerada por IA (crédito à parte)
   const credits = reais.filter((f, i, a) => a.findIndex(x => x.autor === f.autor && x.licenca === f.licenca) === i)
     .map(f => `<a href="${esc(f.fonte)}" target="_blank" rel="noopener noreferrer" class="notranslate" translate="no">${esc(f.autor)}</a> (<a href="${esc(f.licUrl)}" target="_blank" rel="noopener noreferrer">${esc(f.licenca)}</a>)`).join(', ');
-  const legenda = [reais.length ? `Fotos: ${credits}${reais.every(f => f.divulgacao) ? ', imagens de divulgação do fabricante' : ', via Wikimedia Commons'}` : '', fotos.some(f => f.ia) ? 'Imagem gerada por IA Pipesystem' : ''].filter(Boolean).join(' · ');
+  const legenda = [reais.length ? `Fotos: ${credits}${reais.every(f => f.divulgacao || f.fab) ? ', imagens de divulgação do fabricante' : reais.some(f => f.divulgacao || f.fab) ? ', via Wikimedia Commons e divulgação dos fabricantes' : ', via Wikimedia Commons'}` : '', fotos.some(f => f.ia) ? 'Imagem gerada por IA Pipesystem' : ''].filter(Boolean).join(' · ');
   return `<figure class="pfotos${zoom ? ' pfotos--zoom' : ''}">${titulo ? `<h2 class="page__h">${titulo}</h2>` : ''}
       <div class="pfotos__grid">${fotos.map((f, i) => `<div class="pfotos__item"${zoom ? ' tabindex="0" role="button" aria-label="Ampliar foto: ' + esc(plain(f.legenda)) + '"' : ''}><img src="${esc(rel(f.src))}" alt="${esc(f.alt)}"${dims(f.src)}${i ? ' loading="lazy"' : ''} decoding="async"><span>${f.legenda}</span></div>`).join('')}</div>
       <figcaption>${legenda}</figcaption>

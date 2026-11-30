@@ -3,6 +3,7 @@
 // .pe = esgoto, .b = equipamento, text.s / text.e = texto alinhado à esquerda / direita.
 const SYSTEMS = [
   { id: 'sis-agua', name: 'Água fria', color: '#1fb6c9',
+    chaves: ['água fria', 'instalação de água fria', 'água potável', 'reservatório', 'caixa d’água', 'caixa de água', 'barrilete', 'coluna de água', 'ramal', 'sub-ramal', 'recalque', 'boia', 'hidrômetro', 'pressurizador', 'válvula redutora de pressão', 'VRP', 'PVC soldável', 'pressão estática', 'NBR 5626'],
     desc: 'A rede predial de água fria leva a água potável da concessionária (ramal predial e hidrômetro) aos reservatórios e destes aos pontos de uso. No sistema indireto, o mais comum no Brasil, a água é recalcada do reservatório inferior para o superior e desce por gravidade pelo barrilete, pelas colunas, ramais e sub-ramais até torneiras, chuveiros, bacias e equipamentos. Em edifícios altos, válvulas redutoras de pressão ou reservatórios intermediários limitam a pressão; onde falta altura, um pressurizador garante a vazão nos últimos pavimentos.',
     componentes: ['Alimentador predial, hidrômetro e registro de entrada', 'Reservatórios inferior e superior, com torneira de boia, extravasor e limpeza', 'Conjunto motobomba de recalque com automação de nível', 'Barrilete, colunas, ramais e sub-ramais em PVC soldável, PPR ou PEX', 'Registros de gaveta (bloqueio) e de pressão (controle)', 'Válvulas redutoras de pressão ou pressurizador, conforme a altura do prédio'],
     cuidados: ['Pressão estática de até 400 kPa (40 mca) e dinâmica mínima de 10 kPa (1 mca) nos pontos de utilização (NBR 5626)', 'Velocidade de até 3 m/s, para evitar ruído e golpe de aríete', 'Reservação normalmente para 1 a 2 dias de consumo, dividida entre os reservatórios inferior e superior', 'Separação atmosférica e proteção contra refluxo: a rede potável nunca se liga a água de reúso, de chuva ou de poço', 'Ensaio de estanqueidade antes de fechar paredes e forros', 'Limpeza e desinfecção dos reservatórios, recomendadas a cada 6 meses', 'Em edificações habitacionais, atender à NBR 15575-6: estanqueidade, ruído e vida útil de projeto mínima de 20 anos'],
@@ -18,6 +19,7 @@ const SYSTEMS = [
       <text x="236" y="10">Barrilete</text><text class="e" x="316" y="160">Ponto de uso</text>` },
 
   { id: 'sis-agua-quente', novo: true, name: 'Água quente', color: '#d9534f',
+    chaves: ['água quente', 'instalação de água quente', 'aquecedor', 'aquecedor de passagem', 'aquecedor a gás', 'boiler', 'aquecedor de acumulação', 'bomba de calor', 'recirculação', 'retorno de água quente', 'Legionella', 'misturadora termostática', 'CPVC', 'PPR', 'PEX', 'cobre', 'multicamada', 'isolamento térmico', 'dilatação térmica'],
     desc: 'A rede predial de água quente leva água aquecida aos chuveiros, lavatórios, pias e equipamentos. O aquecimento pode ser individual (aquecedor de passagem a gás ou elétrico), central privado, com um aquecedor de acumulação (boiler) por unidade, ou central coletivo, com aquecedores, caldeiras, bombas de calor ou coletores solares atendendo o prédio todo. Nas redes maiores, um circuito de recirculação com bomba mantém a água quente perto dos pontos, para o usuário não desperdiçar água fria esperando esquentar.',
     componentes: ['Aquecedor de passagem, aquecedor de acumulação (boiler), bomba de calor ou aquecimento solar', 'Rede de distribuição em CPVC, PPR, PEX, multicamada ou cobre', 'Isolamento térmico contínuo na ida e no retorno', 'Circuito de recirculação com bomba, comandado por termostato ou temporizador', 'Misturadoras termostáticas nos pontos de uso', 'Válvula de alívio de pressão e temperatura, respiro e vaso de expansão nos aquecedores de acumulação'],
     cuidados: ['Usar só materiais classificados para a temperatura e a pressão de trabalho: CPVC, PPR PN 20, PEX, multicamada ou cobre', 'Guardar a água acima de 60 °C, contra a Legionella, e usar misturadora termostática para não queimar no ponto de uso', 'Absorver a dilatação térmica nas linhas longas com liras, curvas e pontos de ancoragem', 'Isolamento térmico em todo o trajeto, inclusive no retorno da recirculação', 'Equilibrar as pressões de água quente e fria nos misturadores (mesma origem ou redutoras ajustadas)', 'Ensaio de estanqueidade, de preferência também com água quente, antes de fechar paredes e forros', 'Em edificações habitacionais, atender à NBR 15575-6: temperatura segura da água quente e estanqueidade'],
@@ -211,6 +213,65 @@ const SYSTEMS = [
       <rect class="b" x="164" y="96" width="12" height="12" rx="2"/><text class="s" x="182" y="106">Retenção</text>
       <rect class="b" x="230" y="20" width="76" height="40" rx="4"/><text x="268" y="44">Superior</text>
       <text x="86" y="122">Sucção</text><text class="s" x="178" y="76">Recalque</text>` },
+
+  { id: 'sis-processos-quimicos', novo: true, name: 'Tubulações de processo industrial (química e petroquímica)', color: '#7b8f2a',
+    chaves: ['processo industrial', 'tubulação de processo', 'tubulação industrial', 'process piping', 'indústria química', 'petroquímica', 'produtos químicos', 'fluidos corrosivos', 'ácido', 'ácido sulfúrico', 'ácido clorídrico', 'soda cáustica', 'hipoclorito', 'solvente', 'PVDF', 'PP', 'PVC-U', 'CPVC SCH 80', 'PRFV', 'aço revestido', 'PTFE', 'spec de tubulação', 'classe de tubulação', 'pipe rack', 'galvanoplastia', 'papel e celulose', 'resistência química', 'identificação de tubulações', 'cores de tubulação'],
+    desc: 'Nas indústrias química, petroquímica, de papel e celulose, de galvanoplastia e de tratamento de água, as tubulações de processo levam ácidos, bases, solventes, hipoclorito e outros produtos entre tanques, reatores, bombas e equipamentos. Cada fluido pede um material: termoplásticos (PVC-U, CPVC, PP, PVDF), PRFV, aço inoxidável, aço-carbono ou aço com revestimento interno de PTFE ou PP. A escolha segue a "spec" de tubulação do projeto, que define o material, a classe de pressão, as juntas e as válvulas de cada fluido.',
+    componentes: ['Tubos e conexões em PVC-U, CPVC, PP, PVDF, PRFV, inox 316L, aço-carbono ou aço revestido', 'Flanges e juntas de vedação compatíveis com o produto (PTFE, EPDM, FKM)', 'Válvulas de esfera, borboleta, diafragma e retenção, com atuadores pneumáticos ou elétricos', 'Bombas centrífugas químicas, de acoplamento magnético ou dosadoras', 'Tanques de armazenamento com dique de contenção', 'Instrumentos de pressão, vazão e nível; chuveiros e lava-olhos de emergência'],
+    cuidados: ['Conferir a tabela de resistência química do fabricante para o produto, a concentração e a temperatura', 'Seguir a spec de tubulação: material, classe de pressão, juntas e válvulas por fluido', 'Os termoplásticos dilatam muito mais que o aço e perdem pressão admissível com a temperatura: prever liras e suportes mais próximos', 'Teste hidrostático antes da partida, com registro', 'Identificar as linhas com a cor do fluido, o nome do produto e o sentido do fluxo (NBR 6493)', 'Bacia de contenção, drenagem segregada e chuveiro com lava-olhos perto dos pontos de manuseio', 'Tubulações ligadas a vasos de pressão e caldeiras entram na NR-13: inventário, inspeção e documentação'],
+    normas: ['ASME B31.3', 'ASME B16.5', 'NBR 6493', 'NR-13', 'NR-26'],
+    produtos: ['mat-industriais-termoplasticos', 'mat-prfv', 'mat-pe', 'mat-inox', 'mat-aco-sem-costura', 'mat-flanges', 'mat-juntas', 'mat-esfera-tripartida', 'mat-borboleta', 'mat-retencao', 'mat-atuadores', 'mat-bombas', 'mat-dosadoras', 'mat-tanques-quimicos', 'mat-medidores', 'mat-emergencia', 'mat-suportes', 'mat-ferr-teste'],
+    svg: `<rect class="b" x="14" y="56" width="56" height="64" rx="6"/><text x="42" y="92">Tanque</text>
+      <path class="b" d="M6 104V136H78V104"/><text x="42" y="152">Dique</text>
+      <path class="p" d="M70 112H100"/><circle class="b" cx="112" cy="112" r="12"/><text x="112" y="142">Bomba</text>
+      <path class="p" d="M124 112H160V50H246V70"/>
+      <rect class="b" x="190" y="42" width="14" height="16" rx="2"/><text x="197" y="34">Válvula com atuador</text>
+      <rect class="b" x="218" y="70" width="56" height="60" rx="10"/><text x="246" y="104">Reator</text>
+      <path class="p2" d="M274 100H304V146"/><text class="e" x="316" y="162">Processo</text>` },
+
+  { id: 'sis-oleo-termico', novo: true, name: 'Óleo térmico (fluido térmico)', color: '#bf360c',
+    chaves: ['óleo térmico', 'fluido térmico', 'thermal oil', 'aquecedor de fluido térmico', 'caldeira de óleo térmico', 'termofluido', 'óleo mineral', 'óleo sintético', 'aquecimento indireto', 'alta temperatura', 'tanque de expansão', 'junta espiral', 'reator encamisado', 'prensa', 'secador', 'calandra', 'tanque de asfalto', 'fritadeira industrial'],
+    desc: 'O sistema de fluido térmico aquece processos com óleo mineral ou sintético que circula em circuito fechado entre um aquecedor (a gás, óleo, biomassa ou elétrico) e os consumidores: reatores, prensas, secadores, calandras, tanques de asfalto e fritadeiras industriais. Ele chega a cerca de 300 °C, e alguns fluidos sintéticos passam disso, com pressões baixas. Isso dispensa a caldeira de vapor de alta pressão, mas exige cuidado com vazamentos, porque o óleo quente é inflamável.',
+    componentes: ['Aquecedor de fluido térmico (serpentina) com queimador ou resistências', 'Bomba de circulação própria para alta temperatura, com selo mecânico ou acoplamento magnético', 'Tanque de expansão no ponto mais alto, com selo frio ou gás inerte, e tanque de drenagem', 'Tubulação de aço-carbono sem costura, soldada, com flanges e juntas espirais metálicas', 'Válvulas globo de fole e filtro na sucção da bomba', 'Controles de temperatura, de vazão mínima e de nível, com intertravamento do queimador'],
+    cuidados: ['Ligações soldadas sempre que possível; flanges com juntas espirais metálicas e o mínimo de roscas', 'Isolamento térmico não absorvente junto a flanges e válvulas: o óleo que vaza e encharca a lã mineral pode pegar fogo sozinho', 'Absorver a dilatação com liras e ancoragens', 'Na partida, aquecer devagar e retirar o ar e a umidade: água no óleo vira vapor e causa golpes', 'Garantir a vazão mínima no aquecedor, para não degradar o óleo nem queimar a serpentina', 'Analisar o fluido pelo menos uma vez por ano (acidez, viscosidade e ponto de fulgor) e trocá-lo quando degradado'],
+    normas: ['DIN 4754', 'ASME B31.3', 'ASME B16.20'],
+    produtos: ['mat-caldeiras', 'mat-bombas', 'mat-selos-mecanicos', 'mat-aco-sem-costura', 'mat-conexoes-forjadas', 'mat-flanges', 'mat-juntas', 'mat-globo', 'mat-filtros', 'mat-juntas-expansao', 'mat-vasos-expansao', 'mat-isolamento', 'mat-medidores'],
+    svg: `<rect class="b" x="14" y="70" width="66" height="50" rx="8"/><text x="47" y="99">Aquecedor</text>
+      <path class="p" d="M80 82H252V64"/><rect class="b" x="222" y="34" width="62" height="30" rx="4"/><text x="253" y="53">Consumidor</text>
+      <text x="150" y="74">Ida (até cerca de 300 °C)</text>
+      <path class="p2" d="M284 49H306V146H124M100 146H47V120"/>
+      <circle class="b" cx="112" cy="146" r="12"/><text x="112" y="172">Bomba</text>
+      <rect class="b" x="176" y="102" width="66" height="22" rx="11"/><text x="209" y="117">Expansão</text>
+      <path class="p2 thin" d="M209 124V146"/><text x="270" y="138">Retorno</text>` },
+
+  { id: 'sis-agua-resfriamento', novo: true, name: 'Água de resfriamento e torres', color: '#3949ab',
+    chaves: ['água de resfriamento', 'torre de resfriamento', 'torre de arrefecimento', 'cooling tower', 'circuito aberto', 'circuito fechado', 'resfriador seco', 'dry cooler', 'trocador de placas', 'condensador', 'purga', 'ciclos de concentração', 'água de reposição', 'incrustação', 'biocida', 'Legionella', 'tratamento de água de torre', 'resfriamento de moldes', 'resfriamento de compressores'],
+    desc: 'A água de resfriamento retira o calor de condensadores, trocadores, compressores, moldes e fornos. No circuito aberto, a água aquecida segue para a torre de resfriamento, onde uma parte evapora e resfria o restante. No circuito fechado, a água tratada circula entre os equipamentos e um trocador de placas ou um resfriador seco, sem contato com o ar. A torre perde água por evaporação, arraste e descarga de fundo (purga), repostas pela água de reposição.',
+    componentes: ['Torre de resfriamento com enchimento, ventilador, bacia e eliminadores de gotas', 'Bombas de circulação titular e reserva', 'Trocador de placas para separar o circuito fechado', 'Tubulação de PEAD, PRFV, PVC ou aço-carbono, conforme o diâmetro e a temperatura', 'Filtro lateral, dosagem de inibidores e biocida, e purga automática por condutividade', 'Válvulas de bloqueio, de retenção e de balanceamento; medidores de temperatura e de vazão'],
+    cuidados: ['Tratamento químico contínuo contra incrustação, corrosão e crescimento biológico', 'Controle da Legionella na torre: biocida, limpeza periódica e eliminadores de gotas em bom estado', 'Controlar os ciclos de concentração com a purga, para economizar água sem incrustar', 'Sucção das bombas na bacia da torre sem entrada de ar nem vórtice, com NPSH suficiente', 'Proteção contra golpe de aríete nas linhas longas', 'Torre afastada das tomadas de ar externo dos prédios'],
+    normas: ['CTI ATC-105', 'ASHRAE 188', 'NBR 13971'],
+    produtos: ['mat-bombas', 'mat-pe', 'mat-prfv', 'mat-aco', 'mat-borboleta', 'mat-retencao', 'mat-filtros', 'mat-dosadoras', 'mat-medidores', 'mat-juntas-expansao'],
+    svg: `<path class="b" d="M20 24H90L84 106H26Z"/><text x="55" y="68">Torre</text>
+      <rect class="b" x="14" y="106" width="82" height="20" rx="3"/><text x="55" y="142">Bacia</text>
+      <path class="p" d="M96 116H136"/><circle class="b" cx="148" cy="116" r="12"/><text x="148" y="146">Bomba</text>
+      <path class="p" d="M160 116H222"/><rect class="b" x="222" y="92" width="62" height="48" rx="4"/><text x="253" y="120">Trocador</text>
+      <path class="p2" d="M253 92V14H55V24"/><text x="160" y="10">Retorno aquecido</text>
+      <text class="e" x="316" y="160">Equipamentos</text>` },
+
+  { id: 'sis-transporte-pneumatico', novo: true, name: 'Transporte pneumático de sólidos', color: '#b08900',
+    chaves: ['transporte pneumático', 'pneumatic conveying', 'transporte de pó', 'transporte de grãos', 'fase diluída', 'fase densa', 'soprador Roots', 'válvula rotativa', 'eclusa rotativa', 'vaso de transporte', 'válvula desviadora', 'filtro de mangas', 'ciclone', 'silo', 'cimento', 'cal', 'farinha', 'açúcar', 'grânulos plásticos', 'cinzas', 'poeira combustível', 'explosão de pó'],
+    desc: 'Pós e grãos, como cimento, cal, farinha, açúcar, plásticos em grânulos e cinzas, podem ser levados por tubulações com ar, de silos e caminhões até misturadores, ensacadeiras e máquinas. Na fase diluída, um soprador movimenta o material em suspensão, em alta velocidade. Na fase densa, um vaso de pressão empurra o material em blocos, devagar, com menos desgaste e quebra. O sistema pode trabalhar por pressão ou por vácuo.',
+    componentes: ['Soprador Roots, compressor ou bomba de vácuo', 'Válvula rotativa (eclusa) ou vaso de transporte (fase densa) para alimentar a linha', 'Tubulação de aço-carbono, inox ou aço com revestimento antidesgaste', 'Curvas de raio longo ou curvas especiais contra desgaste', 'Válvulas desviadoras e de bloqueio, do tipo esfera ou guilhotina', 'Filtro de mangas ou ciclone no destino e silo com respiro e alívio de explosão'],
+    cuidados: ['Velocidade do ar acima da mínima de arraste do material, para não entupir, mas sem exagero, que gasta as curvas e quebra o produto', 'Juntas com os tubos alinhados por dentro: degraus e frestas causam desgaste e entupimento', 'Poeiras combustíveis (farinha, açúcar, amido, plásticos): aterramento contra eletricidade estática e alívio de explosão nos silos e filtros', 'Ar seco no transporte de materiais que empedram com umidade', 'Pontos de inspeção e limpeza nas curvas e nas válvulas desviadoras'],
+    normas: ['NFPA 652', 'NFPA 654', 'NBR IEC 60079-10-2'],
+    produtos: ['mat-sopradores', 'mat-aco', 'mat-aco-sem-costura', 'mat-inox', 'mat-guilhotina', 'mat-mangote', 'mat-filtros', 'mat-mangueiras', 'mat-suportes'],
+    svg: `<path class="b" d="M70 14H120V60L104 80H86L70 60Z"/><text x="95" y="42">Silo</text>
+      <rect class="b" x="86" y="80" width="18" height="14" rx="2"/><text class="s" x="110" y="92">Válvula rotativa</text>
+      <path class="p thin" d="M95 94V124"/>
+      <circle class="b" cx="40" cy="128" r="12"/><text x="40" y="156">Soprador</text>
+      <path class="p" d="M52 128H230Q250 128 250 108V40H270"/>
+      <path class="b" d="M270 20H310V70L295 90H285L270 70Z"/><text x="290" y="48">Filtro</text><text x="290" y="106">Destino</text>
+      <text x="160" y="120">Linha de transporte</text>` },
 
   { id: 'sis-processos-sanitarios', name: 'Processos sanitários (alimentos, bebidas e farmacêutica)', color: '#5fb0c8',
     desc: 'Nas indústrias de alimentos, bebidas, laticínios, cosméticos e farmacêutica, as tubulações conduzem produtos que não podem ser contaminados. Usam aço inoxidável com acabamento polido, uniões sanitárias de desmontagem rápida, válvulas sanitárias e limpeza automática no local (CIP), sem desmontar a linha.',
@@ -407,6 +468,17 @@ const SYSTEMS = [
 
 // Fotos de instalações reais (Wikimedia Commons, licenças livres; manter os créditos).
 const SYSTEM_PHOTOS = {
+  'sis-processos-quimicos': [
+    { src: 'img/materiais/mat-industriais-termoplasticos-gf-pvc.webp', alt: 'Conjunto de tubos, conexões e válvulas de PVC cinza para instalações industriais', legenda: 'Tubos, conexões e válvulas de PVC industrial', autor: 'GF Piping Systems', licenca: 'Divulgação', licUrl: 'https://www.gfps.com/en-us/products-solutions/systems/pvc-u.html', fonte: 'https://www.gfps.com/en-us/products-solutions/systems/pvc-u.html', fab: true },
+    { src: 'img/materiais/mat-tanques-quimicos-fluidfeeder-fab.webp', alt: 'Dois tanques verticais cinza de polipropileno soldado, com tampa e respiro', legenda: 'Tanques de polipropileno para produtos químicos', autor: 'Fluid Feeder', licenca: 'Divulgação', licUrl: 'https://www.fluidfeeder.com.br/produtos/tanque-de-polipropileno/', fonte: 'https://www.fluidfeeder.com.br/produtos/tanque-de-polipropileno/', fab: true },
+    { src: 'img/materiais/mat-emergencia-1.webp', alt: 'Lava-olhos de emergência de parede, com dois esguichos protegidos por tampas', legenda: 'Lava-olhos de emergência', autor: 'Robert Cudmore', licenca: 'CC BY-SA 2.0', licUrl: 'https://creativecommons.org/licenses/by-sa/2.0', fonte: 'https://commons.wikimedia.org/wiki/File:Eye_Wash_Station.jpg' },
+  ],
+  'sis-oleo-termico': [
+    { src: 'img/materiais/mat-isolamento-armacell-fab.webp', alt: 'Tubulações de uma central térmica isoladas com espuma elastomérica preta e acabamento de alumínio', legenda: 'Tubulações isoladas de uma central térmica', autor: 'Armacell', licenca: 'Divulgação', licUrl: 'https://www.armacell.com/en-GB/armaflex-overview', fonte: 'https://www.armacell.com/en-GB/armaflex-overview', fab: true },
+  ],
+  'sis-transporte-pneumatico': [
+    { src: 'img/materiais/mat-sopradores-1-fab.webp', alt: 'Soprador Roots laranja com flanges de entrada e saída', legenda: 'Soprador tipo Roots', autor: 'Omel', licenca: 'Divulgação', licUrl: 'https://omel.com.br/sopradores-roots/', fonte: 'https://omel.com.br/sopradores-roots/', fab: true },
+  ],
   // Áreas acrescentadas em 24/10/2026
   'sis-agua-gelada': [
     { src: 'img/sistemas/sis-agua-gelada-1.webp', alt: 'Central de água gelada com chillers e tubulações isoladas', legenda: 'Central de água gelada', autor: 'Mbrickn', licenca: 'CC BY-SA 4.0', licUrl: 'https://creativecommons.org/licenses/by-sa/4.0', fonte: 'https://commons.wikimedia.org/wiki/File:Chiller_Plant_Interior.jpg' },
