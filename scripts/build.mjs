@@ -90,7 +90,9 @@ writeFileSync(join(out, 'img-sizes.js'), 'window.IMG_SIZES=' + JSON.stringify(SI
     nt: JSON.parse(readFileSync(join(src, 'noticias.json'), 'utf8')).itens.slice().sort((x, y) => y.data.localeCompare(x.data)),
     cu: JSON.parse(readFileSync(join(src, 'cursos.json'), 'utf8')).itens,
     va: (V => V.itens.map(x => ({ ...x, fim: x.ate || new Date(Date.parse(x.publicada) + (V.validadePadrao || 30) * 864e5).toISOString().slice(0, 10) })))(JSON.parse(readFileSync(join(src, 'vagas.json'), 'utf8'))),
-    rv: lista('MAGAZINES'), ar: lista('ARTICLES'), en: ents, fe: feiras, fb: [...fabs.values()].sort((a, b) => a.n.localeCompare(b.n, 'pt-BR')),
+    rv: lista('MAGAZINES'), ar: lista('ARTICLES'),
+    // Literatura: livros técnicos (dados do script.js; no Pro, o cartão leva ao livro no portal)
+    lv: lista('LIVROS').map(({ id, titulo, autores, editora, edicao, ano, isbn, tema, resumo, publico, chaves }) => ({ id, titulo, autores, editora, edicao, ano, isbn, tema, resumo, publico, ch: chaves })), en: ents, fe: feiras, fb: [...fabs.values()].sort((a, b) => a.n.localeCompare(b.n, 'pt-BR')),
     bim: D.BIM_LIBS.map(({ nome, orig, cat, desc, fmts, acesso, links }) => ({ nome, orig, cat, desc, fmts, acesso, links })),
     // tabela "Qual formato serve para quê" e guia "Como usar os arquivos" da seção BIM/CAD (mesmo HTML do site)
     bimx: (h => ({ fmt: (h.match(/<table class="bimfmt">[\s\S]*?<\/table>/) || [''])[0], par: (h.match(/<table class="bimfmt bimpar">[\s\S]*?<\/table>/) || [''])[0],

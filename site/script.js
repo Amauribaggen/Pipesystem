@@ -26,7 +26,7 @@ const PAGINA = document.body.dataset.pagina || '';
 const ehFicha = id => [PRODUCTS, SYSTEMS, CATALOG].some(l => l.some(x => x.id === id));   // fichas abrem em qualquer página
 function paginaDe(id) {
   if (ehFicha(id)) return null;
-  const p = (window.ID_PAGINA || {})[id] || (/^(cmp|gl|gp|cp|preco)-/.test(id) ? '/guias-praticos' : /^bim-/.test(id) ? '/bim-cad' : '/');
+  const p = (window.ID_PAGINA || {})[id] || (/^(cmp|gl|gp|cp|preco)-/.test(id) ? '/guias-praticos' : /^bim-/.test(id) ? '/bim-cad' : /^livro-/.test(id) ? '/artigos' : '/');
   return p && p !== location.pathname && !(p === '/' && !PAGINA) ? p : null;
 }
 document.addEventListener('click', e => {
@@ -1141,6 +1141,112 @@ const MAGAZINES = [
     resumo: 'Revista canadense para instaladores, projetistas e distribuidores de hidráulica, aquecimento hidrônico, refrigeração e climatização. A edição de outubro traz treinamento técnico em refrigeração, tubulação com circuito primário-secundário e a água depois do hidrômetro. Edição digital para ler on-line.' },
 ];
 
+// ===== Literatura: livros técnicos consagrados no Brasil (conferidos em 30/11/2026) =====
+// Dados confirmados na editora (Blucher, GEN/LTC) ou em catálogo de livraria (Martins Fontes Paulista, Estante Virtual).
+// Capas: imagens de divulgação, com a fonte em capaFonte. Ficaram de fora os livros sem ISBN ou capa confirmados
+// (Hidráulica Básica, de Rodrigo de Melo Porto, e os livros de Milton Tsutiya).
+// editora: página do livro na editora (ou o site da editora, quando ele não tem endereço próprio por livro)
+// mf: página na Martins Fontes Paulista; usp: palavras para a busca no catálogo Dedalus das bibliotecas da USP
+const LIVROS = [
+  { id: 'manual-de-hidraulica', titulo: 'Manual de Hidráulica', autores: 'José Martiniano de Azevedo Netto e Miguel Fernández y Fernández',
+    editora: 'Blucher', edicao: '9ª edição', ano: 2015, isbn: '9788521205005', paginas: 632, tema: 'Hidráulica geral',
+    resumo: 'O clássico da hidráulica aplicada no Brasil: teoria e dimensionamento de tubulações, canais, bombeamento, redes de água e de esgoto, reservatórios, instalações prediais, irrigação e drenagem, com parâmetros práticos e referência às normas técnicas. A 9ª edição foi atualizada por Miguel Fernández y Fernández, escolhido pelo próprio Azevedo Netto.',
+    publico: 'Engenheiros, projetistas e estudantes de engenharia civil, sanitária e ambiental; consulta diária de quem dimensiona sistemas com água.',
+    capa: 'azevedo-netto-manual-hidraulica', capaFonte: ['Martins Fontes Paulista', 'https://www.martinsfontespaulista.com.br/manual-de-hidraulica-765668/p'],
+    links: { editora: 'https://www.blucher.com.br/manual-de-hidraulica_9788521205005', amostra: 'https://storage.blucher.com.br/book/pdf_preview/9788521205005-amostra.pdf', mf: 'https://www.martinsfontespaulista.com.br/manual-de-hidraulica-765668/p', usp: 'manual hidraulica azevedo netto' },
+    chaves: ['azevedo netto', 'hidráulica aplicada', 'condutos forçados', 'canais', 'saneamento'] },
+  { id: 'macintyre-bombas', titulo: 'Bombas e Instalações de Bombeamento', autores: 'Archibald Joseph Macintyre',
+    editora: 'LTC (Grupo GEN)', edicao: '2ª edição revista', ano: 1997, isbn: '9788521610861', paginas: 806, tema: 'Bombas e recalque',
+    resumo: 'Referência brasileira em bombeamento: teoria, escolha, instalação e operação de bombas centrífugas, alternativas, rotativas e especiais, com capítulos sobre válvulas, golpe de aríete, instalação elétrica dos motores e ensaios de bombas, em aplicações de saneamento, indústria, incêndio, poços e navios.',
+    publico: 'Projetistas de estações elevatórias e sistemas de recalque, engenheiros de manutenção e estudantes de máquinas hidráulicas.',
+    capa: 'macintyre-bombas', capaFonte: ['Martins Fontes Paulista', 'https://www.martinsfontespaulista.com.br/bombas-e-instalacoes-de-bombeamento-122546/p'],
+    links: { editora: 'https://www.grupogen.com.br/bombas-e-instalacoes-de-bombeamento', mf: 'https://www.martinsfontespaulista.com.br/bombas-e-instalacoes-de-bombeamento-122546/p', usp: 'bombas instalacoes bombeamento macintyre' },
+    chaves: ['macintyre', 'bomba centrífuga', 'estação elevatória', 'golpe de aríete', 'NPSH', 'cavitação'] },
+  { id: 'macintyre-prediais-industriais', titulo: 'Instalações Hidráulicas Prediais e Industriais', autores: 'Archibald Joseph Macintyre',
+    editora: 'LTC (Grupo GEN)', edicao: '4ª edição', ano: 2010, isbn: '9788521616573', isbnEbook: '9788521618423', tema: 'Instalações prediais e industriais',
+    resumo: 'Obra de referência sobre o projeto de instalações hidráulicas em edifícios e na indústria: água fria e quente, esgoto sanitário, águas pluviais, combate a incêndio, gás e as instalações de uso industrial. A editora mantém a 4ª edição em e-book.',
+    publico: 'Projetistas de instalações, engenheiros civis e mecânicos, arquitetos e estudantes das disciplinas de instalações.',
+    capa: 'macintyre-prediais-industriais', capaFonte: ['Estante Virtual', 'https://www.estantevirtual.com.br/livro/instalacoes-hidraulicas-prediais-e-industriais-0V4-2609-000-BK'],
+    links: { editora: 'https://www.grupogen.com.br/e-book-instalacoes-hidraulicas-prediais-e-industriais', usp: 'instalacoes hidraulicas prediais industriais macintyre' },
+    chaves: ['macintyre', 'instalações industriais', 'água quente', 'incêndio', 'gás'] },
+  { id: 'macintyre-manual-instalacoes', titulo: 'Manual de Instalações Hidráulicas e Sanitárias', autores: 'Archibald Joseph Macintyre; atualização de Carlos Alexandre Bastos de Vasconcellos',
+    editora: 'LTC (Grupo GEN)', edicao: '2ª edição', ano: 2021, isbn: '9788521637264', paginas: 312, tema: 'Instalações prediais',
+    resumo: 'Manual prático, atualizado conforme as normas atuais, com exemplos e exercícios de casos reais: água fria, esgoto sanitário, águas pluviais, combate a incêndio, água quente, água gelada, gás natural e GLP, oxigênio e os materiais usados nas instalações.',
+    publico: 'Estudantes de engenharia civil e arquitetura e profissionais que projetam instalações prediais.',
+    capa: 'macintyre-manual-instalacoes', capaFonte: ['Martins Fontes Paulista', 'https://www.martinsfontespaulista.com.br/manual-de-instalacoes-hidraulicas-e-sanitarias-930365/p'],
+    links: { editora: 'https://www.grupogen.com.br/manual-de-instalacoes-hidraulicas-e-sanitarias', mf: 'https://www.martinsfontespaulista.com.br/manual-de-instalacoes-hidraulicas-e-sanitarias-930365/p', usp: 'manual instalacoes hidraulicas sanitarias macintyre' },
+    chaves: ['macintyre', 'vasconcellos', 'água fria', 'esgoto', 'águas pluviais', 'GLP', 'gás natural'] },
+  { id: 'creder-instalacoes', titulo: 'Instalações Hidráulicas e Sanitárias', autores: 'Hélio Creder',
+    editora: 'LTC (Grupo GEN)', edicao: '6ª edição', ano: 2006, isbn: '9788521614890', paginas: 440, tema: 'Instalações prediais',
+    resumo: 'Livro-texto tradicional das instalações prediais, alinhado às normas brasileiras: água fria e quente, esgoto, águas pluviais, incêndio e materiais. Traz instalações para pessoas com deficiência, manutenção facilitada (drywall) e a pressurização de água em coberturas; nesta edição, o PVC substitui o fibrocimento no capítulo de materiais.',
+    publico: 'Estudantes de engenharia e arquitetura, instaladores e projetistas de edificações.',
+    capa: 'creder-instalacoes', capaFonte: ['Martins Fontes Paulista', 'https://www.martinsfontespaulista.com.br/instalacoes-hidraulicas-e-sanitarias-214826/p'],
+    links: { editora: 'https://www.grupogen.com.br/instalacoes-hidraulicas-e-sanitarias', mf: 'https://www.martinsfontespaulista.com.br/instalacoes-hidraulicas-e-sanitarias-214826/p', usp: 'instalacoes hidraulicas sanitarias creder' },
+    chaves: ['creder', 'hélio creder', 'água fria', 'esgoto', 'acessibilidade'] },
+  { id: 'telles-tubulacoes-industriais', titulo: 'Tubulações Industriais: Materiais, Projeto, Montagem', autores: 'Pedro Carlos da Silva Telles',
+    editora: 'LTC', edicao: '10ª edição', isbn: '9788521612896', tema: 'Tubulações industriais',
+    resumo: 'A obra de referência sobre tubulação industrial no Brasil: materiais de tubos, conexões, válvulas e juntas, traçado e projeto de linhas, suportes, flexibilidade e montagem de tubulações em refinarias, indústrias químicas e plantas de processo.',
+    publico: 'Projetistas de tubulação, engenheiros mecânicos e de processo, inspetores e montadores industriais.',
+    capa: 'telles-tubulacoes-industriais', capaFonte: ['Estante Virtual', 'https://www.estantevirtual.com.br/livro/tubulacoes-industriais-materiais-projeto-montagem-140-3763-000-BK'],
+    links: { usp: 'tubulacoes industriais telles' },
+    chaves: ['silva telles', 'tubulação industrial', 'piping', 'válvulas', 'flexibilidade', 'suportes', 'ASME B31'] },
+  { id: 'telles-tabelas-graficos', titulo: 'Tabelas e Gráficos para Projetos de Tubulações', autores: 'Pedro Carlos da Silva Telles e Darcy G. de Paula Barros',
+    editora: 'Interciência', edicao: '7ª edição', ano: 2011, isbn: '9788571932494', paginas: 210, tema: 'Tubulações industriais',
+    resumo: 'Companheiro de prancheta do projetista de tubulação: tabelas e gráficos tirados de normas brasileiras e estrangeiras, resumidos ao que interessa no projeto, com notas explicativas e as fontes norte-americanas convertidas para o sistema métrico.',
+    publico: 'Projetistas e desenhistas de tubulação industrial que precisam de dimensões, pesos e dados de normas à mão.',
+    capa: 'telles-tabelas-graficos', capaFonte: ['Martins Fontes Paulista', 'https://www.martinsfontespaulista.com.br/tabelas-e-graficos-para-projetos-de-tubulacoes-655764/p'],
+    links: { editora: 'https://www.editorainterciencia.com.br/', mf: 'https://www.martinsfontespaulista.com.br/tabelas-e-graficos-para-projetos-de-tubulacoes-655764/p', usp: 'tabelas graficos projetos tubulacoes telles' },
+    chaves: ['silva telles', 'darcy barros', 'schedule', 'dimensões de tubos', 'flanges', 'tabelas'] },
+  { id: 'baptista-lara-fundamentos', titulo: 'Fundamentos de Engenharia Hidráulica', autores: 'Márcio Baptista e Márcia Lara',
+    editora: 'Editora UFMG', edicao: '4ª edição', ano: 2016, isbn: '9788542301892', paginas: 477, tema: 'Hidráulica geral',
+    resumo: 'Texto básico de hidráulica, simples e moderno, em quinze capítulos: revisão de mecânica dos fluidos, condutos forçados, máquinas hidráulicas e instalações de recalque, escoamento livre, estruturas hidráulicas e instalações prediais, com problemas resolvidos ao fim de cada capítulo.',
+    publico: 'Estudantes de graduação e pós-graduação lato sensu e profissionais de recursos hídricos, saneamento, meio ambiente e infraestrutura.',
+    capa: 'baptista-lara-fundamentos', capaFonte: ['Martins Fontes Paulista', 'https://www.martinsfontespaulista.com.br/fundamentos-de-engenharia-hidraulica-807883/p'],
+    links: { editora: 'https://editoraufmg.com.br/', mf: 'https://www.martinsfontespaulista.com.br/fundamentos-de-engenharia-hidraulica-807883/p', usp: 'fundamentos engenharia hidraulica baptista' },
+    chaves: ['baptista', 'lara', 'UFMG', 'condutos livres', 'recalque', 'estruturas hidráulicas'] },
+  { id: 'botelho-instalacoes-prediais', titulo: 'Instalações Hidráulicas Prediais Utilizando Tubos Plásticos', autores: 'Manoel Henrique Campos Botelho e Geraldo de Andrade Ribeiro Júnior',
+    editora: 'Blucher', edicao: '4ª edição revisada e ampliada', ano: 2014, isbn: '9788521208235', paginas: 407, tema: 'Instalações prediais',
+    resumo: 'Manual conceitual e profissional para projetar, executar, usar e manter instalações hidráulicas prediais com tubos de PVC e PPR, escrito em linguagem direta e com o apoio de um fabricante de tubos.',
+    publico: 'Engenheiros, arquitetos, técnicos de edificações e instaladores que trabalham com tubos plásticos.',
+    capa: 'botelho-instalacoes-prediais', capaFonte: ['Estante Virtual', 'https://www.estantevirtual.com.br/livro/instalacoes-hidraulicas-prediais-FVL-7252-000-BK'],
+    links: { editora: 'https://www.blucher.com.br/instalacoes-hidraulicas-prediais_9788521208235', amostra: 'https://storage.blucher.com.br/book/pdf_preview/9788521208235-amostra.pdf', mf: 'https://www.martinsfontespaulista.com.br/instalacoes-hidraulicas-prediais-736258/p', usp: 'instalacoes hidraulicas prediais botelho' },
+    chaves: ['botelho', 'tubos plásticos', 'PVC', 'PPR', 'manutenção predial'] },
+  { id: 'carvalho-jr-projeto-arquitetura', titulo: 'Instalações Hidráulicas e o Projeto de Arquitetura', autores: 'Roberto de Carvalho Júnior',
+    editora: 'Blucher', edicao: '14ª edição', ano: 2023, isbn: '9786555064131', paginas: 418, tema: 'Instalações prediais',
+    resumo: 'Faz a ponte entre as instalações e a arquitetura: água fria e quente, segurança contra incêndio, esgoto e drenagem pluvial vistos a partir do projeto arquitetônico, com a compatibilização física e funcional e as inovações recentes do setor.',
+    publico: 'Arquitetos, estudantes de arquitetura e de engenharia civil e projetistas que compatibilizam instalações com o projeto.',
+    capa: 'carvalho-jr-projeto-arquitetura', capaFonte: ['Martins Fontes Paulista', 'https://www.martinsfontespaulista.com.br/instalacoes-hidraulicas-e-o-projeto-de-arquitetura-1073164/p'],
+    links: { editora: 'https://www.blucher.com.br/busca?q=instala%C3%A7%C3%B5es+hidr%C3%A1ulicas+e+o+projeto+de+arquitetura', mf: 'https://www.martinsfontespaulista.com.br/instalacoes-hidraulicas-e-o-projeto-de-arquitetura-1073164/p', usp: 'instalacoes hidraulicas projeto arquitetura carvalho' },
+    chaves: ['carvalho júnior', 'compatibilização', 'arquitetura', 'shafts', 'drenagem pluvial'] },
+  { id: 'brunetti-mecanica-fluidos', titulo: 'Mecânica dos Fluidos', autores: 'Franco Brunetti',
+    editora: 'Pearson', edicao: '2ª edição revisada', ano: 2008, isbn: '9788576051824', paginas: 448, tema: 'Mecânica dos fluidos',
+    resumo: 'Um dos livros mais didáticos da área no Brasil: parte de hipóteses simplificadoras para apresentar as variáveis e os efeitos principais e chega, aos poucos, às equações completas. Inclui seção com 40 exercícios.',
+    publico: 'Alunos de engenharia e de cursos técnicos e profissionais que querem revisar os fundamentos.',
+    capa: 'brunetti-mecanica-fluidos', capaFonte: ['Martins Fontes Paulista', 'https://www.martinsfontespaulista.com.br/mecanica-dos-fluidos-517021/p'],
+    links: { mf: 'https://www.martinsfontespaulista.com.br/mecanica-dos-fluidos-517021/p', usp: 'mecanica fluidos brunetti' },
+    chaves: ['brunetti', 'fenômenos de transporte', 'perda de carga', 'Bernoulli'] },
+  { id: 'fox-mecanica-fluidos', titulo: 'Introdução à Mecânica dos Fluidos', autores: 'Robert W. Fox, Alan T. McDonald, Philip J. Pritchard e John W. Mitchell',
+    editora: 'LTC (Grupo GEN)', edicao: '9ª edição', ano: 2018, isbn: '9788521634812', paginas: 724, tema: 'Mecânica dos fluidos',
+    resumo: 'Tradução do livro-texto internacional mais adotado no ensino de mecânica dos fluidos, com ênfase nos conceitos físicos, muitos exemplos e estudos de caso e o método de solução Fox-McDonald. Material suplementar com vídeos e planilhas.',
+    publico: 'Estudantes de engenharia e engenheiros que precisam de base sólida em escoamentos.',
+    capa: 'fox-mecanica-fluidos', capaFonte: ['Martins Fontes Paulista', 'https://www.martinsfontespaulista.com.br/introducao-a-mecanica-dos-fluidos-833936/p'],
+    links: { editora: 'https://www.grupogen.com.br/introducao-a-mecanica-dos-fluidos', mf: 'https://www.martinsfontespaulista.com.br/introducao-a-mecanica-dos-fluidos-833936/p', usp: 'introducao mecanica fluidos fox' },
+    chaves: ['fox', 'mcdonald', 'fluid mechanics', 'escoamento', 'camada-limite'] },
+];
+// Onde encontrar cada livro (lojas, Google Livros e bibliotecas): endereços de busca pelo ISBN ou pelo título
+const livroLinks = l => {
+  const tit = encodeURIComponent(l.titulo.replace(/:.*/, '') + ' ' + l.autores.split(/[,;]| e /)[0].trim().split(' ').pop());
+  return [
+    l.links.editora && ['Editora', l.links.editora],
+    l.links.amostra && ['Amostra grátis (PDF da editora)', l.links.amostra],
+    ['Amazon', `https://www.amazon.com.br/s?k=${l.isbn}`],
+    ['Estante Virtual', `https://www.estantevirtual.com.br/busca?q=${tit}`],
+    ['Google Livros', `https://www.google.com/search?tbm=bks&q=isbn:${l.isbn}`],
+    l.links.mf && ['Martins Fontes', l.links.mf],
+    ['Bibliotecas da USP', `https://dedalus.usp.br/F/?func=find-b&request=${encodeURIComponent(l.links.usp)}&find_code=WRD`],
+  ].filter(Boolean);
+};
+
 // Números do site (faixa abaixo das estatísticas do mercado): contados direto dos dados
 // (fica depois de ARTICLES e MAGAZINES; os contadores só leem o valor quando aparecem na tela)
 // (só na página inicial; nas demais, alguns arquivos de dados não são carregados)
@@ -1165,6 +1271,7 @@ if (document.querySelector('[data-num]')) {
     ferramentas: typeof WEB_TOOLS !== 'undefined' ? WEB_TOOLS.length : 0,
     artigos: ARTICLES.length,
     revistas: MAGAZINES.length,
+    livros: LIVROS.length,
   };
   document.querySelectorAll('[data-num]').forEach(el => {
     const n = siteNums[el.dataset.num];
@@ -1199,6 +1306,26 @@ if (document.querySelector('[data-num]')) {
         <p class="art__resumo">${m.resumo}</p>
       </div>
       <a class="art__btn" href="${m.edicaoUrl || m.url}" target="_blank" rel="noopener noreferrer">Ler a edição ↗<small>${host(m.url)}</small></a>
+    </article>`).join('');
+  const livs = document.getElementById('livList');
+  if (livs) livs.innerHTML = LIVROS.map(l => `
+    <article class="livro" id="livro-${l.id}">
+      <img class="livro__capa" src="/img/livros/livro-${l.capa}.webp" alt="Capa do livro ${l.titulo}" loading="lazy" decoding="async">
+      <div class="livro__body">
+        <span class="art__tema">${l.tema}</span>
+        <h4 class="livro__titulo">${l.titulo}</h4>
+        <p class="livro__autores"><span class="notranslate" translate="no">${l.autores}</span></p>
+        <dl class="livro__ficha">
+          <div><dt>Editora</dt><dd>${l.editora}</dd></div>
+          <div><dt>Edição</dt><dd>${l.edicao}${l.ano ? ', ' + l.ano : ''}</dd></div>
+          <div><dt>ISBN</dt><dd class="notranslate" translate="no">${l.isbn}${l.isbnEbook ? ` (impresso) · ${l.isbnEbook} (e-book)` : ''}</dd></div>
+          ${l.paginas ? `<div><dt>Páginas</dt><dd>${l.paginas}</dd></div>` : ''}
+        </dl>
+        <p class="livro__resumo">${l.resumo}</p>
+        <p class="livro__publico"><b>Para quem serve:</b> ${l.publico}</p>
+        <p class="livro__onde"><b>Onde encontrar:</b> ${livroLinks(l).map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${t} ↗</a>`).join('')}</p>
+        <p class="livro__fonte">Capa: imagem de divulgação, via <a href="${l.capaFonte[1]}" target="_blank" rel="noopener noreferrer">${l.capaFonte[0]}</a></p>
+      </div>
     </article>`).join('');
 })();
 
@@ -1361,6 +1488,8 @@ if (document.querySelector('[data-num]')) {
       a => ({ href: a.url, ext: true, title: a.title, sub: `${a.fonte} · ${a.ano}` })));
     add('Revistas especializadas', pick(MAGAZINES, m => [m.nome, m.pais, m.edicao, m.resumo, 'revista'].join(' '),
       m => ({ href: m.edicaoUrl || m.url, ext: true, title: `${m.nome} — ${m.edicao}`, sub: `Revista · ${m.pais}` })));
+    add('Livros técnicos', pick(LIVROS, l => [l.titulo, l.autores, l.editora, l.tema, l.isbn, l.resumo, l.publico, ...l.chaves, 'livro', 'livros', 'literatura', 'bibliografia', 'livro técnico'].join(' '),
+      l => ({ href: (document.getElementById('livList') ? '' : '/artigos') + '#livro-' + l.id, title: l.titulo, sub: `${l.autores.split(';')[0]} · ${l.editora}, ${l.edicao}` })));
 
     // Demais conteúdos da página
     const found = new Set();
@@ -1545,6 +1674,7 @@ if (document.querySelector('[data-num]')) {
       { href: '/noticias#cursos', label: 'Cursos, treinamentos e eventos' }, { href: '/noticias#vagas', label: 'Vagas do setor' }], '/noticias') +
       group('Artigos publicados', ARTICLES.map(a => ({ href: a.url, ext: true, label: a.tema })), '#artList') +
       group('Revistas especializadas', MAGAZINES.map(m => ({ href: m.edicaoUrl || m.url, ext: true, label: m.nome })), '#revistas') +
+      group('Literatura: livros técnicos', LIVROS.map(l => ({ href: '#livro-' + l.id, label: l.titulo, attrs: ' data-novo' })), '#livros') +
       group('', [{ href: '#artigo-envio', label: 'Adicione seu artigo técnico aqui' }]),
     feiras: () => group('No Brasil', tag('#feiras .fair:not(.fair--intl)', 'feira', 'feiras', x => !x.intl), '#feiras-brasil') + group('No exterior', tag('#feiras .fair--intl', 'feira', 'feiras', x => x.intl), '#feiras-exterior') +
       group('', [{ href: '#associacoes', label: 'Associações e entidades do setor' }]),
