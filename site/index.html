@@ -1881,10 +1881,11 @@
         </aside>
         <div class="rqc" id="rqCalc">
           <h4>Calculadora de pressão admissível</h4>
-          <p class="rqc__lead">Plásticos (PVC-U, CPVC, PP-R, PEAD, PEX, PB, PVDF, ABS e PRFV): pressão nominal × fator de temperatura × fator químico. Metais (aço carbono, inox 304 e 316, duplex e cobre): fórmula da ASME B31.3 com a bitola, a espessura, a sobre-espessura de corrosão e a rosca. Informe a pressão de operação para saber se a classe atende, qual a menor classe que serve e como os outros materiais se saem. É uma estimativa para escolher o material; a especificação final vem da tabela do fabricante da linha.</p>
+          <p class="rqc__lead">Plásticos (PVC-U, CPVC, PP-R, PEAD, PEX, PB, PVDF, ABS e PRFV): pressão nominal × fator de temperatura × fator químico. Metais (aço carbono, inox 304 e 316, duplex e cobre): fórmula da ASME B31.3 com a norma do tubo (NBR 5580 leve, média e pesada; NBR 13206 classes E, A e I; schedule; ASTM B88), a bitola, a sobre-espessura de corrosão e a rosca. Informe a pressão de operação para saber se a classe atende, qual a menor classe que serve e como os outros materiais se saem. É uma estimativa para escolher o material; a especificação final vem da tabela do fabricante da linha.</p>
           <div class="rqc__grid">
             <label>Material<select id="rqcMat"></select></label>
             <label data-so="pl">Pressão nominal<select id="rqcPn"></select></label>
+            <label data-so="me" hidden>Norma do tubo<select id="rqcSerie"></select></label>
             <label data-so="me" hidden>Bitola<select id="rqcDn"></select></label>
             <label data-so="me" hidden id="rqcEsp">Schedule<select id="rqcSch"></select></label>
             <label data-so="me" hidden>Fabricação<select id="rqcE"><option value="1">Sem costura (E = 1,0)</option><option value="0.85">Com costura ERW/EFW (E = 0,85)</option><option value="0.8">Com costura, solda sem radiografia (E = 0,80)</option></select></label>

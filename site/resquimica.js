@@ -343,26 +343,45 @@ const RQ_PRESSAO = {
 // Metais: tensão admissível S (MPa) pela temperatura, ASME B31.3 Tabela A-1 (valores convertidos de ksi e arredondados);
 // pressão pela fórmula de parede fina da B31.3 (eq. 3a), com Y = 0,4 e W = 1. tol = espessura mínima da norma do tubo / nominal.
 const RQ_METAIS = {
-  aco: { n: 'Aço carbono (ASTM A106 Gr B / A53 Gr B)', tubo: 'aco', tol: 0.875, c: 1.5, S: [[38, 138], [204, 138], [260, 130], [316, 119], [343, 117], [371, 114], [400, 101]] },
-  inox304: { n: 'Inox 304 (ASTM A312 TP304)', tubo: 'aco', tol: 0.875, c: 0, S: [[38, 138], [149, 138], [204, 128], [260, 121], [316, 114], [371, 112], [400, 110]], nota: 'Para 304L use cerca de 85% destes valores (tensão admissível menor).' },
-  inox316: { n: 'Inox 316 (ASTM A312 TP316)', tubo: 'aco', tol: 0.875, c: 0, S: [[38, 138], [149, 138], [204, 133], [260, 123], [316, 117], [371, 114], [400, 113]], nota: 'Para 316L use cerca de 85% destes valores (tensão admissível menor).' },
-  duplex: { n: 'Inox duplex 2205 (ASTM A790)', tubo: 'aco', tol: 0.875, c: 0, S: [[38, 207], [93, 207], [149, 199], [204, 192], [260, 188], [316, 185]], nota: 'Duplex não deve trabalhar acima de cerca de 300 °C (fragilização).' },
-  cobre: { n: 'Cobre rígido (ASTM B88, têmpera dura)', tubo: 'cobre', tol: 0.9, c: 0, S: [[38, 71], [121, 71], [149, 69], [177, 67], [204, 65]], nota: 'Cobre recozido (flexível) tem cerca de 60% desta pressão. Juntas com solda branda (estanho) limitam a pressão acima de 90 °C: em água quente e vapor, use brasagem.' },
+  aco: { n: 'Aço carbono', series: ['nbr5580', 'asme'], c: 1.5, S: [[38, 138], [204, 138], [260, 130], [316, 119], [343, 117], [371, 114], [400, 101]] },
+  inox304: { n: 'Inox 304 (ASTM A312 TP304)', series: ['asmeInox'], c: 0, S: [[38, 138], [149, 138], [204, 128], [260, 121], [316, 114], [371, 112], [400, 110]], nota: 'Para 304L use cerca de 85% destes valores (tensão admissível menor).' },
+  inox316: { n: 'Inox 316 (ASTM A312 TP316)', series: ['asmeInox'], c: 0, S: [[38, 138], [149, 138], [204, 133], [260, 123], [316, 117], [371, 114], [400, 113]], nota: 'Para 316L use cerca de 85% destes valores (tensão admissível menor).' },
+  duplex: { n: 'Inox duplex 2205 (ASTM A790)', series: ['asmeInox'], c: 0, S: [[38, 207], [93, 207], [149, 199], [204, 192], [260, 188], [316, 185]], nota: 'Duplex não deve trabalhar acima de cerca de 300 °C (fragilização).' },
+  cobre: { n: 'Cobre rígido (têmpera dura)', series: ['nbr13206', 'b88'], c: 0, S: [[38, 71], [121, 71], [149, 69], [177, 67], [204, 65]], nota: 'Cobre recozido (flexível) tem cerca de 60% desta pressão. Juntas com solda branda (estanho) limitam a pressão acima de 90 °C: em água quente e vapor, use brasagem.' },
 };
-// Tubos: [bitola, diâmetro externo mm, { espessura: parede nominal mm }]
+// Séries de tubos: norma, rótulo da espessura, espessuras, tolerância (espessura mínima / nominal), fator da tensão admissível (fS),
+// eficiência de solda padrão (E), rosca (null = não se rosqueia) e a lista [bitola, diâmetro externo mm, { espessura: parede nominal mm }]
 const RQ_TUBOS = {
-  aco: { rot: 'Schedule', esp: ['10S', '40', '80'], lista: [
-    ['1/2"', 21.3, { '10S': 2.11, 40: 2.77, 80: 3.73 }], ['3/4"', 26.7, { '10S': 2.11, 40: 2.87, 80: 3.91 }], ['1"', 33.4, { '10S': 2.77, 40: 3.38, 80: 4.55 }],
-    ['1 1/4"', 42.2, { '10S': 2.77, 40: 3.56, 80: 4.85 }], ['1 1/2"', 48.3, { '10S': 2.77, 40: 3.68, 80: 5.08 }], ['2"', 60.3, { '10S': 2.77, 40: 3.91, 80: 5.54 }],
-    ['2 1/2"', 73.0, { '10S': 3.05, 40: 5.16, 80: 7.01 }], ['3"', 88.9, { '10S': 3.05, 40: 5.49, 80: 7.62 }], ['4"', 114.3, { '10S': 3.05, 40: 6.02, 80: 8.56 }],
-    ['6"', 168.3, { '10S': 3.40, 40: 7.11, 80: 10.97 }], ['8"', 219.1, { '10S': 3.76, 40: 8.18, 80: 12.70 }], ['10"', 273.1, { '10S': 4.19, 40: 9.27, 80: 15.09 }], ['12"', 323.9, { '10S': 4.57, 40: 10.31, 80: 17.48 }]] },
-  cobre: { rot: 'Tipo', esp: ['M', 'L', 'K'], lista: [
+  nbr5580: { n: 'NBR 5580 (leve, média e pesada; galvanizado ou preto)', rot: 'Classe', esp: ['leve', 'média', 'pesada'], tol: 0.875, fS: 0.8, E: 0.85, rosca: 'bsp',
+    nota: 'NBR 5580: tubo com costura, de aço com resistência comparável ao ASTM A53 Gr A; usada a tensão admissível de 80% da do A106/A53 Gr B. Dimensões da Tuper (leve e média) e da Açotubo (pesada), as mesmas do catálogo do PipeSystem.',
+    lista: [['1/2"', 21.3, { leve: 2.25, 'média': 2.65, pesada: 3.00 }], ['3/4"', 26.9, { leve: 2.25, 'média': 2.65, pesada: 3.00 }], ['1"', 33.7, { leve: 2.65, 'média': 3.35, pesada: 3.75 }],
+      ['1 1/4"', 42.4, { leve: 2.65, 'média': 3.35, pesada: 3.75 }], ['1 1/2"', 48.3, { leve: 3.00, 'média': 3.35, pesada: 3.75 }], ['2"', 60.3, { leve: 3.00, 'média': 3.75, pesada: 4.50 }],
+      ['2 1/2"', 76.1, { leve: 3.35, 'média': 3.75, pesada: 4.50 }], ['3"', 88.9, { leve: 3.35, 'média': 4.00, pesada: 4.50 }], ['3 1/2"', 101.6, { leve: 3.75, 'média': 4.25, pesada: 5.00 }],
+      ['4"', 114.3, { leve: 3.75, 'média': 4.50, pesada: 5.60 }], ['5"', 139.7, { pesada: 5.60 }], ['6"', 165.1, { pesada: 5.60 }]] },
+  asme: { n: 'ASTM A106 / A53 Gr B, schedule (ASME B36.10M)', rot: 'Schedule', esp: ['10', '40', '80'], tol: 0.875, fS: 1, E: 1, rosca: 'npt', lista: [] },
+  asmeInox: { n: 'ASTM A312 / A790, schedule (ASME B36.19M)', rot: 'Schedule', esp: ['10S', '40S', '80S'], tol: 0.875, fS: 1, E: 1, rosca: 'npt', lista: [] },
+  nbr13206: { n: 'NBR 13206 (classes E, A e I)', rot: 'Classe', esp: ['E', 'A', 'I'], tol: 0.9, fS: 1, E: 1, rosca: null,
+    nota: 'NBR 13206: dimensões e pressão de serviço do catálogo de tubos de cobre da Termomecanica (2025), as mesmas do catálogo do PipeSystem.',
+    lista: [['15 mm', 15, { E: 0.5, A: 0.8, I: 1.0 }], ['22 mm', 22, { E: 0.6, A: 0.9, I: 1.1 }], ['28 mm', 28, { E: 0.6, A: 0.9, I: 1.2 }], ['35 mm', 35, { E: 0.7, A: 1.1, I: 1.4 }],
+      ['42 mm', 42, { E: 0.8, A: 1.1, I: 1.4 }], ['54 mm', 54, { E: 0.9, A: 1.2, I: 1.5 }], ['66 mm', 66, { E: 1.0, A: 1.2, I: 1.5 }], ['79 mm', 79, { E: 1.2, A: 1.5, I: 1.9 }], ['104 mm', 104, { E: 1.2, A: 1.5, I: 2.0 }]],
+    // pressão de serviço do fabricante (MPa), para conferência
+    pserv: { '15 mm': { E: 4.25, A: 6.91, I: 8.73 }, '22 mm': { E: 3.46, A: 5.24, I: 6.46 }, '28 mm': { E: 2.70, A: 4.09, I: 5.50 }, '35 mm': { E: 2.52, A: 4.00, I: 5.12 }, '42 mm': { E: 2.40, A: 3.32, I: 4.25 },
+      '54 mm': { E: 2.09, A: 2.81, I: 3.52 }, '66 mm': { E: 1.88, A: 2.26, I: 2.84 }, '79 mm': { E: 1.90, A: 2.38, I: 3.03 }, '104 mm': { E: 1.43, A: 1.80, I: 2.40 } } },
+  b88: { n: 'ASTM B88 (tipos K, L e M)', rot: 'Tipo', esp: ['M', 'L', 'K'], tol: 0.9, fS: 1, E: 1, rosca: null, lista: [
     ['1/2"', 15.875, { M: 0.711, L: 1.016, K: 1.245 }], ['3/4"', 22.225, { M: 0.813, L: 1.143, K: 1.651 }], ['1"', 28.575, { M: 0.889, L: 1.270, K: 1.651 }],
     ['1 1/4"', 34.925, { M: 1.067, L: 1.397, K: 1.651 }], ['1 1/2"', 41.275, { M: 1.245, L: 1.524, K: 1.829 }], ['2"', 53.975, { M: 1.473, L: 1.778, K: 2.108 }],
     ['2 1/2"', 66.675, { M: 1.651, L: 2.032, K: 2.413 }], ['3"', 79.375, { M: 1.829, L: 2.286, K: 2.769 }], ['4"', 104.775, { M: 2.413, L: 2.794, K: 3.404 }]] },
 };
-// profundidade da rosca cônica (NPT/BSP, cerca de 0,8 × passo), descontada da parede
-const rqRosca = bit => ['1/2"', '3/4"'].includes(bit) ? 1.45 : ['1"', '1 1/4"', '1 1/2"', '2"'].includes(bit) ? 1.77 : 2.54;
+// schedule de aço carbono e inox (mesmos diâmetros; SCH 10 ≈ 10S, 40 = 40S e 80 = 80S até 10")
+[['1/2"', 21.3, 2.11, 2.77, 3.73], ['3/4"', 26.7, 2.11, 2.87, 3.91], ['1"', 33.4, 2.77, 3.38, 4.55], ['1 1/4"', 42.2, 2.77, 3.56, 4.85], ['1 1/2"', 48.3, 2.77, 3.68, 5.08],
+  ['2"', 60.3, 2.77, 3.91, 5.54], ['2 1/2"', 73.0, 3.05, 5.16, 7.01], ['3"', 88.9, 3.05, 5.49, 7.62], ['4"', 114.3, 3.05, 6.02, 8.56], ['6"', 168.3, 3.40, 7.11, 10.97],
+  ['8"', 219.1, 3.76, 8.18, 12.70], ['10"', 273.1, 4.19, 9.27, 15.09], ['12"', 323.9, 4.57, 10.31, 17.48]].forEach(([b, d, a, c40, c80]) => {
+  RQ_TUBOS.asme.lista.push([b, d, { 10: a, 40: c40, 80: c80 }]);
+  RQ_TUBOS.asmeInox.lista.push([b, d, { '10S': a, '40S': c40, '80S': c80 }]);
+});
+// profundidade da rosca cônica descontada da parede: NPT ≈ 0,8 × passo; BSP (NBR 5580) ≈ 0,64 × passo
+const rqRosca = (bit, tipo) => tipo === 'bsp' ? (['1/2"', '3/4"'].includes(bit) ? 1.16 : 1.48)
+  : ['1/2"', '3/4"'].includes(bit) ? 1.45 : ['1"', '1 1/4"', '1 1/2"', '2"'].includes(bit) ? 1.77 : 2.54;
 // Fator químico aplicado à pressão: A sem redução; B redução indicativa (a confirmar com o fabricante); C não usar
 const RQ_FCR = { A: 1, B: 0.6 };
 
@@ -480,14 +499,16 @@ function rqFichaHTML(matId, h = 'h4') {
     if (i >= 0) return [rqClasse(f, mat, i), RQ_TEMPS[i], false];
     return ehMetal(mat) ? [rqClasse(f, mat, RQ_TEMPS.length - 1), RQ_TEMPS[RQ_TEMPS.length - 1], true] : ['-', T, false]; };
   const faixa = m => ehMetal(m) ? [20, RQ_METAIS[m].S[RQ_METAIS[m].S.length - 1][0]] : [RQ_PRESSAO[m].pts[0][0], RQ_PRESSAO[m].pts[RQ_PRESSAO[m].pts.length - 1][0]];
-  const tubo = (m, bit) => RQ_TUBOS[RQ_METAIS[m].tubo].lista.find(x => x[0] === bit);
+  const serieDe = (m, q) => RQ_TUBOS[q && RQ_METAIS[m].series.includes(q.ser) ? q.ser : RQ_METAIS[m].series[0]];
+  const tubo = (m, q) => serieDe(m, q).lista.find(x => x[0] === q.bit && x[2][q.esp] !== undefined);
   // espessura útil e pressão de um metal (bar), ou null se a parede não sobra
-  const pMetal = (m, T, bit, esp, E, c, rosca) => {
-    const M = RQ_METAIS[m], tb = tubo(m, bit), S = interp(M.S, T);
-    if (!tb || S === null) return null;
-    const t = tb[2][esp] * M.tol - c - (rosca && M.tubo === 'aco' ? rqRosca(bit) : 0);
-    if (t <= 0) return { t, S, D: tb[1], P: 0 };
-    return { t, S, D: tb[1], tn: tb[2][esp], P: 2 * S * E * t / (tb[1] - 0.8 * t) * 10 };
+  const pMetal = (m, T, q) => {
+    const M = RQ_METAIS[m], Sr = serieDe(m, q), tb = tubo(m, q), S0 = interp(M.S, T);
+    if (!tb || S0 === null) return null;
+    const S = S0 * Sr.fS, rosca = q.rosca && Sr.rosca ? rqRosca(q.bit, Sr.rosca) : 0;
+    const t = tb[2][q.esp] * Sr.tol - q.c - rosca;
+    if (t <= 0) return { t, S, D: tb[1], tn: tb[2][q.esp], rosca, P: 0 };
+    return { t, S, D: tb[1], tn: tb[2][q.esp], rosca, P: 2 * S * q.E * t / (tb[1] - 0.8 * t) * 10 };
   };
   // avaliação de um material numa temperatura: { P (bar) | erro, c, tc, ... }
   const aval = (m, f, T, q) => {
@@ -495,7 +516,7 @@ function rqFichaHTML(matId, h = 'h4') {
     if (ehMetal(m)) {
       if (interp(RQ_METAIS[m].S, T) === null) return { ...base, erro: 'temp' };
       if (c === 'C' || c === 'X') return { ...base, erro: 'quim' };
-      const r = pMetal(m, T, q.bit, q.esp, q.E, q.c, q.rosca);
+      const r = pMetal(m, T, q);
       if (!r) return { ...base, erro: 'temp' };
       if (r.P <= 0) return { ...base, ...r, erro: 'parede' };
       return { ...base, ...r, semDado: c === '-' };
@@ -506,25 +527,34 @@ function rqFichaHTML(matId, h = 'h4') {
     if (c === '-') return { ...base, ft, erro: 'sem' };
     return { ...base, ft, fcr: RQ_FCR[c], P: q.pn * ft * RQ_FCR[c] };
   };
-  const ctx = () => ({ pn: +$('rqcPn').value, bit: $('rqcDn').value, esp: $('rqcSch').value, E: +$('rqcE').value, c: Math.max(0, num('rqcC') || 0), rosca: $('rqcRosca').checked });
+  const ctx = () => ({ pn: +$('rqcPn').value, ser: $('rqcSerie').value, bit: $('rqcDn').value, esp: $('rqcSch').value, E: +$('rqcE').value, c: Math.max(0, num('rqcC') || 0), rosca: $('rqcRosca').checked });
 
   $('rqcMat').innerHTML = `<optgroup label="Plásticos (classe de pressão)">${Object.entries(RQ_PRESSAO).map(([k, v]) => `<option value="${k}">${v.n} (${v.unid})</option>`).join('')}</optgroup>
     <optgroup label="Metais (diâmetro e espessura, ASME B31.3)">${Object.entries(RQ_METAIS).map(([k, v]) => `<option value="${k}">${v.n}</option>`).join('')}</optgroup>`;
   $('rqcFluido').innerHTML = RQ_FLUIDOS.map(f => `<option value="${f.id}">${esc(f.n)}${f.c !== '—' ? ' · ' + esc(f.c) : ''}</option>`).join('');
   // campos de cada tipo: classe de pressão (plásticos) ou bitola, espessura, fabricação, corrosão e rosca (metais)
+  let serieAnt = null;
   const campos = trocou => {
     const m = $('rqcMat').value, me = ehMetal(m);
     document.querySelectorAll('#rqCalc [data-so]').forEach(el => { el.hidden = el.dataset.so !== (me ? 'me' : 'pl'); });
     if (!me) { const v = $('rqcPn').value; $('rqcPn').innerHTML = RQ_PRESSAO[m].pns.map(p => `<option value="${p}">${bar(p)}</option>`).join(''); if ([...$('rqcPn').options].some(o => o.value === v)) $('rqcPn').value = v; return; }
-    const Tb = RQ_TUBOS[RQ_METAIS[m].tubo], vb = $('rqcDn').value, ve = $('rqcSch').value;
-    $('rqcDn').innerHTML = Tb.lista.map(x => `<option value="${x[0].replace(/"/g, '&quot;')}">${x[0]} (Ø ${fmt(x[1], 1)} mm)</option>`).join('');
-    $('rqcDn').value = Tb.lista.some(x => x[0] === vb) ? vb : '2"';
+    const M = RQ_METAIS[m], vs = $('rqcSerie').value;
+    $('rqcSerie').innerHTML = M.series.map(k => `<option value="${k}">${RQ_TUBOS[k].n}</option>`).join('');
+    $('rqcSerie').value = M.series.includes(vs) ? vs : M.series[0];
+    $('rqcSerie').disabled = M.series.length < 2;
+    const Tb = RQ_TUBOS[$('rqcSerie').value], vb = $('rqcDn').value, ve = $('rqcSch').value;
+    if (trocou || $('rqcSerie').value !== serieAnt) $('rqcE').value = String(Tb.E);
+    const D0 = (RQ_TUBOS[serieAnt] && RQ_TUBOS[serieAnt].lista.find(x => x[0] === vb) || [0, 60.3])[1];
+    serieAnt = $('rqcSerie').value;
     $('rqcSch').innerHTML = Tb.esp.map(e => `<option value="${e}">${Tb.rot} ${e}</option>`).join('');
     $('rqcSch').value = Tb.esp.includes(ve) ? ve : Tb.esp[1];
-    $('rqcEsp').firstChild.textContent = Tb.rot === 'Tipo' ? 'Tipo (ASTM B88)' : 'Schedule';
-    const cobre = RQ_METAIS[m].tubo === 'cobre';
-    $('rqcE').disabled = cobre; if (cobre) $('rqcE').value = '1';
-    $('rqcRosca').disabled = cobre; if (cobre) $('rqcRosca').checked = false;
+    const dns = Tb.lista.filter(x => x[2][$('rqcSch').value] !== undefined);
+    $('rqcDn').innerHTML = dns.map(x => `<option value="${x[0].replace(/"/g, '&quot;')}">${x[0]}${x[0].endsWith('mm') ? '' : ` (Ø ${fmt(x[1], 1)} mm)`}</option>`).join('');
+    // mantém a bitola; se ela não existe na série nova, a de diâmetro externo mais próximo de 60 mm (2")
+    $('rqcDn').value = dns.some(x => x[0] === vb) ? vb : dns.reduce((a, x) => Math.abs(x[1] - D0) < Math.abs(a[1] - D0) ? x : a, dns[0])[0];
+    $('rqcEsp').firstChild.textContent = Tb.rot === 'Classe' ? 'Classe' : Tb.rot === 'Tipo' ? 'Tipo' : 'Schedule';
+    $('rqcE').disabled = !Tb.rosca && Tb.E === 1 && m === 'cobre'; if (m === 'cobre') $('rqcE').value = '1';
+    $('rqcRosca').disabled = !Tb.rosca; if (!Tb.rosca) $('rqcRosca').checked = false;
     if (trocou) $('rqcC').value = String(RQ_METAIS[m].c).replace('.', ',');
   };
 
@@ -555,24 +585,28 @@ function rqFichaHTML(matId, h = 'h4') {
   };
 
   // comparação: mesma temperatura, fluido e pressão de operação; plásticos pela classe, metais na mesma bitola
-  const comparar = (f, T, oper, q) => {
-    const bit = q.bit || '2"';
+  const comparar = (f, T, oper, q, D0) => {
     const linhas = [...Object.keys(RQ_PRESSAO), ...Object.keys(RQ_METAIS)].map(m => {
       const me = ehMetal(m), nome = me ? RQ_METAIS[m].n.split(' (')[0] : RQ_PRESSAO[m].n;
-      const opcoes = me ? (tubo(m, bit) ? RQ_TUBOS[RQ_METAIS[m].tubo].esp : []) : RQ_PRESSAO[m].pns;
-      if (me && !opcoes.length) return { m, nome, x: { c: classeEm(f, m, T)[0] }, txt: `<span class="rqc__nao">sem tubo ${bit} na tabela</span>`, ord: 9 };
-      const qq = o => me ? { ...q, bit, esp: o, c: RQ_METAIS[m].c } : { pn: o };
-      const rotulo = o => me ? `${RQ_TUBOS[RQ_METAIS[m].tubo].rot} ${o}` : bar(o);
-      const xs = opcoes.map(o => [o, aval(m, f, T, qq(o))]);
-      const x = xs[xs.length - 1][1];
-      if (!(x.P > 0)) return { m, nome, x, txt: `<span class="rqc__nao">${MOTIVO[x.erro] || 'não atende'}</span>`, ord: 9 };
+      if (!me) {
+        const xs = RQ_PRESSAO[m].pns.map(o => [o, aval(m, f, T, { pn: o })]), x = xs[xs.length - 1][1];
+        if (!(x.P > 0)) return { m, nome, x, txt: `<span class="rqc__nao">${MOTIVO[x.erro] || 'não atende'}</span>`, ord: 9 };
+        const ok = oper ? xs.find(([, y]) => y.P >= oper) : xs[xs.length - 1];
+        return { m, nome, x, txt: ok ? `${bar(ok[0])} → ${fmt(ok[1].P, 1)} bar` : '<span class="rqc__nao">nenhuma da lista atende</span>', ord: oper && !ok ? 8 : x.c === 'A' ? 0 : 1 };
+      }
+      const ser = RQ_METAIS[m].series[0], Sr = RQ_TUBOS[ser];
+      const tb = Sr.lista.reduce((a, x) => Math.abs(x[1] - D0) < Math.abs(a[1] - D0) ? x : a, Sr.lista[0]);
+      const esps = Sr.esp.filter(e => tb[2][e] !== undefined);
+      const xs = esps.map(o => [o, aval(m, f, T, { ser, bit: tb[0], esp: o, E: Sr.E, c: RQ_METAIS[m].c, rosca: q.rosca && !!Sr.rosca })]), x = xs[xs.length - 1][1];
+      const nomeM = `${nome} <small>${tb[0]} · ${Sr.n.split(' (')[0]}</small>`;
+      if (!(x.P > 0)) return { m, nome: nomeM, x, txt: `<span class="rqc__nao">${MOTIVO[x.erro] || 'não atende'}</span>`, ord: 9 };
       const ok = oper ? xs.find(([, y]) => y.P >= oper) : xs[xs.length - 1];
-      return { m, nome, x, txt: ok ? `${rotulo(ok[0])} → ${fmt(ok[1].P, 1)} bar` : '<span class="rqc__nao">nenhuma da lista atende</span>', ord: oper && !ok ? 8 : x.c === 'A' ? 0 : 1 };
+      return { m, nome: nomeM, x, txt: ok ? `${Sr.rot} ${ok[0]} → ${fmt(ok[1].P, 1)} bar` : '<span class="rqc__nao">nenhuma da lista atende</span>', ord: oper && !ok ? 8 : x.c === 'A' ? 0 : 1 };
     }).sort((a, b) => a.ord - b.ord);
     return `<h5 class="rqc__h">Comparar materiais a ${T} °C${oper ? ` para ${fmt(oper, 1)} bar de operação` : ''}</h5>
       <div class="rq__fwrap"><table class="rq__tab rq__tab--f rqc__tab"><thead><tr><th scope="col">Material</th><th scope="col">Química</th><th scope="col">${oper ? 'Menor classe ou espessura que atende' : 'Maior classe ou espessura da lista'}</th></tr></thead><tbody>` +
       linhas.map(l => `<tr><th scope="row"><button type="button" class="rqc__usar" data-usar="${l.m}">${l.nome}</button></th><td>${cel(l.x.c)}</td><td>${l.txt}</td></tr>`).join('') +
-      `</tbody></table></div><p class="rqc__ref">Plásticos pelas classes de pressão mais comuns; metais na bitola ${bit}, sem costura, com a sobre-espessura de corrosão padrão de cada um (aço carbono 1,5 mm; inox, duplex e cobre 0)${q.rosca ? ' e roscados' : ''}. Clique no material para levá-lo à calculadora.</p>`;
+      `</tbody></table></div><p class="rqc__ref">Plásticos pelas classes de pressão mais comuns. Metais na norma de tubo mais usada no Brasil (aço carbono NBR 5580, inox schedule, cobre NBR 13206), no diâmetro mais próximo de ${fmt(D0, 1)} mm, com a eficiência de solda e a sobre-espessura de corrosão padrão de cada um${q.rosca ? ', roscados quando a norma permite' : ''}. Clique no material para levá-lo à calculadora.</p>`;
   };
 
   const calc = () => {
@@ -580,7 +614,9 @@ function rqFichaHTML(matId, h = 'h4') {
     const oper = num('rqcOper') || 0, q = ctx(), out = $('rqcRes');
     if (!($('rqcTemp').value !== '' && T >= 0)) { out.innerHTML = '<p>Informe a temperatura.</p>'; return; }
     const x = aval(m, f, T, q);
-    const nome = me ? `${RQ_METAIS[m].n.split(' (')[0]} ${q.bit} ${RQ_TUBOS[RQ_METAIS[m].tubo].rot} ${q.esp}` : `${RQ_PRESSAO[m].n} ${bar(q.pn)}`;
+    const Sr = me ? serieDe(m, q) : null;
+    const nome = me ? `${RQ_METAIS[m].n.split(' (')[0]} ${q.bit} ${Sr.rot.toLowerCase()} ${q.esp}` : `${RQ_PRESSAO[m].n} ${bar(q.pn)}`;
+    const tbSel = me ? Sr.lista.find(x => x[0] === q.bit) : null, D0 = tbSel ? tbSel[1] : 60.3;
     const nomeMat = me ? RQ_METAIS[m].n.split(' (')[0] : RQ_PRESSAO[m].n;
     const head = `<p class="rqc__lin">Classe química de ${nomeMat} com ${esc(f.n)}${f.c !== '—' ? ` (${esc(f.c)})` : ''} até ${x.tc} °C: ${cel(x.c)} ${RQ_CLASSES[x.c]}</p>` +
       (x.acima && !x.erro ? `<p class="rqc__alerta">A tabela química vai até 100 °C: acima disso foi usada a classe de 100 °C. Confirme a corrosão na temperatura real.</p>` : '');
@@ -589,27 +625,28 @@ function rqFichaHTML(matId, h = 'h4') {
     if (x.erro === 'temp') res = `<p class="rqc__alerta">${T} °C está acima do limite da tabela de pressão deste material (${limite} °C). Use outro material ou consulte o fabricante.</p>`;
     else if (x.erro === 'quim') res = `<p class="rqc__alerta">Não use este material com este fluido nesta temperatura.</p>`;
     else if (x.erro === 'sem') res = `<p class="rqc__alerta">Sem dado de resistência química nesta temperatura: só o fabricante pode liberar.</p><p class="rqc__lin">Só pela temperatura (água): ${fmt(q.pn * x.ft, 1)} bar (fator ${fmt(x.ft)}).</p>`;
-    else if (x.erro === 'parede') res = `<p class="rqc__alerta">A parede não sobra: ${fmt(x.t + q.c + (q.rosca ? rqRosca(q.bit) : 0), 2)} mm de espessura mínima contra ${fmt(q.c, 1)} mm de corrosão${q.rosca ? ` e ${fmt(rqRosca(q.bit), 2)} mm de rosca` : ''}. Use espessura maior${q.rosca ? ' ou junta soldada/flangeada' : ''}.</p>`;
+    else if (x.erro === 'parede') res = `<p class="rqc__alerta">A parede não sobra: ${fmt(x.tn * Sr.tol, 2)} mm de espessura mínima contra ${fmt(q.c, 1)} mm de corrosão${x.rosca ? ` e ${fmt(x.rosca, 2)} mm de rosca` : ''}. Use espessura maior${q.rosca ? ' ou junta soldada/flangeada' : ''}.</p>`;
     else {
       let alt = null;
-      if (oper) alt = me ? RQ_TUBOS[RQ_METAIS[m].tubo].esp.map(e => [e, aval(m, f, T, { ...q, esp: e })]).find(([, y]) => y.P >= oper)
+      if (oper) alt = me ? Sr.esp.map(e => [e, aval(m, f, T, { ...q, esp: e })]).find(([, y]) => y.P >= oper)
                          : RQ_PRESSAO[m].pns.map(p => [p, aval(m, f, T, { pn: p })]).find(([, y]) => y.P >= oper);
-      const rot = o => me ? `${RQ_TUBOS[RQ_METAIS[m].tubo].rot} ${o}` : `classe ${bar(o)}`;
+      const rot = o => me ? `${Sr.rot.toLowerCase()} ${o}` : `classe ${bar(o)}`;
       const conta = me
         ? `P = 2 × S × E × t ÷ (D − 2 × Y × t) = 2 × ${fmt(x.S, 0)} MPa × ${fmt(q.E)} × ${fmt(x.t)} mm ÷ (${fmt(x.D, 1)} − 2 × 0,4 × ${fmt(x.t)}) = ${fmt(x.P, 1)} bar.
-           Espessura útil t = ${fmt(x.tn)} mm × ${fmt(RQ_METAIS[m].tol, 3)} (tolerância de fabricação)${q.c ? ` − ${fmt(q.c, 1)} mm de corrosão` : ''}${q.rosca && RQ_METAIS[m].tubo === 'aco' ? ` − ${fmt(rqRosca(q.bit))} mm de rosca` : ''} = ${fmt(x.t)} mm; S a ${T} °C pela ASME B31.3.`
+           Espessura útil t = ${fmt(x.tn)} mm × ${fmt(Sr.tol, 3)} (tolerância de fabricação)${q.c ? ` − ${fmt(q.c, 1)} mm de corrosão` : ''}${x.rosca ? ` − ${fmt(x.rosca)} mm de rosca` : ''} = ${fmt(x.t)} mm; S a ${T} °C pela ASME B31.3${Sr.fS !== 1 ? ` (× ${fmt(Sr.fS)} para o aço da NBR 5580)` : ''}.`
         : `${bar(q.pn)} × fator de temperatura ${fmt(x.ft)} (${T} °C) × fator químico ${fmt(x.fcr)}${x.c === 'B' ? ' (redução indicativa para resistência limitada)' : ''} = ${fmt(x.P, 1)} bar`;
       res = `<div class="rqc__num"><span>Pressão admissível ${me ? 'de projeto (ASME B31.3)' : 'indicativa'}</span><b>${fmt(x.P, 1)} bar</b><small>≈ ${fmt(x.P * 10.197, 0)} m.c.a.</small></div>
       <p class="rqc__lin">${conta}</p>
+      ${me && Sr.pserv && Sr.pserv[q.bit] && T <= 38 ? `<p class="rqc__ref">Conferência: o catálogo do fabricante dá ${fmt(Sr.pserv[q.bit][q.esp] * 10, 1)} bar de pressão de serviço para este tubo${q.c ? ' (sem sobre-espessura de corrosão)' : ''}.</p>` : ''}
       ${oper ? (x.P >= oper ? `<p class="rqc__ok"><b>Atende:</b> ${fmt(x.P, 1)} bar admissíveis para ${fmt(oper, 1)} bar de operação (folga de ${fmt((x.P / oper - 1) * 100, 0)}%).${alt && alt[0] !== (me ? q.esp : q.pn) ? ` O mínimo que atende é ${rot(alt[0])}.` : ''}</p>`
         : `<p class="rqc__alerta"><b>Não atende:</b> ${fmt(x.P, 1)} bar admissíveis para ${fmt(oper, 1)} bar de operação. ${alt ? `Use ${rot(alt[0])} (${fmt(alt[1].P, 1)} bar).` : 'Nenhuma opção da lista atende: veja outro material na comparação abaixo.'}</p>`) : ''}
       ${me && x.c === 'B' ? '<p class="rqc__alerta">Resistência limitada: o metal perde espessura com o tempo. Aumente a sobre-espessura de corrosão pela taxa de corrosão esperada ou escolha um material classe A.</p>' : ''}
       ${me && x.semDado ? '<p class="rqc__alerta">Sem dado de resistência química para este metal com este fluido: o cálculo considera só a pressão. Confirme a corrosão antes de especificar.</p>' : ''}
       ${!me && x.c === 'B' ? '<p class="rqc__alerta">Resistência limitada: confirme o fator químico (f<sub>CR</sub>) e a vida útil com o fabricante antes de especificar.</p>' : ''}`;
     }
-    const ref = me ? `Metais: ASME B31.3 (tubulações de processo), tensão admissível da Tabela A-1, Y = 0,4, eficiência de solda E = ${fmt(q.E)}. Dimensões ASME B36.10M/B36.19M (aço e inox) e ASTM B88 (cobre). ${RQ_METAIS[m].nota || ''} Para instalações prediais, a norma do sistema pode pedir coeficiente maior; flanges, roscas de conexões e válvulas têm classe de pressão própria.`
+    const ref = me ? `Metais: ASME B31.3 (tubulações de processo), tensão admissível da Tabela A-1, Y = 0,4, eficiência de solda E = ${fmt(q.E)}. Tubo: ${Sr.n}. ${Sr.nota || ''} ${RQ_METAIS[m].nota || ''} Para instalações prediais, a norma do sistema pode pedir coeficiente maior; flanges, roscas de conexões e válvulas têm classe de pressão própria.`
       : `Fator de temperatura: ${RQ_PRESSAO[m].ref}, água, ${RQ_PRESSAO[m].vida} anos${m === 'cpvc' ? ' (base a 23 °C)' : ''}.${RQ_PRESSAO[m].nota ? ' ' + RQ_PRESSAO[m].nota : ''} Não inclui a perda de resistência de juntas e conexões nem a radiação UV.`;
-    out.innerHTML = head + res + (x.erro === 'temp' ? '' : grafico(m, f, T, oper, q, nome)) + comparar(f, T, oper, q) +
+    out.innerHTML = head + res + (x.erro === 'temp' ? '' : grafico(m, f, T, oper, q, nome)) + comparar(f, T, oper, q, D0) +
       `<p class="rqc__ref">${ref} A pressão de operação deve incluir os transientes (golpe de aríete).</p>`;
   };
   // tooltip do gráfico: temperatura e pressão admissível sob o cursor
@@ -629,7 +666,7 @@ function rqFichaHTML(matId, h = 'h4') {
   });
   $('rqcRes').addEventListener('pointerleave', () => { const r = $('rqcRes'); r.querySelector('.rqc__tip')?.setAttribute('hidden', ''); r.querySelectorAll('.rqc__cruz, .rqc__hover').forEach(el => el.setAttribute('hidden', '')); });
   $('rqcRes').addEventListener('click', e => { const b = e.target.closest('[data-usar]'); if (!b) return; $('rqcMat').value = b.dataset.usar; campos(true); calc(); $('rqCalc').scrollIntoView({ block: 'start', behavior: 'smooth' }); });
-  ['rqcMat', 'rqcPn', 'rqcDn', 'rqcSch', 'rqcE', 'rqcRosca', 'rqcFluido'].forEach(id => $(id).addEventListener('change', () => { if (id === 'rqcMat') campos(true); calc(); }));
+  ['rqcMat', 'rqcSerie', 'rqcPn', 'rqcDn', 'rqcSch', 'rqcE', 'rqcRosca', 'rqcFluido'].forEach(id => $(id).addEventListener('change', () => { if (id === 'rqcMat') campos(true); else if (['rqcSerie', 'rqcSch'].includes(id)) campos(false); calc(); }));
   ['rqcTemp', 'rqcOper', 'rqcC'].forEach(id => $(id).addEventListener('input', calc));
   campos(true); calc();
 
