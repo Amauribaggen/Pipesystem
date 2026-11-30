@@ -50,7 +50,8 @@ const D = loadData(src);
   const num = (h, k, n) => h.replace(new RegExp(`<strong data-count="\\d+" data-prefix="" data-num="${k}">\\d+<`), `<strong data-count="${n}" data-prefix="" data-num="${k}">${n}<`);
   let h = readFileSync(f, 'utf8');
   const gs = readFileSync(join(src, 'guias.js'), 'utf8'), nVideos = Object.keys(vm.runInNewContext(gs.slice(gs.indexOf('const VIDEOS'), gs.indexOf('\n};', gs.indexOf('const VIDEOS')) + 3) + ';VIDEOS')).length;
-  h = num(num(num(h, 'fichas', fichas), 'fabricantes', fabricantes), 'videos', nVideos)
+  const nQuimica = vm.runInNewContext(readFileSync(join(src, 'resquimica.js'), 'utf8') + ';RQ_FLUIDOS', { document: { getElementById: () => null } }).length;
+  h = num(num(num(num(h, 'fichas', fichas), 'fabricantes', fabricantes), 'videos', nVideos), 'quimica', nQuimica)
     .replace(/<b>\d+<\/b> materiais e \d+ fabricantes/, `<b>${fichas}</b> materiais e ${fabricantes} fabricantes`)
     .replace(/entre as \d+ do catálogo/g, `entre as ${fichas} do catálogo`);
   writeFileSync(f, h);
@@ -96,6 +97,8 @@ writeFileSync(join(out, 'img-sizes.js'), 'window.IMG_SIZES=' + JSON.stringify(SI
       guia: [...((h.match(/<div class="bimguia">([\s\S]*?)\n      <\/div>/) ||['', ''])[1].matchAll(/<details[^>]*>[\s\S]*?<\/details>/g))].map(m => m[0]) }))(readFileSync(join(src, 'index.html'), 'utf8')),
     im: impResumoMateriais(D),   // Radar de Importações (resumo por material)
     cp: cpResumoMateriais(D),   // Radar de Compras Públicas (resumo por material)
+    // Tabela de Resistência Química (site/resquimica.js): só os dados, a calculadora fica no portal
+    rq: vm.runInNewContext(readFileSync(join(src, 'resquimica.js'), 'utf8') + ';({ temps: RQ_TEMPS, mats: Object.fromEntries(Object.entries(RQ_MATERIAIS).map(([k, v]) => [k, v.slice(0, 3)])), f: RQ_FLUIDOS })', { document: { getElementById: () => null } }),
     wt: D.WEB_TOOLS, si: D.SYSTEMS.map(({ id, name, chaves, desc, componentes, cuidados, normas }) => ({ id, name, ch: chaves, desc, componentes, cuidados, normas })),
     c: CHECKS,
     p: vm.runInNewContext(guias.slice(guias.indexOf('const PATS'), guias.indexOf('];', guias.indexOf('const PATS')) + 2) + ';PATS').map(({ tema, sev, t, sint, causa, sol }) => ({ tema, sev, t, sint, causa, sol })),
@@ -123,6 +126,22 @@ for (const url of separar(out, D, src)) pages.push({ url, images: [] });
     .replace('<body data-pagina="guias">', '<body data-pagina="guias" data-aba="precos">');
   writeFileSync(join(out, 'comparativo-de-precos.html'), h);
   pages.push({ url: '/comparativo-de-precos', images: [] });
+}
+// Tabela de Resistência Química com endereço próprio: a página de Guias práticos aberta na aba Resistência química
+{
+  const T = 'Tabela de Resistência Química: PVC, CPVC, PP, PEAD, PVDF, inox, cobre, EPDM, NBR, FKM, PTFE | PipeSystem';
+  const d = 'Compatibilidade química de tubos, metais e vedações com ácidos, bases, cloro, solventes e combustíveis de 20 a 100 °C, com a pressão admissível de PVC, CPVC, PP-R e PEAD.';
+  const url = BASE + '/resistencia-quimica';
+  const h = readFileSync(join(out, 'guias-praticos.html'), 'utf8')
+    .replace(/<title>[^<]*<\/title>/, `<title>${T}</title>`)
+    .replace(/(<meta name="description" content=")[^"]*"/, `$1${d}"`)
+    .replace(/(<link rel="canonical" href=")[^"]*"/, `$1${url}"`)
+    .replace(/(<meta property="og:url" content=")[^"]*"/, `$1${url}"`)
+    .replace(/(<meta (?:property="og|name="twitter):title" content=")[^"]*"/g, `$1${T}"`)
+    .replace(/(<meta (?:property="og|name="twitter):description" content=")[^"]*"/g, `$1${d}"`)
+    .replace('<body data-pagina="guias">', '<body data-pagina="guias" data-aba="quimica">');
+  writeFileSync(join(out, 'resistencia-quimica.html'), h);
+  pages.push({ url: '/resistencia-quimica', images: [] });
 }
 const fotos = [...new Set([
   ...D.PRODUCTS.flatMap(p => (p.fotos || []).map(f => f.src)),

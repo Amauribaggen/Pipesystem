@@ -911,8 +911,8 @@ const CHECKS = [
   }
 
   // abas e filtro de tema
-  const TABS = [['guias', 'Passo a passo', GUIAS.length], ['videos', 'Vídeos', Object.keys(VIDEOS).length], ['pats', 'Erros e patologias', PATS.length], ['check', 'Checklists e ensaios', CHECKS.length], ...(typeof DETALHES !== 'undefined' ? [['detalhes', 'Detalhes típicos', DETALHES.length]] : []), ['precos', 'Preços', PRECOS.itens.length], ['glossario', 'Glossário', GLOSSARIO.length]];
-  $('gpTabs').innerHTML = TABS.map(([k, n, c]) => `<button type="button" role="tab" class="gptab" data-tab="${k}"${k === 'detalhes' || k === 'precos' ? ' data-novo' : ''} aria-selected="${k === st.tab}">${n}${c ? ` <small>${c}</small>` : ''}</button>`).join('');
+  const TABS = [['guias', 'Passo a passo', GUIAS.length], ['videos', 'Vídeos', Object.keys(VIDEOS).length], ['pats', 'Erros e patologias', PATS.length], ['check', 'Checklists e ensaios', CHECKS.length], ...(typeof DETALHES !== 'undefined' ? [['detalhes', 'Detalhes típicos', DETALHES.length]] : []), ['precos', 'Preços', PRECOS.itens.length], ...(typeof RQ_FLUIDOS !== 'undefined' ? [['quimica', 'Resistência química', RQ_FLUIDOS.length]] : []), ['glossario', 'Glossário', GLOSSARIO.length]];
+  $('gpTabs').innerHTML = TABS.map(([k, n, c]) => `<button type="button" role="tab" class="gptab" data-tab="${k}"${k === 'detalhes' || k === 'precos' || k === 'quimica' ? ' data-novo' : ''} aria-selected="${k === st.tab}">${n}${c ? ` <small>${c}</small>` : ''}</button>`).join('');
   // "Todos" limpa o filtro; temas sem conteúdo na aba aberta ficam escondidos (ex.: "Apresentação" só nos Vídeos); rótulos mais claros para alguns temas
   const TEMA_ROT = { 'Identificação': 'Cores e símbolos' };
   $('gpTemas').innerHTML = [['', 'Todos'], ['Apresentação', 'Apresentação PipeSystem'], ...GP_TEMAS.map(t => [t, TEMA_ROT[t] || t])]
@@ -920,7 +920,7 @@ const CHECKS = [
   const show = () => {
     TABS.forEach(([k]) => { $('gp-' + k).hidden = k !== st.tab; });
     $('gpTabs').querySelectorAll('.gptab').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === st.tab));
-    $('gpTemas').hidden = ['check', 'glossario', 'precos', 'detalhes'].includes(st.tab);
+    $('gpTemas').hidden = ['check', 'glossario', 'precos', 'quimica', 'detalhes'].includes(st.tab);
     // cada aba mostra só os filtros de tema que têm conteúdo nela
     const boxT = $('gp-' + st.tab);
     $('gpTemas').querySelectorAll('.gptema').forEach(b => { const t = b.dataset.tema; b.hidden = !!t && ![...boxT.querySelectorAll('[data-tema]')].some(el => el.dataset.tema.split('|').includes(t)); if (b.hidden && st.tema === t) setTema(null); });
@@ -928,7 +928,7 @@ const CHECKS = [
     let n = 0;
     box.querySelectorAll('[data-tema]').forEach(el => { const on = !st.tema || el.dataset.tema.split('|').includes(st.tema); el.hidden = !on; n += on; });
     box.querySelector('.gpempty')?.remove();
-    if (!n && !['check', 'glossario', 'precos', 'detalhes'].includes(st.tab)) box.insertAdjacentHTML('beforeend', '<p class="gpempty">Ainda não há conteúdo deste tema nesta aba.</p>');
+    if (!n && !['check', 'glossario', 'precos', 'quimica', 'detalhes'].includes(st.tab)) box.insertAdjacentHTML('beforeend', '<p class="gpempty">Ainda não há conteúdo deste tema nesta aba.</p>');
   };
   const setTema = t => { st.tema = t || null; $('gpTemas').querySelectorAll('.gptema').forEach(x => x.setAttribute('aria-pressed', x.dataset.tema === (st.tema || ''))); };
   $('gpTabs').addEventListener('click', e => { const b = e.target.closest('.gptab'); if (b) { st.tab = b.dataset.tab; show(); } });

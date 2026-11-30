@@ -270,6 +270,7 @@
         <li><a href="/guias-praticos#gp-pats"><strong data-count="15" data-prefix="" data-num="patologias">15</strong><span>erros e patologias com solução</span></a></li>
         <li><a href="/guias-praticos#gp-check"><strong data-count="8" data-prefix="" data-num="checklists">8</strong><span data-novo>checklists de obra e ensaios</span></a></li>
         <li><a href="/comparativo-de-precos"><strong data-count="22" data-prefix="" data-num="precos">22</strong><span data-novo>produtos com preços comparados</span></a></li>
+        <li><a href="/resistencia-quimica"><strong data-count="61" data-prefix="" data-num="quimica">61</strong><span data-novo>fluidos na tabela de resistência química</span></a></li>
         <li class="sitenums__laranja"><a href="/dimensionamento#lmatTool"><strong data-count="27" data-prefix="">27</strong><span>Estados - Dimensionamento Inteligente</span></a></li>
         <li><a href="/dimensionamento#webtools"><strong data-count="21" data-prefix="" data-num="ferramentas">21</strong><span>ferramentas on-line grátis</span></a></li>
         <li><a href="/noticias"><strong data-count="0" data-prefix="" data-num="noticias">0</strong><span data-novo>notícias do setor</span></a></li>
@@ -1849,6 +1850,37 @@
         <div class="preco__grid" id="precoGrid"></div>
         <p class="preco__nota"><b>Como ler:</b> é um exemplo, com preços vistos nas páginas das lojas na data da coleta, sem frete. Podem mudar a qualquer momento e variar por região, estoque e vendedor; confirme na loja. Marcas e modelos diferem entre as linhas. <b>SINAPI:</b> preço mediano à vista da revenda ou distribuidor na capital do estado, com IPI e ICMS, sem frete e sem marca (pesquisa do IBGE nos locais onde as construtoras compram). <span id="precoRef"></span></p>
       </div>
+      <div class="gppanel" id="gp-quimica" role="tabpanel" hidden>
+        <div class="preco__topo">
+          <h3 class="preco__titulo">Tabela de Resistência Química</h3>
+          <button type="button" class="preco__share" data-share-url="https://www.pipesystem.com.br/resistencia-quimica" data-share-title="Tabela de Resistência Química | PipeSystem" title="www.pipesystem.com.br/resistencia-quimica">Compartilhar link</button>
+        </div>
+        <p class="gplead">Como tubos, metais e vedações se comportam com ácidos, bases, oxidantes, solventes, combustíveis e produtos de tratamento de água. Escolha a temperatura, filtre o fluido e clique nele para ver todas as temperaturas e os cuidados. Abaixo, a pressão admissível de PVC, CPVC, PP-R e PEAD com o fluido e a temperatura.</p>
+        <div class="bim__filters" role="search" id="rqApp">
+          <div class="rq__linha">
+            <input type="search" id="rqBusca" placeholder="Filtrar fluido: ácido sulfúrico, soda, cloro, diesel, acetona" aria-label="Filtrar os fluidos da tabela de resistência química">
+            <label class="rq__temp">Temperatura <select id="rqTemp"></select></label>
+          </div>
+          <div class="bim__chips" id="rqGrupos" aria-label="Grupo de fluido"></div>
+          <div class="bim__chips" id="rqFams" aria-label="Família de material"></div>
+          <p class="rq__leg"><span class="rq__c rq__c--A">A</span> resistente <span class="rq__c rq__c--B">B</span> resistência limitada <span class="rq__c rq__c--C">C</span> não recomendado <span class="rq__c rq__c--n">–</span> sem dado <span class="rq__c rq__c--X">×</span> acima da temperatura máxima do material</p>
+        </div>
+        <p class="bim__count" id="rqCount" aria-live="polite"></p>
+        <div class="rq__ficha" id="rqFicha" hidden></div>
+        <div class="rq__wrap" id="rqTabela"></div>
+        <div class="rqc" id="rqCalc">
+          <h4>Pressão admissível com o fluido e a temperatura</h4>
+          <p class="rqc__lead">Pressão nominal × fator de temperatura × fator químico. É uma estimativa para escolher o material; a especificação final vem da tabela do fabricante da linha.</p>
+          <div class="rqc__grid">
+            <label>Material<select id="rqcMat"></select></label>
+            <label>Pressão nominal<select id="rqcPn"></select></label>
+            <label>Temperatura (°C)<input type="number" id="rqcTemp" value="20" min="0" max="100" step="1" inputmode="numeric"></label>
+            <label>Fluido<select id="rqcFluido"></select></label>
+          </div>
+          <div class="rqc__res" id="rqcRes" aria-live="polite"></div>
+        </div>
+        <p class="preco__nota"><b>Como ler:</b> compilação da PipeSystem para orientação, cruzando a ISO/TR 10358 e os suplementos de resistência química das normas DIN de tubos plásticos (8061, 8075 e 8078), a ISO 4433 e fichas públicas de fabricantes de tubos, válvulas e vedações. Vale para o fluido puro, sem tensão mecânica além da pressão interna. Misturas, impurezas, ciclos de temperatura, velocidade e o aditivo de cada fabricante mudam o resultado. Para projeto, confirme na tabela do fabricante da linha especificada e, em caso crítico, faça ensaio de imersão. <a href="#contato" class="link" data-subject="Consulta técnica" data-question="Resistência química: ">Discorda de uma classe? Envie a fonte →</a></p>
+      </div>
       <div class="gppanel" id="gp-glossario" role="tabpanel" hidden>
         <p class="gplead">Os termos usados em projeto, obra, compra e manutenção, com o termo em inglês, a fórmula quando houver, a norma e o caminho para a ficha, a calculadora ou o guia. Cada termo tem também uma <a href="/glossario">página própria</a>.</p>
         <div class="bim__filters" role="search">
@@ -2539,6 +2571,7 @@
 <script src="lightbox.js"></script>
 <script src="bim.js"></script>
 <script src="precos.js"></script>
+<script src="resquimica.js"></script>
 <script src="glossario.js"></script>
 <script src="comparativos.js"></script>
 <script src="detalhes.js"></script>
