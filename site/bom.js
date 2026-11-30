@@ -117,7 +117,7 @@
     ppr: ['Tubo PPR PN 20 32 mm (água quente)', 'Tubo PPR PN 20 25 mm (água quente)', 'barra', 3, 'Conexão PPR'],   // termofusão, sem adesivo
   };
   const GROUPS = ['Reservação e recalque', 'Água fria — rede geral', 'Água fria — colunas e barrilete', 'Água fria — unidades', 'Vestiários e sanitários',
-    'Água quente', 'Gás', 'Esgoto sanitário', 'Refeitório', 'Águas pluviais', 'Docas e pátio', 'Combate a incêndio', 'Sprinklers', 'Água de processo',
+    'Água quente', 'Gás', 'Esgoto sanitário', 'Refeitório', 'Águas pluviais', 'Docas e pátio', 'Hidrantes e mangotinhos', 'Sprinklers', 'Água de processo',
     'Ar comprimido', 'Segurança (chuveiros de emergência)', 'Câmaras frias', 'Lavagem de veículos', 'Efluentes industriais', 'Garagem', 'Áreas comuns',
     'Piscina', 'Churrasqueiras', 'Lavanderia coletiva', 'Aproveitamento de água de chuva', 'Louças e metais', 'Consumíveis e fixação'];
   const pickPipe = (mat, Q, vmax) => {
@@ -294,7 +294,7 @@
       const heavy = gt === 'industrial' || gt === 'refrigerado';
       const cam = gt === 'refrigerado' ? Math.min(A, v('lgCam')) : 0, cong = gt === 'refrigerado' && $('lgTemp').value === 'congelado';
       const V_ = 'Vestiários e sanitários', B_ = 'Água fria — rede geral', R_ = 'Reservação e recalque', E_ = 'Esgoto sanitário', P_ = 'Águas pluviais',
-        I_ = 'Combate a incêndio', S_ = 'Sprinklers', RF_ = 'Refeitório', D_ = 'Docas e pátio', PR_ = 'Água de processo', AR_ = 'Ar comprimido',
+        I_ = 'Hidrantes e mangotinhos', S_ = 'Sprinklers', RF_ = 'Refeitório', D_ = 'Docas e pátio', PR_ = 'Água de processo', AR_ = 'Ar comprimido',
         SE_ = 'Segurança (chuveiros de emergência)', CF_ = 'Câmaras frias', LV_ = 'Lavagem de veículos', EF_ = 'Efluentes industriais',
         Q_ = 'Água quente', G_ = 'Gás', L_ = 'Louças e metais', F_ = 'Consumíveis e fixação', X_ = 'Aproveitamento de água de chuva';
       let vertical = 0, horizontal = 0, ptG = 0;
@@ -533,11 +533,13 @@
       if (hid || spkG !== 'nao') {
         // Porte das bombas pelo sistema: só hidrantes em galpão pequeno → motobomba de reforço; sprinklers até 2.500 m² → bomba elétrica e jóquei;
         // acima disso → casa de bombas completa, com reserva a diesel
-        if (spkG === 'nao' && A <= 2500) add(I_, 'Bomba de reforço de incêndio (conforme cálculo)', 1, 'cj', { loss: false });
-        else if (A <= 2500) add(I_, 'Bomba principal e bomba jóquei de sprinklers (conforme cálculo)', 1, 'cj', { loss: false, note: 'Galpão de até 2.500 m²: confirme na Instrução Técnica se a bomba reserva a diesel é exigida' });
-        else add(I_, 'Casa de bombas de incêndio: bomba principal elétrica, bomba reserva a diesel e bomba jóquei (conforme cálculo)', 1, 'cj', { loss: false });
-        add(I_, 'Manômetro 0 a 20 bar', 4, 'un', { loss: false });
-        if (!(spkG === 'nao' && A <= 2500)) add(I_, 'Válvula de alívio e medidor de vazão para teste da bomba', 1, 'cj', { loss: false });
+        // as bombas ficam no grupo do sistema que define o porte: só hidrantes → Hidrantes e mangotinhos; com sprinklers → Sprinklers
+        const BG = spkG === 'nao' ? I_ : S_, ambos = hid && spkG !== 'nao' ? 'Atende também os hidrantes' : '';
+        if (spkG === 'nao' && A <= 2500) add(BG, 'Bomba de reforço de incêndio (conforme cálculo)', 1, 'cj', { loss: false });
+        else if (A <= 2500) add(BG, 'Bomba principal e bomba jóquei de sprinklers (conforme cálculo)', 1, 'cj', { loss: false, note: 'Galpão de até 2.500 m²: confirme na Instrução Técnica se a bomba reserva a diesel é exigida' + (ambos ? `. ${ambos}` : '') });
+        else add(BG, 'Casa de bombas de incêndio: bomba principal elétrica, bomba reserva a diesel e bomba jóquei (conforme cálculo)', 1, 'cj', { loss: false, note: ambos });
+        add(BG, 'Manômetro 0 a 20 bar', 4, 'un', { loss: false });
+        if (!(spkG === 'nao' && A <= 2500)) add(BG, 'Válvula de alívio e medidor de vazão para teste da bomba', 1, 'cj', { loss: false });
         warn.push(`Reserva técnica de incêndio estimada em ${num(rti, 0)} m³ (hidrantes${spkG !== 'nao' ? ' e sprinklers' : ''}). O volume oficial sai da Instrução Técnica do Corpo de Bombeiros do estado e do cálculo hidráulico.`);
       }
 
@@ -1009,7 +1011,7 @@
       else if (PF.extra === 0) warn.push(`${PF.nome}: a lista cobre os quartos, as colunas e o barrilete. ${KZ ? 'Lavanderia' : 'Cozinha industrial, lavanderia'}${PF === PERFIS.hospital ? ', gases medicinais, central de esterilização' : ''} e áreas técnicas entram pelo projeto específico.`);
       else warn.push(`${PF.nome}: sanitários e copa por sala. Sanitários coletivos por andar, auditórios e restaurante entram pelo projeto específico.`);
     }
-    const R_ = 'Reservação e recalque', P_ = 'Águas pluviais', I_ = 'Combate a incêndio', C_ = 'Áreas comuns', F_ = 'Consumíveis e fixação';
+    const R_ = 'Reservação e recalque', P_ = 'Águas pluviais', I_ = 'Hidrantes e mangotinhos', C_ = 'Áreas comuns', F_ = 'Consumíveis e fixação';
     let vertical = 0, horizontal = 0;
 
     if (casa) {
