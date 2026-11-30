@@ -65,6 +65,7 @@ const SINAPI_REGRAS = (() => {
     [/^Válvula de governo e alarme \(VGA\) 4"/, imp(1745.12, 'Tyco AV-1-300 4" ranhurada, sem trim', 'QRFS (EUA)', QR + '/valves/tyco-av-1-300-alarm-check-valve-4-in-groove-x-groove-ductile-iron-300-psi-52-203-1-113')],
     [/^Válvula de governo e alarme \(VGA\) 6"/, imp(2182, 'Tyco AV-1-300 6" ranhurada, sem trim', 'FireAlarm.com (EUA)', 'https://firealarm.com/product/tyco-522033115-av-1-300-alarm-check-valve-6-groove-x-groove/')],
     [/^Válvula de controle seccional|^Válvula de bloqueio 4"/, imp(281.35, 'Válvula borboleta ranhurada 4" com chave supervisora', 'QRFS (EUA)', QR + '/valves/butterfly-valve-with-tamper-switch-grooved-4-in')],
+    [/^Válvula de bloqueio 3"/, { c: '6012', nota: 'registro de gaveta bruto 3" (bloqueio do anel de hidrantes)' }],
     [/^Válvula de bloqueio 6"/, imp(437.04, 'Válvula borboleta ranhurada 6" com chave supervisora', 'QRFS (EUA)', QR + '/valves/butterfly-valve-with-tamper-switch-grooved-6-in')],
     [/^Chave detectora de fluxo/, imp(162.68, 'Chave de fluxo System Sensor 4"', 'APFS (EUA)', 'https://apfs.com/product/4-flow-switch')],
     [/^Conjunto de teste e dreno/, imp(188.99, 'AGF TESTanDRAIN 1000, 1"', 'FireAlarm.com (EUA)', 'https://firealarm.com/product/agf-manufacturing-10001000500/')],
@@ -75,6 +76,9 @@ const SINAPI_REGRAS = (() => {
     [/^Curva 90° ranhurada 1 1\/2"/, imp(8.52, 'Curva 90° GemLock Style 100 1 1/2"', 'QRFS (EUA)', QR + '/gemlock-grooved-90-degree-elbow-standard-1-1-2-in-style-100')],
     [/^Curva 90° ranhurada 4"/, imp(36.35, 'Curva 90° GemLock Style 100 4"', 'QRFS (EUA)', QR + '/gemlock-grooved-90-degree-elbow-standard-4-in-style-100')],
     [/^Curva 90° ranhurada 6"/, imp(98.95, 'Curva 90° GemLock Style 100 6"', 'QRFS (EUA)', QR + '/gemlock-grooved-90-degree-elbow-standard-6-in-style-100')],
+    // tês mecânicos coletados em 30/11/2026 (mesma PTAX das demais importações)
+    [/^Tê mecânico ranhurado 6" x 2"/, web(Math.round(55.96 * USD * 2.5 * 100) / 100, `Tê mecânico GemLock Style 15 6" x 2": US$ 55.96 em QRFS (EUA) (coleta 30/11/2026) × R$ ${USD.toFixed(4).replace('.', ',')} (PTAX venda de ${USD_DATA}) × 2,5 para internação, impostos e logística`, QR + '/gemlock-grooved-mechanical-tee-style-15-6-x-2-in')],
+    [/^Tê mecânico ranhurado 6" x 1 1\/2"/, web(Math.round(43.13 * USD * 2.5 * 100) / 100, `Tê mecânico roscado GemLock Style 16 6" x 1 1/2": US$ 43.13 em QRFS (EUA) (coleta 30/11/2026) × R$ ${USD.toFixed(4).replace('.', ',')} (PTAX venda de ${USD_DATA}) × 2,5 para internação, impostos e logística`, QR + '/gemlock-grooved-threaded-mechanical-tee-style-16-6-x-1-1-2-in')],
     [/^Tê ranhurado 6"/, imp(137.99, 'Tê GemLock Style 110 6"', 'QRFS (EUA)', QR + '/gemlock-grooved-tee-standard-style-110-6-in')],
     [/^Tê ranhurado 4"/, imp(70.60, 'Tê GemLock Style 110 4"', 'QRFS (EUA)', QR + '/gemlock-grooved-tee-standard-style-110-4-in')],
     // Itens sem regra achados no SINAPI completo em 08/11/2026 (no início: a primeira regra que casa é a que vale)
@@ -95,7 +99,7 @@ const SINAPI_REGRAS = (() => {
     [/^Bocal de calha \/ saída 100/, '12614'],
     [/^Registro de esfera 2"/, '11747'], [/^Válvula de esfera 1\/2"/, '11748'],
     [/^Válvula de nível \/ torneira de boia 1 1\/2"/, '11763'],
-    [/^Tubo PEAD corrugado 250/, '41779'], [/^Tubo PEAD corrugado 300/, '41780'], [/^Tubo PEAD corrugado 400/, '41781'], [/^Tubo PEAD corrugado 500/, '44812'],
+    [/^Tubo PEAD corrugado 250/, '41779'], [/^Tubo PEAD corrugado 300/, '41780'], [/^Tubo PEAD corrugado 400/, '41781'], [/^Tubo PEAD corrugado 500/, '44812'], [/^Tubo PEAD corrugado 600/, '41782'], [/^Tubo PEAD corrugado 800/, '41783'], [/^Tubo PEAD corrugado 1000/, '41785'],
     [/^Tubo PVC corrugado 200/, { c: '38033', nota: 'tubo de PVC corrugado de parede dupla DN 200 (o SINAPI não tem o de PEAD neste diâmetro)' }],
     [/^Tubo de cobre 28 mm — drenos/, '12744'],
     [/^Tubo de aço carbono DN (\d+)/, { by: { 50: '21148', 65: '21147', 80: '42576', 100: '21151', 150: '7672', 200: '7661' }, g: 1, nota: 'tubo sem costura schedule 40' }],

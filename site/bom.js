@@ -270,8 +270,11 @@
       const A = Math.max(200, v('lgArea')), peG = Math.max(4, v('lgPe') || 10), est = v('lgEstoq'), esc = v('lgEsc');
       const F = Math.max(1, Math.round(v('lgFunc'))), tur = Math.min(3, Math.max(1, Math.round(v('lgTurnos') || 1)));
       const ref = $('lgRef').value, docas = Math.round(v('lgDocas')), patio = v('lgPatio'), sif = $('lgPluv').value === 'sif';
-      const spkG = $('lgSpk').value, hid = $('lgHid').checked, sch10 = $('lgIncMat').value === 'groove10', groove = sch10 || $('lgIncMat').value === 'groove', chuvaG = $('lgChuva').checked;
+      const spkG = $('lgSpk').value, hidMarc = $('lgHid').checked, sch10 = $('lgIncMat').value === 'groove10', groove = sch10 || $('lgIncMat').value === 'groove', chuvaG = $('lgChuva').checked;
       const Lg = Math.sqrt(2 * A), Wg = A / Lg, Pg = 2 * (Lg + Wg);   // planta retangular 2:1
+      // Hidrantes: exigidos acima de 750 m² de área construída (Decreto SP 63.911/2018, referência usada no país); abaixo disso ficam de fora
+      const hid = hidMarc && A > 750;
+      if (hidMarc && !hid) warn.push('Hidrantes não incluídos: galpão de até 750 m², abaixo do limite em que o Corpo de Bombeiros costuma exigir hidrantes (Decreto SP 63.911/2018). Bastam extintores; confirme na Instrução Técnica do seu estado.');
       const heavy = gt === 'industrial' || gt === 'refrigerado';
       const cam = gt === 'refrigerado' ? Math.min(A, v('lgCam')) : 0, cong = gt === 'refrigerado' && $('lgTemp').value === 'congelado';
       const V_ = 'Vestiários e sanitários', B_ = 'Água fria — rede geral', R_ = 'Reservação e recalque', E_ = 'Esgoto sanitário', P_ = 'Águas pluviais',
@@ -423,23 +426,28 @@
         joints += nCond * 4;
       }
       // Coletores enterrados pela vazão (NBR 10844: lâmina de 2/3 do diâmetro; Manning n = 0,011 e declividade de 1%).
-      // Capacidade a 2/3: DN 200 ≈ 30 L/s, 250 ≈ 55, 300 ≈ 90, 400 ≈ 195, 500 ≈ 350. Acima disso, mais de um coletor.
+      // Capacidade a 2/3: DN 200 ≈ 30 L/s, 250 ≈ 55, 300 ≈ 90, 400 ≈ 195, 500 ≈ 350, 600 ≈ 570, 800 ≈ 1.230, 1000 ≈ 2.230.
       const coletor = (q, onde, m) => {
-        const dn = [[30, 200], [55, 250], [90, 300], [195, 400], [350, 500]].find(([cap]) => q <= cap);
-        const d = dn ? dn[1] : 500, ramais = dn ? 1 : Math.ceil(q / 350);
+        const dn = [[30, 200], [55, 250], [90, 300], [195, 400], [350, 500], [570, 600], [1230, 800], [2230, 1000]].find(([cap]) => q <= cap);
+        const d = dn ? dn[1] : 1000, ramais = dn ? 1 : Math.ceil(q / 2230);
         add(P_, d === 200 ? `Tubo PVC corrugado 200 mm — ${onde}` : `Tubo PEAD corrugado ${d} mm — ${onde}`, m * ramais, 'm',
           { pack: ['barra', 6], note: `Vazão ${num(q, 0)} L/s; DN ${d} a 1%${ramais > 1 ? `, ${ramais} coletores em paralelo` : ''}` });
       };
+      // Perímetro: as descidas se dividem pelos dois lados do galpão até a saída, então cada metade leva metade da vazão da cobertura
       const Qcob = 150 * A / 3600;
-      coletor(Qcob, 'coletor pluvial enterrado (perímetro)', Pg * 0.6);
+      coletor(Qcob / 2, 'coletor pluvial enterrado (perímetro)', Pg * 0.6);
       add(P_, 'Caixa de passagem pluvial 80 x 80 cm', Math.ceil(Pg * 0.6 / 30) + Math.ceil(nCond / 2), 'un', { loss: false });
       if (patio) {
-        add(P_, 'Canaleta de drenagem com grelha de ferro fundido (pátio)', 2 * Math.sqrt(patio), 'm');
+        // Pátio: ramais a cada 25 m atravessando o pátio, cada um com a sua parte da vazão, e um coletor-tronco com a vazão total
+        const lado = Math.sqrt(patio), nRam = Math.max(1, Math.ceil(lado / 25)), Qpat = 150 * patio / 3600;
+        add(P_, 'Canaleta de drenagem com grelha de ferro fundido (pátio)', 2 * lado, 'm');
         add(P_, 'Boca de lobo / caixa com grelha 60 x 60 cm (pátio)', Math.ceil(patio / 400), 'un', { loss: false });
-        coletor(150 * patio / 3600, 'drenagem do pátio', patio / 20);
-        add(P_, 'Poço de visita do pátio', Math.ceil(patio / 20 / 30) + 1, 'un', { loss: false });
+        coletor(Qpat / nRam, `drenagem do pátio (${nRam} ${nRam > 1 ? 'ramais' : 'ramal'})`, nRam * lado);
+        if (nRam > 1) coletor(Qpat, 'drenagem do pátio (coletor-tronco)', lado);
+        add(P_, 'Poço de visita do pátio', nRam + 1, 'un', { loss: false, note: 'um em cada encontro de ramal com o tronco e um na saída' });
       }
-      if (A + patio > 500) add(P_, 'Reservatório de detenção de águas pluviais (volume útil)', (A + patio) * 0.03, 'm³', { loss: false, note: '≈ 30 mm sobre as áreas impermeáveis, se a lei municipal exigir' });
+      // Detenção pela fórmula da lei paulistana (Lei 13.276/2002): V = 0,15 × área impermeável × 0,06 m/h × 1 h ≈ 9 L por m²
+      if (A + patio > 500) add(P_, 'Reservatório de detenção de águas pluviais (volume útil)', (A + patio) * 0.009, 'm³', { loss: false, note: 'V = 0,15 × área impermeável × 0,06 m/h × 1 h (Lei 13.276/2002, São Paulo); confira a lei da sua cidade' });
       else warn.push('Reservatório de detenção não incluído: área impermeável até 500 m², abaixo do limite usual das leis municipais (ex.: São Paulo, Lei 13.276/2002). Confira a lei da sua cidade.');
       if (patio > 4 * A) warn.push(`Pátio de ${int(patio)} m², mais de 4 vezes a área do galpão: confira o valor (o tipo de galpão escolhido traz um pátio típico, que deve ser ajustado à obra).`);
       vertical += nCond * (peG + 2); horizontal += Pg;
@@ -455,29 +463,39 @@
       };
       let rti = 0, nBicos = 0;
       if (hid) {
+        // Tipo do sistema e reserva técnica pela IT 22/2025 do CBPMESP (Tabelas 2 e 3), pela área e pela ocupação:
+        // depósito logístico de carga alta → Tipo 4 (300 L/min por hidrante); indústria, comércio, cross-docking e refrigerado de carga
+        // média → Tipo 3 (200 L/min). Os dois usam mangueira de 40 mm (1 1/2"), 30 m por hidrante.
+        const tipo4 = gt === 'logistico', faixa = A <= 2500 ? 0 : A <= 5000 ? 1 : A <= 10000 ? 2 : A <= 20000 ? 3 : 4;
+        const RTI_IT22 = tipo4 ? [28, 32, 48, 64, 96] : [12, 18, 25, 35, 48];
         const nHid = Math.max(2, Math.ceil(Pg / 40)) + Math.floor(A / 5000);
-        steel(I_, '4', 100, 'anel de hidrantes em volta do galpão', Pg * 1.1 + 20, nHid, 10);
+        steel(I_, tipo4 ? '4' : '3', tipo4 ? 100 : 80, 'anel de hidrantes em volta do galpão', Pg * 1.1 + 20, nHid, 10);
         steel(I_, '2 1/2', 65, 'derivações dos hidrantes', nHid * 6, 0, nHid);
-        add(I_, 'Válvula angular 2 1/2" com adaptador storz', nHid, 'un', { loss: false });
+        add(I_, 'Válvula angular 2 1/2" com adaptador storz', nHid, 'un', { loss: false, note: 'Com redução storz para a mangueira de 1 1/2"' });
         add(I_, 'Abrigo para mangueira', nHid, 'un', { loss: false });
-        add(I_, 'Mangueira de incêndio 2 1/2", 15 m', nHid * 2, 'un', { loss: false });
-        add(I_, 'Esguicho regulável 2 1/2"', nHid, 'un', { loss: false });
+        add(I_, 'Mangueira de incêndio 1 1/2", 15 m', nHid * 2, 'un', { loss: false, note: `30 m por hidrante, sistema Tipo ${tipo4 ? 4 : 3} (IT 22/2025)` });
+        add(I_, 'Esguicho regulável 1 1/2"', nHid, 'un', { loss: false });
         add(I_, 'Chave de mangueira storz', nHid, 'un', { loss: false });
-        add(I_, 'Válvula de bloqueio 4" para setorizar o anel', Math.ceil(nHid / 4) + 1, 'un', { loss: false });
+        add(I_, `Válvula de bloqueio ${tipo4 ? '4' : '3'}" para setorizar o anel`, Math.ceil(nHid / 4) + 1, 'un', { loss: false });
         add(I_, 'Registro de recalque (hidrante de recalque) no passeio', 1, 'un', { loss: false });
-        rti += 2 * 1000 * 60 / 1000;   // 2 hidrantes simultâneos, 1.000 L/min, 60 min
+        rti += RTI_IT22[faixa];
       }
       if (spkG !== 'nao') {
-        const esfr = spkG === 'esfr', b = Math.ceil(A / 9), bSeco = cong ? Math.ceil(cam / 9) : 0, nVGA = Math.max(1, Math.ceil(A / 3700));
-        const nTr = Math.max(1, Math.ceil(Wg / 35)), lRam = A / 3 * 1.05, lTr = nTr * Lg * 1.05;
+        // Risco: armazenagem (logístico, cross-docking, refrigerado) ou ordinário (industrial e comercial sem ESFR, NBR 10897 / NFPA 13 grupo 2)
+        const esfr = spkG === 'esfr', ord = !esfr && (gt === 'industrial' || gt === 'comercial'), aBico = ord ? 12 : 9;
+        const b = Math.ceil(A / aBico), bSeco = cong ? Math.ceil(cam / aBico) : 0, nVGA = Math.max(1, Math.ceil(A / 3700));
+        const nTr = Math.max(1, Math.ceil(Wg / 35)), lRam = A / (ord ? 3.5 : 3) * 1.05, lTr = nTr * Lg * 1.05;
+        const nRamais = Math.ceil(lRam / (Wg / nTr));   // cada ramal sai do tronco por um tê mecânico
         nBicos = b;
-        add(S_, esfr ? 'Bico ESFR K-25 pendente 74 °C (supressão)' : 'Bico de sprinkler K-115 74 °C para armazenagem (controle)', b - bSeco, 'un', { loss: false, note: 'Cerca de 9 m² por bico' });
+        add(S_, esfr ? 'Bico ESFR K-25 pendente 74 °C (supressão)' : ord ? 'Bico de sprinkler spray padrão 68 °C 1/2" K-80 (risco ordinário)' : 'Bico de sprinkler K-115 74 °C para armazenagem (controle)', b - bSeco, 'un', { loss: false, note: `Cerca de ${aBico} m² por bico` });
         if (bSeco) add(S_, 'Bico de sprinkler seco pendente (dry pendent) — câmaras congeladas', bSeco, 'un', { loss: false });
         add(S_, 'Bicos de reserva com armário e chave de troca', Math.max(6, Math.ceil(b * 0.02)), 'un', { loss: false });
         steel(S_, esfr ? '2' : '1 1/2', esfr ? 50 : 40, 'ramais de sprinklers', lRam, 0, Math.ceil(lRam / 40));
         add(S_, `Tê de redução com saída para bico (${esfr ? '1"' : '3/4"'})`, b);
         plugT(S_, `Bujão de ferro galvanizado ${esfr ? '1"' : '3/4"'} para saída de sprinkler`, b, 'teste hidrostático, NBR 10897 / NFPA 13, antes da instalação dos bicos');
-        steel(S_, '6', 150, 'troncos (subgerais) de sprinklers', lTr, Math.ceil(lRam / (Wg / nTr)), nTr * 2);
+        // troncos: os ramais saem por tê mecânico (abraça o tubo, sem cortar nem emendar); tês e curvas só nas pontas dos troncos
+        steel(S_, '6', 150, 'troncos (subgerais) de sprinklers', lTr, nTr, nTr * 2);
+        add(S_, `Tê mecânico ranhurado 6" x ${esfr ? '2' : '1 1/2'}" — saída do tronco para cada ramal`, nRamais, 'un', { loss: false });
         steel(S_, '6', 150, 'alimentação das válvulas de governo', nVGA * (peG + 3), nVGA, nVGA * 2);
         add(S_, 'Válvula de governo e alarme (VGA) 6"', nVGA, 'un', { loss: false, note: 'Uma a cada 3.700 m², aproximadamente' });
         add(S_, 'Válvula de bloqueio 6" com chave supervisora', nVGA, 'un', { loss: false });
@@ -486,15 +504,21 @@
         if (cong) add(S_, 'Sistema de pré-ação (ou tubo seco) para as câmaras congeladas, com compressor de ar', 1, 'cj', { loss: false });
         add(S_, 'Suporte de tubulação (tirante, abraçadeira e contraventamento)', Math.ceil(lRam / 3.5 + lTr / 3.5), 'un');
         add(S_, 'Registro de recalque de sprinklers no passeio', 1, 'un', { loss: false });
-        rti += esfr ? 12 * 600 * 60 / 1000 : 260 * 12 * 90 / 1000;   // ESFR: 12 bicos x 60 min; controle: 260 m² x 12 mm/min x 90 min
+        // ESFR: 12 bicos x 600 L/min x 60 min; armazenagem: 260 m² x 12 mm/min x 90 min; risco ordinário: 140 m² x 8,1 mm/min x 60 min
+        // (a área de operação nunca passa da área do galpão)
+        rti += esfr ? Math.min(12, b) * 600 * 60 / 1000 : ord ? Math.min(140, A) * 8.1 * 60 / 1000 : Math.min(260, A) * 12 * 90 / 1000;
         vertical += nVGA * (peG + 3);
         if (esfr && (est > 12.2 || peG > 13.7)) warn.push('ESFR: acima de 12,2 m de armazenagem ou 13,7 m de pé-direito, a NFPA 13 exige bicos especiais ou sprinklers nos porta-paletes (in-rack). Confirme no projeto.');
         if (!esfr && est > 3.7) warn.push('Sprinklers de controle com armazenagem acima de 3,7 m costumam exigir sprinklers também nos porta-paletes (in-rack). Avalie o ESFR.');
       } else if (A > 1500 && gt !== 'comercial') warn.push('Galpões grandes costumam exigir chuveiros automáticos pelas Instruções Técnicas do Corpo de Bombeiros (área, altura e carga de incêndio). Confirme antes de dispensar.');
       if (hid || spkG !== 'nao') {
-        add(I_, 'Casa de bombas de incêndio: bomba principal elétrica, bomba reserva a diesel e bomba jóquei (conforme cálculo)', 1, 'cj', { loss: false });
+        // Porte das bombas pelo sistema: só hidrantes em galpão pequeno → motobomba de reforço; sprinklers até 2.500 m² → bomba elétrica e jóquei;
+        // acima disso → casa de bombas completa, com reserva a diesel
+        if (spkG === 'nao' && A <= 2500) add(I_, 'Bomba de reforço de incêndio (conforme cálculo)', 1, 'cj', { loss: false });
+        else if (A <= 2500) add(I_, 'Bomba principal e bomba jóquei de sprinklers (conforme cálculo)', 1, 'cj', { loss: false, note: 'Galpão de até 2.500 m²: confirme na Instrução Técnica se a bomba reserva a diesel é exigida' });
+        else add(I_, 'Casa de bombas de incêndio: bomba principal elétrica, bomba reserva a diesel e bomba jóquei (conforme cálculo)', 1, 'cj', { loss: false });
         add(I_, 'Manômetro 0 a 20 bar', 4, 'un', { loss: false });
-        add(I_, 'Válvula de alívio e medidor de vazão para teste da bomba', 1, 'cj', { loss: false });
+        if (!(spkG === 'nao' && A <= 2500)) add(I_, 'Válvula de alívio e medidor de vazão para teste da bomba', 1, 'cj', { loss: false });
         warn.push(`Reserva técnica de incêndio estimada em ${num(rti, 0)} m³ (hidrantes${spkG !== 'nao' ? ' e sprinklers' : ''}). O volume oficial sai da Instrução Técnica do Corpo de Bombeiros do estado e do cálculo hidráulico.`);
       }
 
