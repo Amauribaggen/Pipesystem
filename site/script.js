@@ -304,6 +304,7 @@ function renderMaterial(m) {
     ${cmpTiposHTML(m.id)}
     ${bimBoxHTML(m.id)}
     ${cmpLinksHTML(m.id)}
+    ${typeof rqFichaHTML === 'function' ? rqFichaHTML(m.id) : ''}
     <div class="sheet__actions">
       <a href="#contato" class="btn" data-subject="Cotação de materiais" data-question="Cotação de ${m.name}: (informe diâmetros, quantidades e local de entrega) ">Solicitar cotação</a>
       <a href="#contato" class="btn btn--ghost" data-subject="Consulta técnica" data-question="Consulta sobre ${m.name}: ">Consulta técnica</a>

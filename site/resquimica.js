@@ -346,13 +346,50 @@ function rqClasse(f, mat, i) {
   return s && s[s.length - 1] === 'C' ? 'C' : '-';
 }
 
+// Fichas do catálogo ligadas à tabela: id da ficha -> materiais da tabela que ela usa
+const RQ_FICHAS = {
+  'mat-pvc': ['pvc'], 'mat-conexoes-pvc': ['pvc'], 'mat-pvc-roscavel': ['pvc'], 'mat-conexoes-pvc-roscavel': ['pvc'], 'mat-pvc-esgoto': ['pvc'], 'mat-pvc-agua': ['pvc'],
+  'mat-pvc-bucha-latao': ['pvc', 'latao'], 'mat-industriais-termoplasticos': ['pvc', 'cpvc'], 'mat-cpvc': ['cpvc'], 'mat-conexoes-cpvc': ['cpvc'],
+  'mat-pex': ['pex'], 'mat-multicamada': ['pex'], 'mat-pe': ['pead', 'pp'], 'mat-ppr': ['pp'], 'mat-conexoes-ppr': ['pp'], 'mat-conexoes-pe': ['pead'], 'mat-corrugados': ['pead'],
+  'mat-prfv': ['prfv'], 'mat-reservatorios': ['pead', 'prfv'], 'mat-tanques-quimicos': ['pead', 'pp', 'prfv', 'pvdf', 'inox316'],
+  'mat-cobre': ['cobre'], 'mat-conexoes-cobre': ['cobre', 'latao'], 'mat-press-cobre': ['cobre', 'latao'],
+  'mat-latao': ['latao'], 'mat-latao-soldaveis': ['latao'], 'mat-latao-rosca': ['latao'], 'mat-registros': ['latao'], 'mat-coletores': ['latao', 'inox304'],
+  'mat-aco': ['aco'], 'mat-aco-sem-costura': ['aco'], 'mat-press-aco': ['aco'], 'mat-conexoes-forjadas': ['aco', 'inox316'], 'mat-conexoes-solda': ['aco', 'inox316', 'duplex'], 'mat-flanges': ['aco', 'inox316'],
+  'mat-inox': ['inox304', 'inox316'], 'mat-conexoes-inox': ['inox304', 'inox316'], 'mat-press-inox': ['inox316'], 'mat-flexiveis': ['inox304', 'epdm'],
+  'mat-ferro': ['ferro'], 'mat-smu': ['ferro'], 'mat-grooved': ['ferro', 'epdm'], 'mat-ranhurado': ['ferro', 'epdm'], 'mat-galv': ['ferro'],
+  'mat-ar-comprimido': ['alu', 'aco', 'pead', 'pp'],
+  'mat-valvulas': ['latao', 'ferro', 'inox316', 'epdm', 'ptfe'], 'mat-esfera-monobloco': ['latao', 'inox316', 'ptfe'], 'mat-esfera-tripartida': ['aco', 'inox316', 'ptfe'],
+  'mat-gaveta': ['ferro', 'latao', 'epdm'], 'mat-globo': ['ferro', 'aco', 'inox316'], 'mat-retencao': ['ferro', 'latao', 'epdm', 'nbr'],
+  'mat-borboleta': ['ferro', 'inox316', 'epdm', 'nbr', 'fkm', 'ptfe'], 'mat-borboleta-wafer': ['ferro', 'epdm', 'nbr', 'fkm'], 'mat-borboleta-lug': ['ferro', 'epdm', 'nbr', 'fkm'],
+  'mat-borboleta-flangeada': ['ferro', 'epdm', 'nbr'], 'mat-borboleta-assento-resiliente': ['epdm', 'nbr', 'fkm'], 'mat-borboleta-dupla-excentrica': ['aco', 'inox316', 'ptfe'],
+  'mat-borboleta-alto-desempenho': ['aco', 'inox316', 'ptfe'], 'mat-borboleta-tripla-excentrica': ['aco', 'inox316', 'duplex'], 'mat-mangote': ['epdm', 'nbr'], 'mat-macho': ['ferro', 'ptfe'],
+  'mat-bombas': ['ferro', 'inox316', 'latao'], 'mat-dosadoras': ['pvc', 'pp', 'pvdf', 'epdm', 'fkm', 'ptfe'], 'mat-cloradores': ['pvc', 'pvdf', 'fkm', 'ptfe'],
+  'mat-juntas': ['epdm', 'nbr', 'fkm', 'ptfe'], 'mat-vedantes': ['ptfe'], 'mat-selos-mecanicos': ['epdm', 'nbr', 'fkm', 'ptfe'], 'mat-mangueiras': ['pvc', 'epdm', 'nbr'],
+  'mat-juntas-expansao': ['epdm', 'nbr', 'inox304'],
+};
+// Quadro "Resistência química" na ficha do material (janela da ficha e página própria /materiais/...)
+function rqFichaHTML(matId, h = 'h4') {
+  const ms = RQ_FICHAS[matId];
+  if (!ms) return '';
+  const curto = f => f.n + (/^\d/.test(f.c) && f.c !== '100%' ? ' ' + f.c : '');
+  const linhas = ms.map(m => {
+    const n = { A: 0, B: 0, C: 0 };
+    const nao = RQ_FLUIDOS.filter(f => { const c = rqClasse(f, m, 0); if (n[c] !== undefined) n[c]++; return c === 'C'; });
+    return `<li><a href="/resistencia-quimica?m=${m}"><b>${RQ_MATERIAIS[m][0]}</b> a 20 °C: ${n.A} fluidos resistentes, ${n.B} com restrição e ${n.C} não recomendados →</a>` +
+      (nao.length ? `<small>Não usar com: ${nao.slice(0, 8).map(curto).join(', ')}${nao.length > 8 ? ` e mais ${nao.length - 8}` : ''}.</small>` : '') + '</li>';
+  }).join('');
+  return `<${h}${h === 'h4' ? '' : ' class="page__h"'}>Resistência química</${h}>
+    <ul class="rqfi">${linhas}</ul>
+    <p class="tags__note">Classes de ${RQ_FLUIDOS.length} fluidos de ${RQ_TEMPS[0]} a ${RQ_TEMPS[RQ_TEMPS.length - 1]} °C na <a href="/resistencia-quimica">Tabela de Resistência Química</a>, para orientação: confirme com o fabricante da linha.</p>`;
+}
+
 (() => {
-  const box = document.getElementById('rqApp');
+  const box = typeof document !== 'undefined' && document.getElementById('rqApp');
   if (!box) return;
   const $ = id => document.getElementById(id);
   const norm = t => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  const st = { q: '', g: '', fam: '', t: 0, sel: null };
+  const st = { q: '', g: '', fam: '', t: 0, sel: null, mat: null };
   const grupos = [...new Set(RQ_FLUIDOS.map(f => f.g))];
   const mats = () => Object.keys(RQ_MATERIAIS).filter(m => !st.fam || RQ_MATERIAIS[m][1] === st.fam);
   const cel = (c, extra = '') => `<span class="rq__c rq__c--${c === '-' ? 'n' : c}"${extra}>${c === 'X' ? '×' : c === '-' ? '–' : c}</span>`;
@@ -367,14 +404,25 @@ function rqClasse(f, mat, i) {
     const lista = RQ_FLUIDOS.filter(f => (!st.g || f.g === st.g) && terms.every(w => norm([f.n, f.c, f.g, f.k].join(' ')).includes(w)));
     const ms = mats();
     $('rqCount').textContent = `${lista.length} de ${RQ_FLUIDOS.length} fluidos × ${ms.length} materiais a ${RQ_TEMPS[st.t]} °C`;
-    $('rqTabela').innerHTML = lista.length ? `<table class="rq__tab"><thead><tr><th scope="col">Fluido</th>${ms.map(m => `<th scope="col" title="${esc(RQ_MATERIAIS[m][3])}"><span>${RQ_MATERIAIS[m][0]}</span></th>`).join('')}</tr></thead><tbody>` +
-      lista.map(f => `<tr id="rq-${f.id}" class="${st.sel === f.id ? 'is-sel' : ''}"><th scope="row"><button type="button" data-f="${f.id}">${nomeF(f)}</button></th>${ms.map(m => { const c = rqClasse(f, m, st.t); return `<td>${cel(c, ` title="${RQ_MATERIAIS[m][0]} · ${esc(f.n)} ${esc(f.c)}: ${RQ_CLASSES[c]}"`)}</td>`; }).join('')}</tr>`).join('') + '</tbody></table>'
+    $('rqTabela').innerHTML = lista.length ? `<table class="rq__tab"><thead><tr><th scope="col">Fluido</th>${ms.map(m => `<th scope="col" title="${esc(RQ_MATERIAIS[m][3])}"${st.mat === m ? ' class="is-m"' : ''}><button type="button" data-m="${m}" aria-pressed="${st.mat === m}">${RQ_MATERIAIS[m][0]}</button></th>`).join('')}</tr></thead><tbody>` +
+      lista.map(f => `<tr id="rq-${f.id}" class="${st.sel === f.id ? 'is-sel' : ''}"><th scope="row"><button type="button" data-f="${f.id}">${nomeF(f)}</button></th>${ms.map(m => { const c = rqClasse(f, m, st.t); return `<td${st.mat === m ? ' class="is-m"' : ''}>${cel(c, ` title="${RQ_MATERIAIS[m][0]} · ${esc(f.n)} ${esc(f.c)}: ${RQ_CLASSES[c]}"`)}</td>`; }).join('')}</tr>`).join('') + '</tbody></table>'
       : `<p class="rq__vazio">Nenhum fluido encontrado. <a href="#contato" class="link" data-subject="Consulta técnica" data-question="Resistência química: incluir o fluido ">Peça a inclusão →</a></p>`;
   };
 
+  // painel de um material: os fluidos de cada classe na temperatura escolhida
+  const fichaMat = () => {
+    const m = st.mat, M = RQ_MATERIAIS[m];
+    const lista = c => RQ_FLUIDOS.filter(f => rqClasse(f, m, st.t) === c);
+    const bloco = (c, t) => { const l = lista(c); return l.length ? `<h5>${cel(c)} ${t} <small>(${l.length})</small></h5><p class="rq__fl">${l.map(f => `<button type="button" data-f="${f.id}">${esc(f.n)}${f.c !== '—' ? ` <small>${esc(f.c)}</small>` : ''}</button>`).join('')}</p>` : ''; };
+    $('rqFicha').hidden = false;
+    $('rqFicha').innerHTML = `<div class="rq__fhead"><h4>${M[0]} <small>a ${RQ_TEMPS[st.t]} °C</small></h4><button type="button" class="rq__fechar" data-fechar aria-label="Fechar">×</button></div>
+      <p class="rq__fsub">${M[1]} · temperatura máxima de serviço ${M[2]} °C. ${esc(M[3])}</p>
+      ${RQ_TEMPS[st.t] > M[2] ? `<p class="rq__obs"><b>Atenção:</b> ${RQ_TEMPS[st.t]} °C está acima da temperatura máxima deste material.</p>` : bloco('C', 'Não recomendado') + bloco('B', 'Resistência limitada') + bloco('A', 'Resistente') + bloco('-', 'Sem dado')}
+      <p class="rq__fsub">Clique num fluido para ver todas as temperaturas e os cuidados. Para outra temperatura, use o filtro acima; para outro material, clique no nome dele no topo da tabela.</p>`;
+  };
   const ficha = () => {
     const f = RQ_FLUIDOS.find(x => x.id === st.sel);
-    if (!f) { $('rqFicha').hidden = true; return; }
+    if (!f) { if (st.mat) fichaMat(); else $('rqFicha').hidden = true; return; }
     const ordem = { A: 0, B: 1, '-': 2, X: 3, C: 4 };
     const ms = Object.keys(RQ_MATERIAIS).sort((a, b) => ordem[rqClasse(f, a, st.t)] - ordem[rqClasse(f, b, st.t)]);
     const bloco = (titulo, filtro) => { const l = ms.filter(m => filtro(rqClasse(f, m, st.t))); return l.length ? `<p class="rq__res"><b>${titulo}:</b> ${l.map(m => RQ_MATERIAIS[m][0]).join(', ')}</p>` : ''; };
@@ -421,14 +469,23 @@ function rqClasse(f, mat, i) {
   $('rqTemp').addEventListener('change', e => { st.t = +e.target.value; render(); });
   $('rqGrupos').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b) return; st.g = b.dataset.g; $('rqGrupos').querySelectorAll('[data-g]').forEach(x => { x.setAttribute('aria-pressed', x === b); x.classList.toggle('is-on', x === b); }); tabela(); });
   $('rqFams').addEventListener('click', e => { const b = e.target.closest('[data-fam]'); if (!b) return; st.fam = b.dataset.fam; $('rqFams').querySelectorAll('[data-fam]').forEach(x => { x.setAttribute('aria-pressed', x === b); x.classList.toggle('is-on', x === b); }); tabela(); });
+  $('rqTabela').addEventListener('click', e => { const h = e.target.closest('[data-m]'); if (!h) return; st.mat = st.mat === h.dataset.m ? null : h.dataset.m; st.sel = null; render(); if (st.mat) $('rqFicha').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
   $('rqTabela').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; st.sel = st.sel === b.dataset.f ? null : b.dataset.f; render(); if (st.sel) $('rqFicha').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
   $('rqFicha').addEventListener('click', e => {
-    if (e.target.closest('[data-fechar]')) { st.sel = null; render(); return; }
+    if (e.target.closest('[data-fechar]')) { if (st.sel) st.sel = null; else st.mat = null; render(); return; }
+    const fl = e.target.closest('[data-f]'); if (fl) { st.sel = fl.dataset.f; render(); $('rqFicha').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
     const b = e.target.closest('[data-calc]'); if (!b) return;
     $('rqcFluido').value = b.dataset.calc; $('rqcTemp').value = RQ_TEMPS[st.t]; calc(); $('rqCalc').scrollIntoView({ block: 'start', behavior: 'smooth' });
   });
   // link direto para um fluido: /guias-praticos#rq-acetona
   const abrirHash = () => { const m = location.hash.match(/^#rq-(.+)/); if (m && RQ_FLUIDOS.some(f => f.id === m[1])) { st.sel = m[1]; st.q = ''; st.g = ''; $('rqBusca').value = ''; render(); $('rqFicha').scrollIntoView({ block: 'start' }); } };
   addEventListener('hashchange', abrirHash);
+  // material escolhido pelo endereço: /resistencia-quimica?m=pvc (link da ficha do catálogo) ou #rqm-pvc
+  const mParam = new URLSearchParams(location.search).get('m') || (location.hash.match(/^#rqm-(\w+)/) || [])[1];
+  if (mParam && RQ_MATERIAIS[mParam]) {
+    st.mat = mParam;
+    const rola = () => $('rqFicha').scrollIntoView({ block: 'start' });
+    if (document.readyState === 'complete') setTimeout(rola); else addEventListener('load', () => setTimeout(rola, 50), { once: true });
+  }
   render(); abrirHash();
 })();

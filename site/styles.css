@@ -2662,3 +2662,18 @@ table th, table td { text-align: center !important; }
   .rqc__grid label:last-child { grid-column: auto; }
   .rq__tab tbody th { min-width: 140px; }
 }
+/* Resistência química: material em destaque e quadro na ficha do catálogo */
+.rq__tab thead th button { all: unset; cursor: pointer; display: block; text-align: center; }
+.rq__tab thead th button:hover, .rq__tab thead th button:focus-visible { color: var(--teal-d, #0e7f8f); text-decoration: underline; }
+.rq__tab thead th.is-m { background: #d9f2f5; color: var(--ink); }
+.rq__tab td.is-m { background: #f0fafb; }
+.rq__ficha h5 { margin: 12px 0 6px; font-size: .9rem; display: flex; align-items: center; gap: 6px; color: var(--ink); }
+.rq__ficha h5 small { color: var(--muted); font-weight: 500; }
+.rq__fl { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+.rq__fl button { font: 600 .8rem var(--font); color: var(--ink); background: #f6f8fa; border: 1px solid #dde3ea; border-radius: 999px; padding: 4px 10px; cursor: pointer; }
+.rq__fl button:hover, .rq__fl button:focus-visible { border-color: var(--teal, #1fb6c9); background: #fff; }
+.rq__fl small { color: var(--muted); font-weight: 500; }
+.rqfi { list-style: none; padding: 0; margin: 6px 0; display: grid; gap: 8px; }
+.rqfi li { padding: 10px 12px; border: 1px solid var(--line); border-left: 4px solid var(--teal, #1fb6c9); border-radius: 10px; }
+.rqfi a { font-weight: 600; }
+.rqfi small { display: block; margin-top: 4px; color: var(--muted); font-size: .82rem; }
