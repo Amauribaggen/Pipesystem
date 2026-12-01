@@ -1676,6 +1676,18 @@ ul.bimbox { list-style: none; padding: 0; margin: 0 0 8px; display: grid; gap: 6
 .gptab[aria-selected=true] { background: var(--teal); color: #04202a; border-color: var(--teal); }
 .gptab small { opacity: .75; font-weight: 500; }
 .gpatalhos { margin-top: 18px; }
+/* cabeçalho com atalhos: os atalhos usam toda a largura; o texto continua limitado para a leitura */
+.section__head:has(.gpatalhos) { max-width: none; }
+/* atalhos: Comparativos (o primeiro bloco da página) em azul; os demais com contorno turquesa forte */
+.gpatalhos a.gptab { border: 2px solid #0e7f8f; color: #0b1220; background: #fff; }
+.gpatalhos a.gptab small { color: #0e7f8f; opacity: 1; }
+.gpatalhos a.gptab:hover { background: #0e7f8f; color: #fff; }
+.gpatalhos a.gptab:hover small { color: #d9f6f9; }
+.gpatalhos a.gptab[href="#comparativos"] { background: #0d4f9c; border-color: #0d4f9c; color: #fff; }
+.gpatalhos a.gptab[href="#comparativos"] small { color: #cfe2ff; }
+.gpatalhos a.gptab[href="#comparativos"]:hover { background: #0a3f7d; border-color: #0a3f7d; }
+.section__head:has(.gpatalhos) > :not(.gpatalhos) { max-width: 680px; }
+.section__head:has(.gpatalhos) > p:not(.eyebrow) { color: var(--graphite, var(--muted)); font-size: 1.05rem; }
 /* páginas de seção: menos espaço entre a barra do topo e o título (a página inicial começa pelo hero e não muda) */
 main > .section:first-child { padding-top: 28px; }
 .gpatalhos a.gptab { text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }

@@ -262,9 +262,11 @@ export function separar(out, D, src) {
   const urls = [];
   for (const p of PAGINAS) {
     // o título da seção vira o h1 da página (ou o título geral, quando a página tem um)
-    const sec = p.head
+    let sec = p.head
       ? porId[p.id].html.replace(/(<div class="container">)/, `$1\n      <header class="section__head">${p.head.replace(/<h2\b([^>]*)>([\s\S]*?)<\/h2>/, '<h1$1>$2</h1>')}</header>`)
       : porId[p.id].html.replace(/<h2\b([^>]*)>([\s\S]*?)<\/h2>/, '<h1$1>$2</h1>');
+    // "Início › Seção" no topo, à esquerda, como nas fichas e nas Estatísticas
+    sec = sec.replace(/(<section\b[^>]*>)/, `$1\n    <div class="container"><nav class="crumbs" aria-label="Você está em"><ol><li><a href="/">Início</a></li><li><span aria-current="page">${attr(p.nome)}</span></li></ol></nav></div>`);
     const apos = sec.slice(sec.indexOf('</h1>'));
     const desc0 = texto((apos.match(/<p\b(?![^>]*eyebrow)[^>]*>([\s\S]*?)<\/p>/) || [])[1] || p.resumo).replace(/"/g, '');
     const d = desc0.length > 158 ? desc0.slice(0, 155).replace(/\s+\S*$/, '') + '…' : desc0;
