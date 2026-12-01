@@ -533,3 +533,26 @@
 :root body #ferramentas .calcdlg a[href="#lmatTool"] { color: #a34b00 !important; }
 :root body #ferramentas .calcdlg .link, :root body #ferramentas .calcdlg a:not(.btn) { color: var(--teal-d); }
 :root body #ferramentas .calcdlg .hint.warn { color: #a34b00 !important; }
+
+/* ===== Vitrine "Escolha a área" (01/12/2026): cartões alinhados linha a linha e mais compactos =====
+   - subgrid: em cada linha, o corpo e os atalhos dos 4 cartões começam na mesma altura;
+   - resumo em até 3 linhas; número e "Abrir" lado a lado no pé do corpo;
+   - faixa turquesa no topo e número em destaque; atalhos menores. */
+:root body .vitrine__grid { gap: 20px; }
+:root body .vcard { box-shadow: inset 0 4px 0 var(--teal); }
+:root body .vcard:hover { box-shadow: inset 0 4px 0 var(--teal-d), var(--shadow); }
+@supports (grid-template-rows: subgrid) {
+  :root body .vcard { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 0; }
+}
+:root body .vcard__main { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto auto 1fr; align-content: start; column-gap: 12px; row-gap: 10px; padding: 24px 24px 18px; }
+:root body .vcard__tag, :root body .vcard h3, :root body .vcard__main p { grid-column: 1 / -1; }
+:root body .vcard__tag { justify-self: start; }
+:root body .vcard h3 { font-size: 1.25rem; line-height: 1.2; }
+:root body .vcard__main p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-size: .92rem; line-height: 1.5; }
+:root body .vcard__num { grid-column: 1; align-self: end; margin: 0; padding-top: 8px; font-size: .82rem; line-height: 1.2; }
+:root body .vcard__num b { display: block; color: var(--teal-d); font-size: 1.9rem; line-height: 1; margin-bottom: 2px; }
+:root body .vcard__go { grid-column: 2; grid-row: 4; align-self: end; justify-self: end; white-space: nowrap; padding: 6px 12px; border-radius: 999px; background: var(--ink); color: #fff; font-size: .82rem; }
+:root body .vcard:hover .vcard__go { text-decoration: none; background: var(--teal-d); }
+:root body .vcard__links { align-content: start; gap: 6px; padding: 14px 24px 20px; background: #fafbfc; }
+:root body .vcard__links a { padding: .2em .75em; font-size: .78rem; font-weight: 600; }
+@media (pointer: fine) { :root body .vcard__links a { min-height: 28px; } }
