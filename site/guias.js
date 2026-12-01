@@ -912,6 +912,9 @@ const CHECKS = [
 
   // abas e filtro de tema
   const TABS = [['guias', 'Passo a passo', GUIAS.length], ['videos', 'Vídeos', Object.keys(VIDEOS).length], ['pats', 'Erros e patologias', PATS.length], ['check', 'Checklists e ensaios', CHECKS.length], ...(typeof DETALHES !== 'undefined' ? [['detalhes', 'Detalhes típicos', DETALHES.length]] : []), ['precos', 'Preços', PRECOS.itens.length], ...(typeof RQ_FLUIDOS !== 'undefined' ? [['quimica', 'Resistência química', RQ_FLUIDOS.length]] : []), ['glossario', 'Glossário', GLOSSARIO.length]];
+  // atalhos no topo da página (título da seção): todas as abas e os comparativos, sem precisar rolar até as abas
+  if ($('gpAtalhos')) $('gpAtalhos').innerHTML = [['comparativos', 'Comparativos', typeof CMPS !== 'undefined' ? CMPS.length : 0], ...TABS.map(([k, n, c]) => ['gp-' + k, n, c])]
+    .map(([id, n, c]) => `<a class="gptab" href="#${id}"${/^gp-(detalhes|precos|quimica)$/.test(id) ? ' data-novo' : ''}>${n}${c ? ` <small>${c}</small>` : ''}</a>`).join('');
   $('gpTabs').innerHTML = TABS.map(([k, n, c]) => `<button type="button" role="tab" class="gptab" data-tab="${k}"${k === 'detalhes' || k === 'precos' || k === 'quimica' ? ' data-novo' : ''} aria-selected="${k === st.tab}">${n}${c ? ` <small>${c}</small>` : ''}</button>`).join('');
   // "Todos" limpa o filtro; temas sem conteúdo na aba aberta ficam escondidos (ex.: "Apresentação" só nos Vídeos); rótulos mais claros para alguns temas
   const TEMA_ROT = { 'Identificação': 'Cores e símbolos' };

@@ -39,7 +39,8 @@ export const PAGINAS = [
     // a seção começa pelo bloco de comparativos: a página ganha um título geral antes dele
     head: `<p class="eyebrow">Guias práticos</p>
         <h2>Guias práticos de instalações hidráulicas</h2>
-        <p>Comparativos entre materiais e sistemas, passo a passo de instalação, teste e manutenção, vídeos dos fabricantes, erros comuns com causa e solução, checklist de entrega e glossário técnico.</p>` },
+        <p>Comparativos entre materiais e sistemas, passo a passo de instalação, teste e manutenção, vídeos dos fabricantes, erros comuns com causa e solução, checklist de entrega e glossário técnico.</p>
+        <nav class="gptabs gpatalhos" id="gpAtalhos" aria-label="O que há nos guias práticos"></nav>` },
   { id: 'normas', path: '/normas', nome: 'Normas técnicas', tag: 'Consulta', titulo: 'Normas técnicas de hidráulica: ABNT, NR, NFPA e ASME | PipeSystem',
     resumo: 'As normas mais usadas em projeto, instalação e especificação, por aplicação e por produto, com link para o resumo ou a compra.',
     n: D => [new Set(D.NORM_GROUPS.flatMap(g => g.normas.map(x => x.code))).size, 'normas organizadas'],

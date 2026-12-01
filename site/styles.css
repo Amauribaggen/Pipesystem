@@ -1675,6 +1675,10 @@ ul.bimbox { list-style: none; padding: 0; margin: 0 0 8px; display: grid; gap: 6
 .gptab:hover { border-color: var(--teal); }
 .gptab[aria-selected=true] { background: var(--teal); color: #04202a; border-color: var(--teal); }
 .gptab small { opacity: .75; font-weight: 500; }
+.gpatalhos { margin-top: 18px; }
+/* páginas de seção: menos espaço entre a barra do topo e o título (a página inicial começa pelo hero e não muda) */
+main > .section:first-child { padding-top: 28px; }
+.gpatalhos a.gptab { text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
 .gptema { font: inherit; font-size: .8rem; border: 1px solid rgba(255, 255, 255, .18); background: transparent; color: #c6d6e8; padding: 4px 11px; border-radius: 999px; cursor: pointer; }
 .gptema:hover { border-color: #fff; }
 .gptema[aria-pressed=true] { background: #fff; color: var(--navy); border-color: #fff; }
