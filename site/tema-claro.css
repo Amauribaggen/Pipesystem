@@ -556,3 +556,13 @@
 :root body .vcard__links { align-content: start; gap: 6px; padding: 14px 24px 20px; background: #fafbfc; }
 :root body .vcard__links a { padding: .2em .75em; font-size: .78rem; font-weight: 600; }
 @media (pointer: fine) { :root body .vcard__links a { min-height: 28px; } }
+
+/* Seletor de idioma no celular (01/12/2026): no toque, os botões têm 44 px de altura; sem largura mínima ficavam
+   estreitos e altos (bandeira "espremida" numa cápsula vertical). Agora são cápsulas largas e centradas, sem a
+   aparência padrão de botão do iOS. */
+:root body .lang__btn { -webkit-appearance: none; appearance: none; -webkit-tap-highlight-color: transparent; justify-content: center; }
+:root body .lang__btn svg { display: block; }
+@media (pointer: coarse) {
+  :root body .lang { padding: 2px; gap: 2px; }
+  :root body .lang__btn { min-width: 54px; min-height: 44px; padding: 0 12px; }
+}
