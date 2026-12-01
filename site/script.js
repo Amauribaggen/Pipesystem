@@ -1846,7 +1846,8 @@ function ligaBuscaTopo(input) {
   fitHeader();
 })();
 // ===== Vinheta de abertura (vídeo do logotipo) =====
-// Toca em tela cheia na primeira entrada da visita e depois some, revelando a página.
+// Toca em tela cheia só na primeira vez que o visitante entra no site (fica gravado no navegador) e depois some, revelando a página.
+// Quem quiser rever usa o link "Rever a vinheta"; se o navegador não guardar dados (modo anônimo restrito), vale uma vez por visita.
 // Começa sem som (os navegadores só permitem tocar sozinho assim); o visitante pode ativar o som ou pular.
 // Não aparece em links diretos para uma seção/ficha (ex.: /#bombas) nem se o vídeo demorar para carregar.
 (() => {
@@ -1862,6 +1863,7 @@ function ligaBuscaTopo(input) {
     if (closing || intro.hidden) return;
     closing = true;
     clearTimeout(timer); clearTimeout(maxTimer);
+    try { localStorage.setItem(SEEN, '1'); } catch {}
     try { sessionStorage.setItem(SEEN, '1'); } catch {}
     intro.classList.add('intro--out');
     document.documentElement.classList.remove('intro-open');
@@ -1897,7 +1899,8 @@ function ligaBuscaTopo(input) {
   document.getElementById('introReplay')?.addEventListener('click', e => { e.preventDefault(); open(); });
 
   let seen = false;
-  try { seen = sessionStorage.getItem(SEEN) === '1'; } catch {}
+  try { seen = localStorage.getItem(SEEN) === '1'; } catch {}
+  try { seen = seen || sessionStorage.getItem(SEEN) === '1'; } catch {}
   if (!seen && !location.hash && !location.search && location.pathname === '/') open();
 })();
 
