@@ -1249,6 +1249,9 @@ const livroLinks = l => {
   ].filter(Boolean);
 };
 
+// contagens fixas nos menus de atalhos da seção Notícias, artigos e revistas
+document.querySelectorAll('[data-nn]').forEach(el => { el.textContent = ({ artigos: ARTICLES.length, revistas: MAGAZINES.length, livros: LIVROS.length })[el.dataset.nn] || ''; });
+
 // Números do site (faixa abaixo das estatísticas do mercado): contados direto dos dados
 // (fica depois de ARTICLES e MAGAZINES; os contadores só leem o valor quando aparecem na tela)
 // (só na página inicial; nas demais, alguns arquivos de dados não são carregados)

@@ -871,7 +871,7 @@ export function ultimasNoticiasHTML(qtd = 6) {
           <span class="nt__tag nt__tag--cat">${esc(n.categoria)}</span>${n.oportunidade ? ' <span class="nt__tag nt__tag--op">Oportunidade</span>' : ''}
           <a href="${esc(n.link)}" target="_blank" rel="noopener nofollow">${esc(n.titulo)}</a><small>${esc(n.fonte)}</small></div></li>`).join('');
   return `<div class="ntc" id="ultimas-noticias">
-        <div class="ntc__head"><h3 class="mags__title">Notícias do setor</h3><div class="ntc__botoes"><a class="btn btn--sm" href="/noticias">Ver todas as notícias</a><a class="btn btn--sm" href="/noticias#cursos">Cursos, treinamentos e eventos</a><a class="btn btn--sm" href="/noticias#vagas">Vagas do setor</a></div></div>
+        <div class="ntc__head"><h3 class="mags__title">Notícias do setor</h3></div>
         <ol class="ntc__lista">${itens}</ol>${proximosCursos()}
         <p class="ntc__nota">Novas notícias toda semana: investimentos, obras, leilões, lançamentos, normas e feiras.</p>
       </div>`;
