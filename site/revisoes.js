@@ -4,6 +4,7 @@ const REVISOES = {
   'mat-acessorios-sprinkler': '2026-11-07',
   'mat-aco': '2026-11-11',
   'mat-aco-sem-costura': '2026-11-07',
+  'mat-adaptadores-caixa-dagua': '2026-12-02',
   'mat-agua-chuva': '2026-11-01',
   'mat-agulha': '2026-11-18',
   'mat-alimentacao-caldeira': '2026-11-18',
