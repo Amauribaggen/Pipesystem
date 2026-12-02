@@ -38,7 +38,7 @@
       med: !!find(/^Hidrômetro individual/), titulo: $('lmOutTitle')?.textContent || '',
       resSup: find(/^Reservatório superior/), resInf: find(/^Reservatório inferior|cisterna \(reservatório inferior\)/), caixa: find(/^Caixa d'água de polietileno (?!.*cisterna)/),
       recalque: find(/— recalque/), coluna: find(/colunas de distribuição/), nCol: Math.max(1, sum(/topo das colunas/)),
-      hotDist: rows.find(r => r.group === 'Água quente' && /— distribuição/.test(r.item)), aquec: find(/^Aquecedor de passagem/),
+      hotDist: rows.find(r => r.group === 'Água quente' && /— distribuição/.test(r.item)), aquec: find(/^Aquecedor de passagem(?!.*cascata)/),
       prumGas: find(/prumadas de gás/), gas: v('lmGas'), temGas: rows.some(r => r.group === 'Gás'), glp: find(/^Central de GLP/), p13: find(/^Botijão P13/),
       prumHid: find(/prumada de hidrantes|^Tubo de aço.*\(DN 65\)/), nHid: sum(/^Válvula angular/), bicos: sum(/^Bico de sprinkler/),
       condut: sum(/^Ralo hemisférico|^Bocal de calha/), chuva: find(/^Cisterna de água de chuva/),

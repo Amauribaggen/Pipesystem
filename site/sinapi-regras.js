@@ -167,6 +167,9 @@ const SINAPI_REGRAS = (() => {
     [/^Luva soldável (\d+) mm/, { ...map(pvcLuva, k => String(k)), g: 1 }],
     [/^Registro de pressão/, '6024'],
     [/^Hidrômetro individual/, '12774'],
+    // Aquecimento solar (sem instalação): módulo coletivo de 1.000 L com 5 placas e kit compacto de 200 L por casa
+    [/^Aquecedor solar coletivo: módulo/, '34469'],
+    [/^Aquecedor solar compacto 200 L/, '34472'],
     [/^Kit cavalete/, '3729'],
     [/^Conexões soldáveis (25 e 32|32 e 25)/, { c: ['3529', '7139', '3536', '7140'] }],
     [/^Conexões soldáveis 25 mm/, { c: ['3529', '7139'] }],

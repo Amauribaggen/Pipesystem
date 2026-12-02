@@ -22,9 +22,9 @@
   // cons: consumo diário por pessoa (L), valores usuais da literatura de instalações prediais (Macintyre).
   const PERFIS = {
     hotel: { nome: 'Hotel', un: 'Quartos por andar', area: 'Área do quarto (m²)', pes: 'Hóspedes por quarto', extra: 0, cons: 120, sing: 'quarto', plu: 'quartos',
-      ini: { nome: 'Quarto padrão', n: 12, area: 25, dorm: 2, ban: 1, lav: 0 }, aq: 'central', pe: 3, gas: 'glp', consNota: 'consumo diário de 120 L por hóspede, sem lavanderia, mais 25 L por refeição da cozinha' },
+      ini: { nome: 'Quarto padrão', n: 12, area: 25, dorm: 2, ban: 1, lav: 0 }, aq: 'bc-gas', pe: 3, gas: 'glp', consNota: 'consumo diário de 120 L por hóspede, sem lavanderia, mais 25 L por refeição da cozinha' },
     hospital: { nome: 'Hospital', un: 'Quartos por andar', area: 'Área do quarto (m²)', pes: 'Leitos por quarto', extra: 0, cons: 250, sing: 'quarto', plu: 'quartos',
-      ini: { nome: 'Quarto de internação', n: 10, area: 22, dorm: 2, ban: 1, lav: 0 }, aq: 'central', pe: 3.6, consNota: 'consumo diário de 250 L por leito' },
+      ini: { nome: 'Quarto de internação', n: 10, area: 22, dorm: 2, ban: 1, lav: 0 }, aq: 'bc-ele', pe: 3.6, consNota: 'consumo diário de 250 L por leito' },
     escritorio: { nome: 'Edifício de escritórios', un: 'Salas ou conjuntos por andar', area: 'Área da sala (m²)', pes: 'Pessoas por sala', extra: 1, cons: 50, sing: 'sala', plu: 'salas',
       ini: { nome: 'Sala padrão', n: 6, area: 70, dorm: 10, ban: 2, lav: 0 }, aq: 'eletrico', pe: 3.2, consNota: 'consumo diário de 50 L por pessoa e lotação de 1 pessoa a cada 7 m² (NBR 9077)' },
     // escola e shopping: sem chuveiros; "lav" é a parcela de cada sala/loja nos sanitários (bacia + lavatório)
@@ -207,6 +207,13 @@
     const med = !casa && $('lmMed').checked, comum = !casa && $('lmComum').checked, inc = !casa && $('lmInc').checked, loucas = $(gal ? 'lgLoucas' : 'lmLoucas').checked;
     const perda = 1 + Math.max(0, parseFloat($(gal ? 'lgPerda' : 'lmPerda').value) || 0) / 100;
     const hot = aq !== 'eletrico', hasGas = gas !== 'nenhum';
+    // Aquecimento: individual (aquecedor a gás ou bomba de calor com boiler em cada unidade) ou central coletiva (bomba de calor ou solar,
+    // com reservatório térmico, prumadas de alimentação e retorno e recirculação). Nas casas, a "central" vira um sistema por casa.
+    const AQ_NOME = { gas: 'Aquecedor a gás de passagem', 'bc-ind': 'Bomba de calor individual com boiler', 'bc-gas': 'Central de bomba de calor com apoio a gás',
+      'bc-ele': 'Central de bomba de calor com apoio elétrico', solar: 'Aquecimento solar com apoio' };
+    const aqCentral = !casa && ['bc-gas', 'bc-ele', 'solar'].includes(aq);
+    const aqBcInd = aq === 'bc-ind' || (casa && (aq === 'bc-gas' || aq === 'bc-ele')), aqSolarCasa = casa && aq === 'solar';
+    const aqApoioGas = aq === 'bc-gas' || (aq === 'solar' && hasGas);
     const val = id => Math.max(0, Math.round(parseFloat($(id).value) || 0));
     const vagas = casa ? 0 : val('lmVagas'), pisosGar = casa ? 0 : val('lmPisosGar'), ev = casa ? 0 : val('lmEv');
     const piscA = val('lmPisc'), saloes = casa ? 0 : val('lmSalao'), chur = $('lmChur').value, churN = chur === 'nenhuma' ? 0 : val('lmChurN');
@@ -355,7 +362,7 @@
           add(Q_, 'Duto de exaustão do aquecedor (kit chaminé)', nAq, 'un', { loss: false });
           if (hasGas) { add(G_, 'Tubo de cobre classe A 22 mm (gás dos aquecedores)', nAq * 15, 'm', { pack: ['barra', 5] }); add(G_, 'Registro de esfera para gás 3/4"', nAq, 'un', { loss: false, note: 'Latão ou bronze: informe na cotação se a passagem é plena (PP) ou reduzida; o preço muda' }); plugT(G_, 'Bujão de ferro galvanizado 3/4" para ponto de gás', nAq, 'NBR 15526'); ptG += nAq; }
         }
-        if (aq === 'central') add(Q_, 'Boiler / acumulador e aquecimento central dos vestiários (dimensionar à parte)', 1, 'cj', { loss: false });
+        if (aq !== 'gas') add(Q_, `${AQ_NOME[aq]} dos vestiários: equipamento e reservatório (dimensionar à parte)`, 1, 'cj', { loss: false });
         threads += nChu;
       }
 
@@ -726,6 +733,9 @@
     // Água fria: pesos, colunas e barrilete calculados antes da lista, para a verificação de pressão.
     // Caminho crítico: fundo do reservatório superior → barrilete → coluna → distribuição → chuveiro do último pavimento
     const PF = perfil(), EXT = PF ? PF.extra : 2;   // ambientes molhados além dos banheiros (cozinha e serviço no residencial)
+    // água quente por pessoa e por dia, a 60 °C: residencial e hotel 50 L, hospital 125 L por leito; escritório, escola e shopping
+    // só têm lavatórios e poucos chuveiros (5 L por pessoa)
+    const hotL = PF === PERFIS.hospital ? 125 : PF && PF !== PERFIS.hotel ? 5 : 50;
     // Cozinhas comerciais: restaurantes da praça de alimentação (shopping) ou cozinha do hotel. 25 L por refeição, como no refeitório dos galpões.
     const nRest = PF === PERFIS.shopping ? Math.round(val('lmRest')) : 0, refHotel = PF === PERFIS.hotel ? Math.round(val('lmRefHotel')) : 0;
     const KZ = nRest ? { n: nRest, ref: nRest * Math.round(val('lmRefRest')), nome: 'restaurante', d32: 12, d25: 20, pts: 6, e100: 10, e75: 12, cx50: 3, ralo: 1, lav: 1, gasL: 15, gasPt: 3, peso: 4 * 0.7, uhc: 20, q: 0 }
@@ -829,6 +839,24 @@
           add(Q_, `Aquecedor de passagem a gás ${lpm}`, U, 'un', { loss: false, note: 'Capacidade pelo número de banhos simultâneos' });
           add(Q_, 'Duto de exaustão do aquecedor (kit chaminé)', U, 'un', { loss: false });
         }
+        // Bomba de calor individual: boiler pelo número de moradores, 50 L por pessoa a 60 °C
+        const popU = PF ? Math.max(1, t.dorm) : Math.max(2, 2 * t.dorm);
+        if (aqBcInd) {
+          const vol = [150, 200, 250, 300].find(v => v >= popU * hotL) || 300;
+          add(Q_, `Bomba de calor com boiler integrado ${vol} L e resistência de apoio`, U, 'un', { loss: false, note: `Cerca de ${popU} pessoas × ${hotL} L/dia a 60 °C; confirme modelo e área de instalação ventilada com o fabricante` });
+          add(Q_, 'Válvula de alívio de pressão e temperatura 3/4" (boiler)', U, 'un', { loss: false });
+          add(Q_, 'Vaso de expansão para água quente sanitária 8 L', U, 'un', { loss: false });
+          add(Q_, 'Válvula misturadora termostática 3/4"', U, 'un', { loss: false, note: 'Limita a água quente nos pontos a cerca de 45 °C (evita queimaduras)' });
+          add(Q_, 'Registro de esfera 3/4" (entrada e saída do boiler)', 2 * U, 'un', { loss: false, note: 'Latão ou bronze: informe na cotação se a passagem é plena (PP) ou reduzida; o preço muda' });
+          pvc(Q_, '25 mm (3/4") — dreno do condensado e da válvula de alívio', 4 * U);
+          threads += 6 * U;
+        }
+        if (aqSolarCasa) {
+          const nKit = Math.max(1, Math.ceil(popU * hotL / 200));
+          add(Q_, 'Aquecedor solar compacto 200 L com placa coletora de 2 m² (kit com acessórios)', nKit * U, 'un', { loss: false, note: `${popU} pessoas × ${hotL} L/dia; apoio ${hasGas ? 'a gás' : 'elétrico'} no reservatório` });
+          add(Q_, 'Válvula misturadora termostática 3/4"', U, 'un', { loss: false, note: 'Limita a água quente nos pontos a cerca de 45 °C (evita queimaduras)' });
+        }
+        if (aqCentral) add(Q_, 'Medidor individual de água quente 3/4" (até 90 °C)', U, 'un', { loss: false, note: 'Rateio do consumo de água quente da central; não use hidrômetro de água fria' });
         threads += quente * U;
       }
 
@@ -1317,6 +1345,44 @@
         add(G_, 'Tubo de aço galvanizado 1" — da central à prumada', 20, 'm', { pack: ['barra', 6] });
       } else add(G_, 'Abrigo de entrada e regulador geral (fornecidos pela concessionária)', 1, 'cj', { loss: false });
     }
+    // Água quente central coletiva: consumo diário a 60 °C (hotL: residencial e hotel 50 L/pessoa, hospital 125 L/leito, demais perfis 5 L),
+    // reservatório térmico de metade do consumo diário (a bomba de calor repõe ao longo do dia), bomba de calor que aquece o dia em 14 h,
+    // prumadas de alimentação e de retorno (uma a cada 4 unidades por andar) e recirculação com bomba circuladora.
+    if (hot && aqCentral && units) {
+      const vDia = pop * hotL;
+      const vRes = Math.max(500, Math.ceil(vDia * 0.5 / 500) * 500), nRes = Math.ceil(vRes / 3000), vUn = Math.ceil(vRes / nRes / 500) * 500;
+      const kW = vDia * 1.163 * 40 / 1000 / 14;
+      const mQ = aqMat === 'pex' ? 'ppr' : aqMat, [hD, hS, packN, packL, cx] = HOT[mQ];
+      const nPq = Math.max(1, Math.ceil(unitsPerFloor / 4)), lPr = nPq * (H + 4), lAnel = Math.max(10, lBar);
+      if (aq === 'solar') {
+        const nMod = Math.max(1, Math.ceil(vDia / 1000));
+        add(Q_, 'Aquecedor solar coletivo: módulo com reservatório térmico de 1.000 L e 5 placas coletoras de 2 m²', nMod, 'un', { loss: false, note: `Consumo de ${num(vDia, 0)} L/dia a 60 °C (${num(pop, 0)} pessoas); confira a área da cobertura (${num(nMod * 12, 0)} m² de placas e circulação)` });
+        add(Q_, 'Tubo de cobre classe E 22 mm — circuito dos coletores', nMod * 10, 'm', { pack: ['barra', 5] });
+        add(Q_, 'Conexão de cobre: joelhos, tês e luvas', nMod * 8);
+        add(Q_, 'Isolamento térmico tubular (espuma elastomérica)', nMod * 10, 'm');
+      } else {
+        add(Q_, `Bomba de calor para água quente sanitária (central) — ${num(kW, 0)} kW térmicos no total`, 1, 'cj', { loss: false, note: `Consumo de ${num(vDia, 0)} L/dia a 60 °C (${num(pop, 0)} ${PF ? 'pessoas' : 'moradores'}), aquecido em 14 h; divida em 2 ou mais máquinas para ter reserva` });
+        add(Q_, `Reservatório térmico (boiler) em aço inox de ${num(vUn, 0)} L, alta pressão`, nRes, 'un', { loss: false, note: `Metade do consumo diário: ${num(vRes, 0)} L no total` });
+      }
+      if (aqApoioGas) add(Q_, 'Aquecedor de passagem a gás 33 L/min em cascata (apoio da central)', Math.max(2, Math.ceil(kW * 0.5 / 57)), 'un', { loss: false, note: 'Apoio para dias frios ou de pico; cerca de metade da potência da central' });
+      else add(Q_, 'Resistência elétrica de apoio no reservatório térmico (com termostato)', aq === 'solar' ? Math.max(1, Math.ceil(vDia / 1000)) : nRes, 'un', { loss: false });
+      add(Q_, 'Válvula de alívio de pressão e temperatura 1" (reservatório)', aq === 'solar' ? Math.max(1, Math.ceil(vDia / 1000)) : nRes, 'un', { loss: false });
+      add(Q_, 'Vaso de expansão para água quente sanitária', aq === 'solar' ? 1 : nRes, 'un', { loss: false });
+      add(Q_, 'Válvula misturadora termostática 1 1/2" (saída da central)', 1, 'un', { loss: false, note: 'Distribui a cerca de 50 °C; o reservatório fica a 60 °C ou mais contra a legionela' });
+      add(Q_, `${hD} — prumadas de alimentação e anel da cobertura`, lPr + lAnel, 'm', { pack: [packN, packL], note: 'Bitola orientativa: confirme pela vazão de pico no projeto' });
+      add(Q_, `${hS} — prumadas de retorno (recirculação)`, lPr + lAnel, 'm', { pack: [packN, packL] });
+      add(Q_, `${cx}: joelhos, tês e luvas`, nPq * pavU * 2 + 20);
+      add(Q_, 'Isolamento térmico tubular (espuma elastomérica)', 2 * (lPr + lAnel), 'm', { note: 'Alimentação e retorno' });
+      add(Q_, 'Bomba circuladora de água quente em bronze (recirculação), com termostato', 2, 'un', { loss: false, note: 'Uma em operação e uma de reserva' });
+      add(Q_, 'Válvula de retenção 3/4"', nPq, 'un', { loss: false, note: 'No retorno de cada prumada' });
+      add(Q_, 'Válvula de balanceamento termostática 3/4" (retorno de cada prumada)', nPq, 'un', { loss: false });
+      add(Q_, 'Registro de esfera 3/4" (corte de cada prumada de água quente)', 2 * nPq, 'un', { loss: false, note: 'Latão ou bronze: informe na cotação se a passagem é plena (PP) ou reduzida; o preço muda' });
+      if (aqApoioGas && hasGas) {
+        add(G_, 'Tubo de aço galvanizado 1" — gás até a central de aquecimento', H + 15, 'm', { pack: ['barra', 6] });
+        add(G_, 'Registro de esfera para gás 1"', 2, 'un', { loss: false, note: 'Um na entrada da central e um em cada ramal dos aquecedores' });
+      }
+      vertical += 2 * lPr; threads += nPq * 4 + 20;
+    }
     // Piscina (NBR 10339): filtragem do volume em 6 h
     if (piscA) {
       const K_ = 'Piscina', vol = piscA * 1.4, qf = vol / 6, sq = Math.sqrt(piscA);
@@ -1387,7 +1453,10 @@
     if (hasGas && gas === 'p13' && !casa) warn.push('Botijão P13 dentro de apartamentos não é aceito pela maioria dos Corpos de Bombeiros em edifícios novos: prefira gás natural ou GLP em central.');
     if (aq === 'gas' && !hasGas) warn.push('O aquecedor a gás precisa de gás: escolha gás natural, GLP ou botijão.');
     warn.push('NBR 15575-6 (desempenho): nas edificações habitacionais, as instalações hidrossanitárias devem ter vida útil de projeto mínima de 20 anos, estanqueidade comprovada por teste, separação entre água potável e não potável, água quente em temperatura segura e acesso para manutenção. Registre os testes e entregue o manual de uso e manutenção (NBR 14037).');
-    if (aq === 'central') warn.push('Aquecimento central ou solar: a lista inclui só a distribuição dentro das unidades. Boiler, coletores e recirculação devem ser dimensionados à parte.');
+    if (aqBcInd) warn.push('Bomba de calor individual: cada unidade precisa de local ventilado para o equipamento (área de serviço ou varanda técnica), ponto elétrico exclusivo e dreno do condensado. Confirme potência e volume com o fabricante.');
+    if (aqCentral) warn.push(`${AQ_NOME[aq]}: equipamentos, reservatórios e bitolas das prumadas são orientativos e devem ser dimensionados no projeto (NBR 5626 e, no solar, NBR 15569). Preveja a recirculação para a água quente chegar em poucos segundos e manter o reservatório a 60 °C ou mais contra a legionela.`);
+    if (aq === 'bc-gas' && !hasGas) warn.push('A central com apoio a gás precisa de gás: escolha gás natural ou GLP em central, ou mude para apoio elétrico.');
+    if (aqSolarCasa) warn.push('Aquecimento solar nas casas: um kit compacto por casa, com o reservatório sobre o telhado ou no forro; confira a orientação e a inclinação das placas (NBR 15569).');
 
     // Consumíveis e fixação
     add(F_, 'Adesivo para PVC (frasco 175 g)', Math.ceil(joints / 50), 'un');
