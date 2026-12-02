@@ -34,7 +34,8 @@ export async function POST(request) {
   // Robôs preenchem o campo escondido: finge que deu certo e não envia nada
   if (limpa(dados.get('bot-field'))) return json(200, { ok: true });
 
-  const tipo = limpa(dados.get('form-name'), 40) === 'artigo' ? 'artigo' : 'contato';
+  const fn = limpa(dados.get('form-name'), 40);
+  const tipo = fn === 'artigo' ? 'artigo' : fn === 'ebook' ? 'ebook' : 'contato';
   const nome = limpa(dados.get('nome'), 200), email = limpa(dados.get('email'), 200);
   if (!nome || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json(400, { ok: false, erro: 'Informe nome e um e-mail válido.' });
   if (limpa(dados.get('privacidade')) !== 'sim') return json(400, { ok: false, erro: 'É preciso aceitar a Política de Privacidade.' });
@@ -58,9 +59,10 @@ export async function POST(request) {
 
   const assunto = (tipo === 'artigo'
     ? `[Site] Artigo técnico: ${limpa(dados.get('titulo'), 150) || 'sem título'}`
+    : tipo === 'ebook' ? `[Site] Compra do e-book (PIX R$ 75,00): conferir e enviar o PDF — ${nome}`
     : `[Site] ${limpa(dados.get('assunto'), 150) || 'Contato'} — ${nome}${limpa(dados.get('perfil'), 60) ? ` (${limpa(dados.get('perfil'), 60)})` : ''}`).replace(/\s+/g, ' ');
   const texto = campos.map(([k, v]) => `${k}: ${v}`).join('\n') + (attachments.length ? `\n\nArquivo anexado: ${attachments[0].filename}` : '');
-  const html = `<h2 style="font-family:Arial,sans-serif;color:#0a2240">${esc(tipo === 'artigo' ? 'Novo artigo enviado pelo site' : 'Nova mensagem pelo site')}</h2>
+  const html = `<h2 style="font-family:Arial,sans-serif;color:#0a2240">${esc(tipo === 'artigo' ? 'Novo artigo enviado pelo site' : tipo === 'ebook' ? 'Compra do e-book: confira o PIX no banco e responda com o PDF anexado' : 'Nova mensagem pelo site')}</h2>
 <table style="font-family:Arial,sans-serif;font-size:14px;border-collapse:collapse">${campos.map(([k, v]) =>
     `<tr><th style="text-align:left;vertical-align:top;padding:6px 12px 6px 0;color:#5b6b80">${esc(k)}</th><td style="padding:6px 0;white-space:pre-wrap">${esc(v)}</td></tr>`).join('')}</table>
 ${attachments.length ? `<p style="font-family:Arial,sans-serif;font-size:14px">📎 Arquivo anexado: <b>${esc(attachments[0].filename)}</b></p>` : ''}
@@ -80,7 +82,8 @@ ${attachments.length ? `<p style="font-family:Arial,sans-serif;font-size:14px">�
   // para o formulário não servir de meio para mandar mensagens a terceiros). Se falhar, o pedido já chegou.
   // Pedido de modelo BIM/CAD: mesma ideia, com o texto próprio do repasse aos fabricantes.
   const asn = limpa(dados.get('assunto'), 60);
-  const conf = tipo !== 'contato' ? null
+  const conf = tipo === 'ebook' ? ['Recebemos seu comprovante do e-book | PipeSystem', CONFIRMA_EBOOK_TXT, CONFIRMA_EBOOK_HTML]
+    : tipo !== 'contato' ? null
     : /^cota[cç][aã]o/i.test(asn) ? ['Recebemos seu pedido de cotação | PipeSystem', CONFIRMA_TXT, CONFIRMA_HTML]
     : /^pedido de modelo bim/i.test(asn) ? ['Recebemos seu pedido de modelo BIM/CAD | PipeSystem', CONFIRMA_BIM_TXT, CONFIRMA_BIM_HTML] : null;
   if (conf) {
@@ -136,3 +139,22 @@ const CONFIRMA_BIM_HTML = `<div style="max-width:600px;font-family:Arial,Helveti
 <p>Se precisar completar o pedido (modelo, diâmetros, formato ou fabricante preferido), basta responder este e-mail.</p>
 <p>O serviço é gratuito.</p>
 <p>Atenciosamente,<br>PIPESYSTEM – Portal de hidráulica e condução de fluidos<br><a href="https://www.pipesystem.com.br/bim-cad">www.pipesystem.com.br</a></p></div>`;
+
+const CONFIRMA_EBOOK_TXT = `Olá,
+
+Recebemos o comprovante de pagamento do e-book "Hidráulica Predial na Prática".
+
+Assim que o PIX for conferido, o PDF será enviado para este e-mail em até 1 dia útil.
+
+Se não chegar, confira a caixa de spam ou responda este e-mail.
+
+Atenciosamente,
+PIPESYSTEM – Portal de hidráulica e condução de fluidos
+www.pipesystem.com.br`;
+
+const CONFIRMA_EBOOK_HTML = `<div style="max-width:600px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#1f2933">
+<p>Olá,</p>
+<p>Recebemos o comprovante de pagamento do e-book <strong>Hidráulica Predial na Prática</strong>.</p>
+<p>Assim que o PIX for conferido, o PDF será enviado para este e-mail em até <strong>1 dia útil</strong>.</p>
+<p>Se não chegar, confira a caixa de spam ou responda este e-mail.</p>
+<p>Atenciosamente,<br>PIPESYSTEM – Portal de hidráulica e condução de fluidos<br><a href="https://www.pipesystem.com.br/ebook">www.pipesystem.com.br</a></p></div>`;

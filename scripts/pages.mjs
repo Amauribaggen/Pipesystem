@@ -8,6 +8,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import vm from 'node:vm';
 import { EMPRESA, institutionalPages } from './institucional.mjs';
+import { ebookPagina } from './ebook.mjs';
 
 export const BASE = 'https://www.pipesystem.com.br';
 
@@ -105,7 +106,7 @@ const secaoAtual = url => url.startsWith('/sistemas') ? '/sistemas' : ['/estatis
 // glossário e comparativos. Etapa 4 (24/11/2026): Radar de Importações e Radar de Compras Públicas.
 // Etapa 5 (24/11/2026): Notícias, Estatísticas e páginas legais.
 // As demais páginas deste modelo continuam no tema escuro.
-const TEMA_CLARO_PG = /^\/(materiais|sistemas|glossario|comparativos|importacoes|compras-publicas|noticias|estatisticas|privacidade|termos|politica-editorial)(\/|$)/;
+const TEMA_CLARO_PG = /^\/(materiais|sistemas|glossario|comparativos|importacoes|compras-publicas|noticias|estatisticas|privacidade|termos|politica-editorial|ebook)(\/|$)/;
 const temaClaro = url => TEMA_CLARO_PG.test(url);
 function page({ url, title, description, image, imageAlt, crumbs, body, wide, keywords, reviewed, ld: extraLd = [], glossSkip }) {
   const canonical = BASE + url;
@@ -750,6 +751,14 @@ ${extraGlossario(GLOSSARIO_EXTRA[x.id])}
       title: 'Estatísticas do mercado hidráulico: importações, compras públicas e investimentos | PipeSystem',
       description: 'Painéis gratuitos com dados oficiais: importações de materiais hidráulicos, compras do governo federal e investimentos anunciados no Brasil.',
       crumbs: [{ name: 'Início', url: '/' }, { name: 'Estatísticas', url }] }) });
+  }
+
+  // E-book Hidráulica Predial na Prática (só é gerada depois que o PIX for configurado: scripts/ebook-pix.py)
+  {
+    const e = ebookPagina();
+    if (e) pages.push({ url: e.url, images: [e.image], html: page({ url: e.url, title: e.title, description: e.description,
+      image: e.image, imageAlt: 'Capa do e-book Hidráulica Predial na Prática', body: e.body, glossSkip: '-',
+      crumbs: [{ name: 'Início', url: '/' }, { name: 'E-book', url: e.url }] }) });
   }
 
   // Política de Privacidade e Termos de Uso
