@@ -1,7 +1,7 @@
 // Calculadoras online (seção Dimensionamento): lista das calculadoras e ficha que abre cada uma por cima da página.
 // As calculadoras ficam guardadas na página (div.tools--fichas, escondida); ao abrir, a calculadora vai para a
 // janela da ficha e, ao fechar no X, volta para o lugar. CALCS também alimenta o submenu de Dimensionamento.
-// [id da calculadora, nome, categoria, para que serve, norma ou base de cálculo]
+// [id da calculadora, nome, categoria, para que serve, norma ou base de cálculo, novo (selo "Novo")]
 const CALCS = [
   ['dimTool', 'Dimensionamento hidráulico — água fria', 'Água fria e quente', 'Vazão de projeto por pesos e diâmetro dos trechos de água fria.', 'NBR 5626 (método de 1998)'],
   ['calcTrechos', 'Água fria trecho a trecho — pressão nos pontos', 'Água fria e quente', 'Vazão, velocidade, perda e pressão em cada trecho até o ponto mais desfavorável.', 'NBR 5626 (método de 1998)'],
@@ -19,7 +19,7 @@ const CALCS = [
   ['calcVel', 'Velocidade e diâmetro da tubulação', 'Tubulações e bombas', 'Velocidade no tubo e diâmetro mínimo para cada aplicação.', 'Q = v × A'],
   ['calcEq', 'Comprimentos equivalentes — perdas localizadas', 'Tubulações e bombas', 'Perda nas conexões e registros em metros de tubo.', 'Tabelas de comprimento equivalente'],
   ['calcBomba', 'Bombas — altura manométrica e NPSH', 'Tubulações e bombas', 'Altura manométrica, potência e NPSH disponível.', 'Hidráulica de bombas'],
-  ['calcRio', 'Captação em rio — motobomba e mangueiras', 'Tubulações e bombas', 'Vazão, altura manométrica, motor e NPSH para levar água do rio a uma caixa distante com mangueiras.', 'Hazen-Williams · NPSH'],
+  ['calcRio', 'Captação em rio — motobomba e mangueiras', 'Tubulações e bombas', 'Vazão, altura manométrica, motor e NPSH para levar água do rio a uma caixa distante com mangueiras.', 'Hazen-Williams · NPSH', true],
   ['calcPto', 'Curva da bomba × curva do sistema', 'Tubulações e bombas', 'Ponto de operação da bomba a partir de três pontos da curva do fabricante, com gráfico.', 'Hazen-Williams'],
   ['calcSpk', 'Sprinklers — área de operação', 'Incêndio', 'Bicos na área de operação, vazão e pressão no bico mais desfavorável (Q = K √P) e vazão total.', 'NBR 10897 (dados da classe de risco)'],
   ['calcHid', 'Hidrante mais desfavorável', 'Incêndio', 'Perda na mangueira e na tubulação e altura que a bomba de incêndio precisa entregar.', 'NBR 13714 · Hazen-Williams'],
@@ -38,9 +38,9 @@ const CALCS = [
   let cat = '';
   // lista e filtro por categoria
   $('calcChips').innerHTML = ['', ...cats].map(c => `<button type="button" class="calcs__chip" aria-pressed="${c === cat}" data-cat="${c}">${c || 'Todas'} <small>${c ? CALCS.filter(x => x[2] === c).length : CALCS.length}</small></button>`).join('');
-  lista.innerHTML = CALCS.filter(([id]) => $(id)).map(([id, nome, c, res, norma]) => `
+  lista.innerHTML = CALCS.filter(([id]) => $(id)).map(([id, nome, c, res, norma, novo]) => `
         <li data-cat="${c}"><a class="calcs__item" href="#${id}" data-calc="${id}">
-          <span class="calcs__cat">${c}</span><b>${nome}</b><span class="calcs__res">${res}</span><span class="calcs__norma">${norma}</span>
+          <span class="calcs__cat">${c}</span><b${novo ? ' data-novo' : ''}>${nome}</b><span class="calcs__res">${res}</span><span class="calcs__norma">${norma}</span>
           <span class="calcs__abrir">Abrir calculadora →</span></a></li>`).join('');
   $('calcChips').addEventListener('click', e => {
     const b = e.target.closest('[data-cat]'); if (!b) return;

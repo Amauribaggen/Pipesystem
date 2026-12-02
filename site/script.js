@@ -797,7 +797,7 @@ const CONTACT_EMAIL = 'info@pipesystem.com.br';
     grid.innerHTML = WEB_TOOLS.filter(t => active === 'Todas' || t.cat === active).map(t => `
       <a class="wt" href="${t.url}" target="_blank" rel="noopener noreferrer">
         <span class="wt__top"><span class="wt__cat">${t.cat}</span><span class="wt__tipo">${t.tipo}</span></span>
-        <strong class="wt__name">${t.name}</strong>
+        <strong class="wt__name"${t.novo ? ' data-novo' : ''}>${t.name}</strong>
         <span class="wt__desc">${t.desc}</span>
         <span class="wt__link">${host(t.url)} ↗</span>
       </a>`).join('');
@@ -1713,8 +1713,8 @@ function ligaBuscaTopo(input) {
     materiais: () => [...new Set(CATALOG.map(m => m.cat))].map(cat =>
       group(cat, CATALOG.filter(m => m.cat === cat).map(m => ({ href: '/materiais/' + m.id.slice(4), label: m.name, attrs: ` data-sheet="${m.id}"` })), '#catalog', ` data-cat-filtro="${cat}"`)).join(''),
     ferramentas: () => group('', [{ href: '#lmatTool', label: 'Dimensionamento Inteligente' }]) +
-      group(`Calculadoras online (${CALCS.length})`, CALCS.map(([id, nome]) => ({ href: '#' + id, label: nome })), '#calculadoras') +
-      group('Na internet', [{ href: '#webtools', label: `Ferramentas on-line grátis (${WEB_TOOLS.length})` }], '#webtools'),
+      group(`Calculadoras online (${CALCS.length})`, CALCS.map(([id, nome, , , , novo]) => ({ href: '#' + id, label: nome, attrs: novo ? ' data-novo' : '' })), '#calculadoras') +
+      group('Na internet', [{ href: '#webtools', label: `Ferramentas on-line grátis (${WEB_TOOLS.length})`, attrs: WEB_TOOLS.some(t => t.novo) ? ' data-novo' : '' }], '#webtools'),
     bim: () => group('Fabricantes', bimItens('#bim .bimcard', BIM_LIBS), '#bimGrid') + group('Plataformas', bimItens('#bim .bimplat', BIM_PLATFORMS), '#bimPlats') + group('Como usar', [{ href: '#bimFormatos', label: 'Qual formato serve para quê', attrs: ' data-novo' }, { href: '#bimGuia', label: 'Como abrir no Revit e no AutoCAD', attrs: ' data-novo' }, { href: '#bimParametros', label: 'Parâmetros BIM por produto', attrs: ' data-novo' }, { href: '#bimChecklist', label: 'Checklist de entrega BIM', attrs: ' data-novo' }, { href: '#bimSimbolos', label: 'Símbolos para desenho', attrs: ' data-novo' }]),
     guias: () => group('Comparativos', CMPS.map(c => ({ href: '#cmp-' + c.id, label: c.titulo })), '#comparativos') +
       group('Passo a passo', GUIAS.map(g => ({ href: '#' + g.id, label: g.titulo, attrs: g.novo ? ' data-novo' : '' })), '#gp-guias') +
