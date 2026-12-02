@@ -40,11 +40,7 @@ export const PAGINAS = [
     head: `<p class="eyebrow">Guias práticos</p>
         <h2>Guias práticos de instalações hidráulicas</h2>
         <p>Comparativos entre materiais e sistemas, passo a passo de instalação, teste e manutenção, vídeos dos fabricantes, erros comuns com causa e solução, checklist de entrega e glossário técnico.</p>
-        <nav class="gptabs gpatalhos" id="gpAtalhos" aria-label="O que há nos guias práticos"></nav>
-        <a class="ebk ebk--atalhos" href="/ebook?de=secao-guias" data-ebk="secao-guias">
-        <img class="ebk__capa" src="/img/ebook/capa.jpg" alt="" width="72" height="102" loading="lazy">
-        <span class="ebk__txt"><span class="ebk__tag">E-book de formação</span><b class="ebk__tit">Quer dominar os guias na prática? Estude o curso completo</b><span class="ebk__sub">Leitura de projeto, uniões passo a passo, ensaios, manutenção preventiva e caça-vazamento em 53 páginas.</span></span>
-        <span class="ebk__cta">Conheça o e-book<small>53 páginas · R$ 75,00 no PIX</small></span></a>` },
+        <nav class="gptabs gpatalhos" id="gpAtalhos" aria-label="O que há nos guias práticos"></nav>` },
   { id: 'normas', path: '/normas', nome: 'Normas técnicas', tag: 'Consulta', titulo: 'Normas técnicas de hidráulica: ABNT, NR, NFPA e ASME | PipeSystem',
     resumo: 'As normas mais usadas em projeto, instalação e especificação, por aplicação e por produto, com link para o resumo ou a compra.',
     n: D => [new Set(D.NORM_GROUPS.flatMap(g => g.normas.map(x => x.code))).size, 'normas organizadas'],
