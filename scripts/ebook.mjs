@@ -158,3 +158,37 @@ export function ebookPagina() {
     body,
   };
 }
+
+// ---------- Banner do e-book (divulgação interna; não ocupa os espaços publicitários pagos) ----------
+// Aparece nas fichas de sistemas prediais (com o módulo correspondente), no glossário, nos comparativos,
+// em Cursos e em Vagas da página de notícias. O mesmo HTML está na página inicial (site/index.html).
+const CONTEXTO_SISTEMA = {
+  'sis-agua': ['Módulo 4: instalações de água fria', 'Reservação, método dos pesos, velocidade, alturas dos pontos e ensaio de estanqueidade (NBR 5626).'],
+  'sis-ramais': ['Módulo 4: instalações de água fria', 'Do cavalete ao ponto de uso: sistemas direto e indireto, reservatórios e dimensionamento.'],
+  'sis-solar': ['Módulo 5: instalações de água quente', 'Aquecedores, solar, Legionella, dilatação térmica e válvula de segurança.'],
+  'sis-piso-radiante': ['Módulo 5: instalações de água quente', 'Materiais para água quente, dilatação térmica, isolamento e recirculação.'],
+  'sis-sanitarias': ['Módulo 6: esgoto sanitário e ventilação', 'UHC, declividades, fecho hídrico, ventilação, caixas e ensaios (NBR 8160).'],
+  'sis-elevatorias': ['Módulo 6: esgoto sanitário e ventilação', 'Como o esgoto predial funciona por gravidade, e como diagnosticar retorno e entupimento.'],
+  'sis-reuso': ['Módulo 7: aproveitamento de chuva', 'Descarte da primeira chuva, reservatório, rede separada e separação atmosférica (NBR 15527).'],
+  'sis-pluviais': ['Módulo 7: águas pluviais e aproveitamento de chuva', 'Vazão de telhados, calhas, condutores e aproveitamento de chuva (NBR 10844 e NBR 15527).'],
+  'sis-incendio': ['Módulo 9: bombas, incêndio e gás', 'Hidrantes, sprinklers, bombas jockey e o que o encanador pode e não pode fazer na rede de incêndio.'],
+  'sis-gas': ['Módulo 9: bombas, incêndio e gás', 'Materiais aprovados, teste de estanqueidade e o procedimento correto ao sentir cheiro de gás.'],
+  'sis-industrial': ['Módulo 9: bombas e pressurização', 'Sucção e recalque corretos, diagnóstico de bombas e pressurizadores.'],
+  'sis-pocos': ['Módulo 9: bombas e pressurização', 'Escorva, cavitação, válvula de pé e diagnóstico rápido de bombas.'],
+};
+export function ebookBanner(tag, titulo, sub) {
+  return `<a class="ebk" href="/ebook" data-ebk>
+        <img class="ebk__capa" src="/img/ebook/capa.jpg" alt="" width="72" height="102" loading="lazy">
+        <span class="ebk__txt"><span class="ebk__tag">${tag}</span><b class="ebk__tit">${titulo}</b><span class="ebk__sub">${sub}</span></span>
+        <span class="ebk__cta">Conheça o e-book<small>53 páginas · R$ 75,00 no PIX</small></span></a>`;
+}
+export const ebookBannerSistema = id => CONTEXTO_SISTEMA[id]
+  ? ebookBanner('E-book · ' + CONTEXTO_SISTEMA[id][0], 'Aprenda a instalar e manter este sistema', CONTEXTO_SISTEMA[id][1]) : '';
+export const ebookBannerGlossario = () => ebookBanner('E-book de formação', 'Do conceito à obra: Hidráulica Predial na Prática',
+  '12 módulos para encanadores e técnicos: água fria e quente, esgoto, pluvial, obra nova, manutenção e urgências, com 50 questões e gabarito.');
+export const ebookBannerComparativo = () => ebookBanner('E-book de formação', 'Escolheu o material? Aprenda a executar certo',
+  'Passo a passo de soldagem de PVC, termofusão de PPR, PEX, roscas e cobre, suportes e ensaio de estanqueidade.');
+export const ebookBannerCursos = () => ebookBanner('Curso a distância · PipeSystem', 'Hidráulica Predial na Prática: estude no seu ritmo',
+  'E-book de 32 horas de estudo com avaliação de 50 questões, gabarito comentado e certificado de conclusão para quem acerta 38 ou mais.');
+export const ebookBannerVagas = () => ebookBanner('Prepare-se para a vaga', 'Chegue à entrevista sabendo o que o mercado cobra',
+  'Normas, materiais, leitura de projeto, manutenção preventiva e atendimento de urgência: o e-book para encanadores e técnicos hidráulicos.');

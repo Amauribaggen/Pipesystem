@@ -8,7 +8,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import vm from 'node:vm';
 import { EMPRESA, institutionalPages } from './institucional.mjs';
-import { ebookPagina } from './ebook.mjs';
+import { ebookPagina, ebookBannerSistema, ebookBannerGlossario, ebookBannerComparativo, ebookBannerCursos, ebookBannerVagas } from './ebook.mjs';
 
 export const BASE = 'https://www.pipesystem.com.br';
 
@@ -97,7 +97,7 @@ const LOGO = `<svg class="logo__svg" viewBox="0 0 300 86" aria-hidden="true"><pa
 const MENU = [['/cotacoes', 'Cotações', 'pg-top__hot'], ['/sistemas', 'Sistemas'], ['/materiais', 'Produtos'], ['/estatisticas', 'Estatísticas', '', true], ['/dimensionamento', 'Dimensionamento'],
   ['/bim-cad', 'BIM/CAD'], ['/guias-praticos', 'Guias', '', true], ['/normas', 'Normas'], ['/artigos', 'Notícias']];
 // Faixa superior (institucional). No menu de três linhas esses itens entram no fim da lista principal.
-const MENU_TOPO = [['/pro', 'App Pro', '', true], ['/feiras', 'Feiras'], ['/anuncie', 'Anuncie'], ['/quem-somos', 'Quem somos'], ['/#contato', 'Cadastre-se', 'pg-barra__cta']];
+const MENU_TOPO = [['/pro', 'App Pro', '', true], ['/ebook', 'E-book', '', true], ['/feiras', 'Feiras'], ['/anuncie', 'Anuncie'], ['/quem-somos', 'Quem somos'], ['/#contato', 'Cadastre-se', 'pg-barra__cta']];
 // Item do menu marcado como atual em cada página própria
 const secaoAtual = url => url.startsWith('/sistemas') ? '/sistemas' : ['/estatisticas', '/importacoes', '/compras-publicas', '/investimentos'].includes(url) ? '/estatisticas' : url.startsWith('/materiais') ? '/materiais'
   : /^\/(comparativos|glossario)/.test(url) ? '/guias-praticos' : url === '/noticias' ? '/artigos' : ['/pro', '/feiras', '/anuncie', '/quem-somos'].includes(url) ? url : '';
@@ -212,7 +212,7 @@ ${body}
 <footer class="pg-foot">
   <div class="container pg-foot__inner">
     <p><strong>PipeSystem</strong> — o portal de hidráulica e sistemas de condução de fluidos.</p>
-    <p><a href="/">Página inicial</a> · <a href="/materiais">Catálogo de produtos e materiais</a> · <a href="/normas">Normas</a> · <a href="mailto:info@pipesystem.com.br">info@pipesystem.com.br</a> · <a href="https://wa.me/5547988027372" target="_blank" rel="noopener noreferrer">WhatsApp</a></p>
+    <p><a href="/">Página inicial</a> · <a href="/materiais">Catálogo de produtos e materiais</a> · <a href="/normas">Normas</a> · <a href="/ebook">E-book de formação</a> · <a href="mailto:info@pipesystem.com.br">info@pipesystem.com.br</a> · <a href="https://wa.me/5547988027372" target="_blank" rel="noopener noreferrer">WhatsApp</a></p>
     <p class="pg-foot__copy">© ${new Date().getFullYear()} ${[EMPRESA.razao, EMPRESA.cnpj && 'CNPJ ' + EMPRESA.cnpj, EMPRESA.endereco].filter(Boolean).join(' · ')} · <a href="/politica-editorial">Política Editorial</a> · <a href="/privacidade">Política de Privacidade</a> · <a href="/termos">Termos de Uso</a></p>
   </div>
 </footer>
@@ -361,6 +361,7 @@ export function generate(D, outDir) {
       <p class="tags tags--links">${normTags(s.normas)}</p>${normNote}
       ${D.adFichaHTML('Sistemas hidráulicos', true)}
       <h2 class="page__h">Produtos e materiais usados</h2>${links([...new Set(s.produtos.map(materialOf).filter(Boolean))].map(m => [pathOf.material(m.id), m.name]))}
+      ${ebookBannerSistema(s.id)}
       <h2 class="page__h">Outros sistemas</h2>${links(outros.map(x => [pathOf.sistema(x.id), x.name]))}
       <div class="sheet__actions">
         <a href="${contato('Consulta técnica', `Pergunta sobre ${s.name}: `)}" class="btn">Fazer uma pergunta</a>
@@ -485,6 +486,7 @@ ${extraGlossario(GLOSSARIO_EXTRA[x.id])}
       ${x.links.length ? `<h2 class="page__h">No portal</h2>${links(x.links.map(([n, u]) => [u, n]))}` : ''}
       ${ver.length ? `<h2 class="page__h">Termos relacionados</h2>${links(ver.map(v => ['/glossario/' + v, gById[v].t]))}` : ''}
       ${mesmos.length ? `<h2 class="page__h">Outros termos de ${esc(x.tema)}</h2>${links(mesmos.map(y => ['/glossario/' + y.id, y.t]))}` : ''}
+      ${ebookBannerGlossario()}
       <div class="sheet__actions">
         <a href="/glossario" class="btn">Ver todo o glossário</a>
         <a href="${contato('Consulta técnica', `Dúvida sobre ${x.t}: `)}" class="btn btn--ghost">Fazer uma pergunta</a>
@@ -517,6 +519,7 @@ ${extraGlossario(GLOSSARIO_EXTRA[x.id])}
       ${D.revisaoHTML({})}
       ${D.comparativoHTML(c, { page: true, uf: 'SP', erros: '/guias-praticos', cotacao: contato('Cotação de materiais', `Cotação (comparativo: ${c.titulo}): `) })}
       <p class="cp-note">Custos em São Paulo. Na <a href="/guias-praticos">página de Guias práticos</a> você escolhe o estado.</p>
+      ${ebookBannerComparativo()}
       <h2 class="page__h">Outros comparativos</h2>${links(outros.map(x => ['/comparativos/' + x.id, x.titulo]))}`;
       pages.push({ url: u, images: [], html: page({ url: u, body, wide: true, reviewed: D.revisaoData({}),
         title: titulo(`${c.titulo} Comparativo | PipeSystem`, `${c.titulo} | PipeSystem`, `${ateInterrogacao(c.titulo)} Comparativo | PipeSystem`, `${ateInterrogacao(c.titulo)} | PipeSystem`, `${ateDoisPontos(c.titulo)} — comparativo | PipeSystem`, `${ateDoisPontos(c.titulo)} | PipeSystem`, `${semParenteses(ateDoisPontos(c.titulo))} | PipeSystem`),
@@ -798,6 +801,7 @@ function cursosHTML() {
   return `<section class="cur" id="cursos">
         <h2 class="cur__h2">Cursos, treinamentos e eventos</h2>
         <p class="cur__lead">Capacitação de fabricantes, associações, escolas e entidades para instaladores, projetistas e engenheiros de instalações hidráulicas prediais, comerciais e industriais. Em ordem de data, da mais próxima para a mais distante.</p>
+        ${ebookBannerCursos()}
         <div class="nt__chips" id="curPub" role="group" aria-label="Filtrar cursos por público"><button type="button" class="nt__chip" aria-pressed="true" data-p="">Todos</button>${Object.entries(CUR_PUB).map(([k, v]) => `<button type="button" class="nt__chip" aria-pressed="false" data-p="${k}">${v}</button>`).join('')}</div>
         <h3 class="cur__sub">Próximos, com data</h3>
         <ol class="cur__lista">${C.datados.map(item).join('')}</ol>
@@ -853,6 +857,7 @@ function vagasHTML() {
   return `<section class="cur" id="vagas">
         <h2 class="cur__h2">Vagas do setor</h2>
         <p class="cur__lead">Vagas de emprego para encanadores, bombeiros hidráulicos, tubulação industrial, manutenção e bombas, combate a incêndio, saneamento, projeto e vendas técnicas de materiais hidráulicos, publicadas em portais de emprego e empresas. Separadas por estado e município, da mais recente para a mais antiga.</p>
+        ${ebookBannerVagas()}
         <div class="nt__chips" id="vagaArea" role="group" aria-label="Filtrar vagas por área"><button type="button" class="nt__chip" aria-pressed="true" data-a="">Todas as áreas (${V.itens.length})</button>${areas.map(k => `<button type="button" class="nt__chip" aria-pressed="false" data-a="${k}">${VAGA_AREA[k]} (${V.itens.filter(v => v.area === k).length})</button>`).join('')}</div>
         <div class="nt__chips" id="vagaUf" role="group" aria-label="Filtrar vagas por estado"><button type="button" class="nt__chip" aria-pressed="true" data-uf="">Todos os estados</button>${ufsCom.map(uf => `<button type="button" class="nt__chip" aria-pressed="false" data-uf="${uf}">${UF_NOME[uf] || uf} (${V.itens.filter(v => v.uf === uf).length})</button>`).join('')}</div>
         ${grupos}

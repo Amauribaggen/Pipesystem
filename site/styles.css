@@ -2809,3 +2809,22 @@ table th, table td { text-align: center !important; }
 .rq__siglas dd button { all: unset; cursor: pointer; color: var(--teal-d, #0e7f8f); }
 .rq__siglas dd button:hover, .rq__siglas dd button:focus-visible { text-decoration: underline; }
 .rq__pend { display: block; margin-top: 3px; font-size: .62rem; font-weight: 700; color: #7a4b00; background: #fdebc4; border-radius: 999px; padding: 1px 5px; white-space: nowrap; }
+
+/* ---------- Banner do e-book Hidráulica Predial na Prática (divulgação interna, scripts/ebook.mjs) ---------- */
+.ebk { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; gap: 18px; align-items: center; margin: 28px 0; padding: 16px 20px; border-radius: 16px;
+  background: linear-gradient(115deg, #0b1220 0%, #10304a 70%, #0e7f8f 140%); border: 1px solid rgba(31, 182, 201, .45); color: #fff; text-decoration: none;
+  box-shadow: 0 14px 34px -22px rgba(11, 18, 32, .8); transition: transform .2s, box-shadow .2s; }
+.ebk:hover { transform: translateY(-2px); box-shadow: 0 20px 40px -22px rgba(11, 18, 32, .9); color: #fff; }
+.ebk__capa { width: 72px; height: auto; border-radius: 4px; box-shadow: 0 8px 18px -8px rgba(0, 0, 0, .7); }
+.ebk__txt { display: grid; gap: 3px; min-width: 0; }
+.ebk__tag { color: #8ff0f8; font-size: .74rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.ebk__tit { color: #fff; font-size: 1.12rem; line-height: 1.25; }
+.ebk__sub { color: #c9d3df; font-size: .9rem; line-height: 1.4; }
+.ebk__cta { display: grid; justify-items: center; gap: 2px; padding: 10px 18px; border-radius: 10px; background: #f2a03d; color: #0b1220; font-weight: 800; white-space: nowrap; }
+.ebk__cta small { font-weight: 600; font-size: .72rem; }
+.ebk--hero { margin: 18px 0 0; }
+@media (max-width: 640px) {
+  .ebk { grid-template-columns: 56px minmax(0, 1fr); gap: 12px; padding: 14px; }
+  .ebk__capa { width: 56px; }
+  .ebk__cta { grid-column: 1 / -1; }
+}
