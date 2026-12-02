@@ -583,3 +583,14 @@
 :root body #lmAddType:hover { background: var(--teal-d); color: #fff; }
 :root body #lmatForm button[type="submit"] { font-size: 1.02rem; padding: 14px 28px; border-radius: 12px; }
 @media (prefers-reduced-motion: reduce) { :root body #lmatTool .form :is(input, select, textarea) { transition: none; } }
+/* Celular estreito (ou Safari com texto ampliado): o seletor de idioma não pode empurrar a lupa e o menu para fora da tela */
+:root body .topbusca-btn, :root body .nav__toggle { flex: none; }
+@media (max-width: 400px) {
+  :root body .lang { margin-left: 6px; margin-right: 2px; padding: 2px; gap: 0; }
+  :root body .lang__btn { min-width: 42px; padding: 0 6px; }
+}
+@media (max-width: 360px) {
+  :root body .logo .logo__svg { height: 34px; }
+  :root body .lang__btn { min-width: 38px; padding: 0 4px; }
+  :root body .lang__btn svg { width: 22px; height: 16px; }
+}
