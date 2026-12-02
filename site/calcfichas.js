@@ -19,6 +19,7 @@ const CALCS = [
   ['calcVel', 'Velocidade e diâmetro da tubulação', 'Tubulações e bombas', 'Velocidade no tubo e diâmetro mínimo para cada aplicação.', 'Q = v × A'],
   ['calcEq', 'Comprimentos equivalentes — perdas localizadas', 'Tubulações e bombas', 'Perda nas conexões e registros em metros de tubo.', 'Tabelas de comprimento equivalente'],
   ['calcBomba', 'Bombas — altura manométrica e NPSH', 'Tubulações e bombas', 'Altura manométrica, potência e NPSH disponível.', 'Hidráulica de bombas'],
+  ['calcRio', 'Captação em rio — motobomba e mangueiras', 'Tubulações e bombas', 'Vazão, altura manométrica, motor e NPSH para levar água do rio a uma caixa distante com mangueiras.', 'Hazen-Williams · NPSH'],
   ['calcPto', 'Curva da bomba × curva do sistema', 'Tubulações e bombas', 'Ponto de operação da bomba a partir de três pontos da curva do fabricante, com gráfico.', 'Hazen-Williams'],
   ['calcSpk', 'Sprinklers — área de operação', 'Incêndio', 'Bicos na área de operação, vazão e pressão no bico mais desfavorável (Q = K √P) e vazão total.', 'NBR 10897 (dados da classe de risco)'],
   ['calcHid', 'Hidrante mais desfavorável', 'Incêndio', 'Perda na mangueira e na tubulação e altura que a bomba de incêndio precisa entregar.', 'NBR 13714 · Hazen-Williams'],

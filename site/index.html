@@ -1172,6 +1172,47 @@
           <p class="hint" id="bbHint"></p>
         </div>
 
+        <div class="tool" id="calcRio">
+          <h3>Captação em rio — motobomba e mangueiras</h3>
+          <p class="calc__sub">Do rio, açude ou poço raso até uma caixa d'água distante: mangueira de sucção com válvula de pé, motobomba na margem e linha de mangueira ou tubo até a caixa.</p>
+          <div class="form">
+            <label>Volume a encher <span>L</span><input type="number" id="rioVol" value="5000" min="100" step="100"></label>
+            <label>Tempo para encher <span>h</span><input type="number" id="rioT" value="4" min="0.25" step="0.25"></label>
+            <label>Altura de sucção <span>m, do nível da água até a bomba</span><input type="number" id="rioHs" value="3" step="0.1"></label>
+            <label>Mangueira de sucção <span>m de comprimento</span><input type="number" id="rioLs" value="8" min="0" step="1"></label>
+            <label>Diâmetro da sucção <span>interno</span><select id="rioDs"><option value="19">3/4" (19 mm)</option><option value="25">1" (25 mm)</option><option value="32">1 1/4" (32 mm)</option><option value="38" selected>1 1/2" (38 mm)</option><option value="50">2" (50 mm)</option><option value="63">2 1/2" (63 mm)</option><option value="75">3" (75 mm)</option><option value="100">4" (100 mm)</option></select></label>
+            <label>Desnível até a caixa <span>m, da bomba à entrada da caixa</span><input type="number" id="rioHr" value="25" step="0.5"></label>
+            <label>Comprimento da linha até a caixa <span>m</span><input type="number" id="rioLr" value="600" min="0" step="10"></label>
+            <label>Material da linha
+              <select id="rioMat">
+                <option value="140" selected>Mangueira de polietileno (preta)</option>
+                <option value="135">Mangueira flexível de PVC trançada</option>
+                <option value="130">Mangueira chata (lay-flat)</option>
+                <option value="150">Tubo de PVC</option>
+              </select>
+            </label>
+            <label>Diâmetro da linha <span>interno</span><select id="rioDr"><option value="0" selected>Sugerir a menor que atende</option><option value="19">3/4" (19 mm)</option><option value="25">1" (25 mm)</option><option value="32">1 1/4" (32 mm)</option><option value="38">1 1/2" (38 mm)</option><option value="50">2" (50 mm)</option><option value="63">2 1/2" (63 mm)</option><option value="75">3" (75 mm)</option><option value="100">4" (100 mm)</option></select></label>
+            <label>Motor
+              <select id="rioMotor">
+                <option value="ele" selected>Elétrico</option>
+                <option value="gas">A gasolina</option>
+                <option value="die">A diesel</option>
+              </select>
+            </label>
+            <label>Rendimento da bomba <span>%</span><input type="number" id="rioEta" value="45" min="10" max="90" step="1"></label>
+            <label>Altitude do local <span>m</span><input type="number" id="rioAlt" value="0" min="0" step="50"></label>
+            <label>Temperatura da água <span>°C</span><input type="number" id="rioTemp" value="25" min="0" max="40" step="1"></label>
+            <label>NPSH requerido <span>m, do catálogo; 3 se não souber</span><input type="number" id="rioNpshr" value="3" min="0" step="0.1"></label>
+          </div>
+          <div class="results">
+            <div><span>Vazão</span><strong id="rioQ">—</strong></div>
+            <div><span>Altura manométrica</span><strong id="rioHman">—</strong></div>
+            <div><span>Motor</span><strong id="rioPot">—</strong></div>
+            <div><span>NPSH</span><strong id="rioNpsh">—</strong></div>
+          </div>
+          <p class="hint" id="rioHint"></p>
+        </div>
+
         <div class="tool" id="calcEq">
           <h3>Comprimentos equivalentes — perdas localizadas</h3>
           <div class="form">

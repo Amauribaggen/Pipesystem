@@ -134,6 +134,42 @@
   }
   on('calcBomba', calcBomba);
 
+  // ---------- 4b. Captação em rio: mangueira de sucção com válvula de pé, motobomba e linha longa até a caixa ----------
+  // Perdas por Hazen-Williams; localizadas como comprimento equivalente: válvula de pé com crivo ≈ 250 D na sucção;
+  // na linha, 5% do comprimento (curvas, emendas) mais retenção e registro ≈ 110 D. Diâmetro "sugerido": o menor com
+  // velocidade até 1,5 m/s e perda de até 3 m a cada 100 m (linha longa: economia de energia).
+  const RIO_D = [19, 25, 32, 38, 50, 63, 75, 100], RIO_POL = { 19: '3/4"', 25: '1"', 32: '1 1/4"', 38: '1 1/2"', 50: '2"', 63: '2 1/2"', 75: '3"', 100: '4"' };
+  function calcRio() {
+    const vol = v('rioVol'), t = v('rioT'), q = t > 0 ? vol / 1000 / (t * 3600) : 0;   // m³/s
+    const ds = +$('rioDs').value / 1000, C = +$('rioMat').value, Hs = parseFloat($('rioHs').value) || 0, Hr = parseFloat($('rioHr').value) || 0;
+    const Ls = v('rioLs'), Lr = v('rioLr'), eta = Math.max(0.1, v('rioEta') / 100), alt = v('rioAlt'), mot = $('rioMotor').value;
+    if (!(q > 0)) { ['rioQ', 'rioHman', 'rioPot', 'rioNpsh'].forEach(id => set(id, '—')); return; }
+    let dr = +$('rioDr').value / 1000, sug = false;
+    if (!dr) { sug = true; dr = (RIO_D.find(d => { const m = d / 1000; return q / (Math.PI * m * m / 4) <= 1.5 && hwJ(q, m, C) <= 0.03; }) || 100) / 1000; }
+    const hfs = hwJ(q, ds, 140) * (Ls + 250 * ds), hfr = hwJ(q, dr, C) * (Lr * 1.05 + 110 * dr), H = Hs + Hr + hfs + hfr;
+    const cv = 1000 * q * H / (75 * eta);
+    // motor a combustão: 25% de folga sobre a potência da bomba e perda de 3,5% a cada 300 m de altitude
+    const comb = mot !== 'ele', need = cv * (comb ? 1.25 / Math.max(0.5, 1 - 0.035 * alt / 300) : 1.15), motor = MOTORES.find(m => m >= need);
+    const patm = 10.33 * Math.pow(1 - 2.2558e-5 * alt, 5.2559), npshd = patm - Hs - hfs - pv(v('rioTemp')), npshr = v('rioNpshr');
+    const vs = q / (Math.PI * ds * ds / 4), vr = q / (Math.PI * dr * dr / 4), pSaida = Hr + hfr;
+    set('rioQ', `${n(q * 3600, 2)} m³/h · ${n(q * 60000, 0)} L/min`);
+    set('rioHman', `${n(H, 1)} mca`);
+    set('rioPot', `${n(cv, 2)} cv → motor ${comb ? (mot === 'gas' ? 'a gasolina' : 'a diesel') + ' de ' : ''}${motor ? n(motor, motor < 1 ? 2 : 1) + ' cv' : '> 200 cv'}`);
+    set('rioNpsh', `${n(npshd, 1)} m disponível`);
+    const av = [`${sug ? 'Linha sugerida' : 'Linha'}: ${RIO_POL[Math.round(dr * 1000)]} (${n(dr * 1000, 0)} mm internos), ${n(vr, 2)} m/s, perda de ${n(hfr, 1)} m em ${n(Lr, 0)} m. Sucção: ${n(vs, 2)} m/s e perda de ${n(hfs, 2)} m com a válvula de pé.`,
+      `Pressão na saída da bomba: cerca de ${n(pSaida, 0)} mca (${n(pSaida / 10, 1)} kgf/cm²).`];
+    let warn = false;
+    if (Hs > 7) { av.push('Altura de sucção acima de 7 m: na prática a bomba não puxa a água. Leve a bomba para perto do rio ou use bomba submersa ou flutuante.'); warn = true; }
+    if (npshr && npshd < npshr + 0.5) { av.push(`Risco de cavitação: o NPSH disponível deve superar o requerido (${n(npshr, 1)} m) com folga de 0,5 m. Diminua a altura de sucção ou aumente o diâmetro da sucção.`); warn = true; }
+    if (vs > 1.5) { av.push('Velocidade alta na sucção: use mangueira de sucção maior, em geral uma bitola acima da boca de sucção da bomba.'); warn = true; }
+    if (vr > 2) { av.push('Velocidade alta na linha: aumente o diâmetro para reduzir a perda e o consumo do motor.'); warn = true; }
+    if (pSaida > 40) { av.push('Pressão acima de 40 mca no início da linha: confira a pressão de serviço da mangueira com o fabricante e use mangueira ou tubo de classe maior (PEAD PN 6 ou superior) no trecho junto à bomba.'); warn = true; }
+    av.push(`Motor ${comb ? 'a combustão com 25% de folga e correção pela altitude' : 'elétrico com 15% de folga'}. A sucção pede mangueira espiralada própria (não amassa com o vácuo) e válvula de pé com crivo a pelo menos 30 cm do fundo, abaixo do nível mais baixo do rio. Na saída da bomba, válvula de retenção e registro; na caixa, torneira de boia. A captação em rio pode exigir outorga do órgão ambiental do estado.`);
+    hint('rioHint', av.join(' '), warn);
+  }
+  on('calcRio', calcRio);
+
+
   // ---------- 5. Comprimentos equivalentes (perdas localizadas) ----------
   // Tubos lisos (PVC e cobre), metros de tubulação equivalente; valores de referência de catálogo
   const DNS = [['20 mm (1/2")', 17.0], ['25 mm (3/4")', 21.6], ['32 mm (1")', 27.8], ['40 mm (1 1/4")', 35.2], ['50 mm (1 1/2")', 44.0], ['60 mm (2")', 53.4],
