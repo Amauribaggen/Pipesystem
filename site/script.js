@@ -1532,6 +1532,9 @@ function ligaBuscaTopo(input) {
     add('Livros técnicos', pick(LIVROS, l => [l.titulo, l.autores, l.editora, l.tema, l.isbn, l.resumo, l.publico, ...l.chaves, 'livro', 'livros', 'literatura', 'bibliografia', 'livro técnico'].join(' '),
       l => ({ href: (document.getElementById('livList') ? '' : '/artigos') + '#livro-' + l.id, title: l.titulo, sub: `${l.autores.split(';')[0]} · ${l.editora}, ${l.edicao}` })));
 
+    add('E-book PipeSystem', pick([{ t: 'Hidráulica Predial na Prática: e-book para encanadores e técnicos hidráulicos' }], () => 'Hidráulica Predial na Prática e-book ebook livro digital apostila curso encanador técnico hidráulico instalador formação treinamento capacitação manutenção predial urgência desentupimento vazamento NBR 5626 NBR 8160 questionário gabarito plumber plumbing course',
+      e => ({ href: '/ebook', title: e.t, sub: '53 páginas, 12 módulos e 50 questões com gabarito · R$ 75,00 no PIX' })));
+
     // Demais conteúdos da página
     const found = new Set();
     DOM_ITEMS.forEach(([sel, name]) => {

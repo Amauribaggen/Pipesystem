@@ -1131,6 +1131,7 @@
       ...d.en.map(x => ({ g: 'Entidades', t: x.n, b: x.d, ir: () => irPara('entidades', 'b_entidades', x.n) })),
       ...d.rv.map(x => ({ g: 'Revistas', t: x.nome, b: x.resumo, ir: () => irPara('revistas', 'b_revistas', x.nome) })),
       ...(d.lv || []).map(x => ({ g: 'Livros técnicos', t: x.titulo, b: [x.autores, x.editora, x.tema, x.isbn, ...(x.ch || []), 'livro literatura bibliografia'].join(' '), ir: () => irPara('livros', 'b_livros', x.titulo) })),
+      { g: 'E-book', t: 'Hidráulica Predial na Prática (e-book para encanadores)', b: 'e-book ebook livro digital apostila curso encanador técnico hidráulico instalador formação treinamento capacitação manutenção predial urgência desentupimento vazamento NBR 5626 NBR 8160 questionário gabarito plumber plumbing course', ir: () => { location.href = '/ebook'; } },
       ...d.ar.map(x => ({ g: 'Artigos', t: x.title, b: x.tema, ir: () => irPara('artigos', 'b_artigos', x.title) })),
       ...d.fb.map(x => ({ g: 'Fabricantes', t: x.n, ir: () => irPara('fabricantes', 'b_fabricantes', x.n) })),
       ...d.fe.map(x => ({ g: 'Feiras', t: x.n, b: x.seg, ir: () => irPara('feiras', 'b_feiras', x.n) })),
