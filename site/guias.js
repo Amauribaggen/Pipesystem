@@ -571,7 +571,7 @@ const GUIAS = [
       '<b>Fixe os trechos aparentes</b> com abraçadeiras, sem apertar a ponto de marcar o tubo, e proteja do sol.',
       '<b>Teste a estanqueidade</b> antes de fechar a parede, como no <a href="#estanq-agua">guia de teste da água fria e quente</a>.'],
     atencao: ['O PEX não resiste ao sol: guarde as bobinas protegidas e nunca deixe tubo aparente exposto à luz.', 'Não use chama para curvar ou amolecer o tubo.', 'Não reaproveite anéis nem conexões já prensadas.', 'Mantenha distância de chaminés, aquecedores e luminárias quentes.'],
-    refs: [['Ficha técnica PEX (Amanco Wavin)', 'https://mediahub.wavin.com/m/3ed0280a9782fb30/original/FT-PEX.pdf'], ['Manual técnico PEX (Amanco Wavin)', 'https://mediahub.wavin.com/m/b721b52c602de3b/original/Manual-Tecnico-PEX.pdf'], ['Ficha técnica ClicPEX (Tigre, jul/2025)', 'https://tigresite.s3.amazonaws.com/2025/07/FT_ClicPEX_v3_Julho-2025.pdf']],
+    refs: [['Ficha técnica PEX (Amanco Wavin)', 'https://mediahub.wavin.com/m/3ed0280a9782fb30/original/FT-PEX.pdf'], ['Ficha técnica PEX (Amanco Wavin)', 'https://mediahub.wavin.com/asset/e816c28a-8e9a-4c6b-b713-ef63508c84f3/FT-PEX.pdf'], ['Ficha técnica ClicPEX (Tigre, jul/2025)', 'https://tigresite.s3.amazonaws.com/2025/07/FT_ClicPEX_v3_Julho-2025.pdf']],
     videos: ['pex', 'flextemp', 'pexCorte'], mats: [['Tubos PEX', 'pex'], ['Ferramentas para PEX', 'ferr-pex']] },
   { id: 'brasagem-cobre', novo: true, tema: 'Água fria e quente', tema2: ['Gás'], titulo: 'Solda e brasagem de tubos de cobre', resumo: 'Limpeza, folga certa, fluxo e calor por igual: o metal de adição corre pela junta por capilaridade.',
     tempo: '3 a 5 min por junta', nivel: 'Instalador treinado', norma: 'NBR 15345 · NBR 15489',

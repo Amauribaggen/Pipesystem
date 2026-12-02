@@ -233,7 +233,7 @@ const BIM_LIBS = [
     desc: 'Arquivos BIM de válvulas borboleta, inclusive com atuador elétrico, e desenhos CAD.',
     fmts: ['BIM', 'CAD'], acesso: 'Gratuito',
     mats: ['mat-borboleta'],
-    links: [['BIM Files', 'https://resources.bray.com/en/bim-models', 'site oficial']] },
+    links: [['BIM Files', 'https://www.bray.com/resources/documents', 'site oficial']] },
   { nome: 'Festo', orig: 'I', cat: ['Industrial'],
     desc: 'Modelos 3D de atuadores e componentes pneumáticos em mais de 150 formatos de CAD.',
     fmts: ['STEP', 'CAD'], acesso: 'Gratuito',
