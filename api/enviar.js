@@ -9,7 +9,7 @@ const TIPOS = /\.(pdf|docx?|xlsx?|csv|txt|jpe?g|png|webp)$/i;
 const ROTULOS = {
   nome: 'Nome', email: 'E-mail', empresa: 'Empresa', perfil: 'Perfil', telefone: 'Telefone', assunto: 'Assunto', mensagem: 'Mensagem',
   titulo: 'Título do artigo', autores: 'Autor(es)', link: 'Link', resumo: 'Resumo',
-  autorizacao: 'Autorização de divulgação', privacidade: 'Aceite da Política de Privacidade',
+  autorizacao: 'Autorização de divulgação', origem: 'Origem (banner ou link de onde veio)', privacidade: 'Aceite da Política de Privacidade',
 };
 
 const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json; charset=utf-8' } });

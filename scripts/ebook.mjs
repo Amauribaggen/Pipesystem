@@ -108,7 +108,7 @@ export function ebookPagina() {
     </div>
   </div>
   <form class="eb__form" id="ebForm" action="/api/enviar" method="post" enctype="multipart/form-data">
-    <input type="hidden" name="form-name" value="ebook"><input type="hidden" name="assunto" value="Compra do e-book ${esc(E.titulo)}">
+    <input type="hidden" name="form-name" value="ebook"><input type="hidden" name="origem" id="ebOrigem" value="direto"><input type="hidden" name="assunto" value="Compra do e-book ${esc(E.titulo)}">
     <p hidden><label>Não preencha: <input name="bot-field"></label></p>
     <label>Nome completo<input type="text" name="nome" required autocomplete="name"></label>
     <label>E-mail para receber o PDF<input type="email" name="email" required autocomplete="email"></label>
@@ -130,8 +130,20 @@ export function ebookPagina() {
 </div>
 <script>
 (() => {
+  // De onde o visitante veio: ?de=<banner> (fica guardado na visita), senão o site de origem, senão "direto"
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };   // mesma fila do Vercel Web Analytics (o script dele vem no fim da página)
+  const ev = (name, data) => window.va('event', { name, data });
+  let origem = new URLSearchParams(location.search).get('de');
+  try { if (origem) sessionStorage.setItem('ebOrigem', origem); else origem = sessionStorage.getItem('ebOrigem'); } catch {}
+  if (!origem) { try { const r = document.referrer && new URL(document.referrer); origem = r && r.hostname !== location.hostname ? 'externo-' + r.hostname.replace(/^www[.]/, '') : 'direto'; } catch { origem = 'direto'; } }
+  origem = String(origem).replace(/[^a-zA-Z0-9_.-]/g, '').slice(0, 60) || 'direto';
+  document.getElementById('ebOrigem').value = origem;
+  ev('ebook_visita', { origem });
+  if (location.search) history.replaceState(null, '', location.pathname + location.hash);
+  document.querySelectorAll('a[href="#comprar"]').forEach(a => a.addEventListener('click', () => ev('ebook_comprar_clique', { origem })));
   const cc = document.getElementById('ebCc'), bt = document.getElementById('ebCopia');
   bt.addEventListener('click', async () => {
+    ev('ebook_pix_copiado', { origem });
     try { await navigator.clipboard.writeText(cc.value); } catch { cc.select(); document.execCommand('copy'); }
     bt.textContent = 'Copiado!'; setTimeout(() => { bt.textContent = 'Copiar'; }, 2500);
   });
@@ -143,7 +155,7 @@ export function ebookPagina() {
       const r = await fetch(f.action, { method: 'POST', body: new FormData(f) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.ok) throw new Error(j.erro || 'Não foi possível enviar agora.');
-      f.reset(); msg.className = 'eb__msg ok';
+      f.reset(); document.getElementById('ebOrigem').value = origem; ev('ebook_comprovante', { origem }); msg.className = 'eb__msg ok';
       msg.textContent = 'Comprovante recebido! Você vai receber uma confirmação por e-mail agora e o PDF em até 1 dia útil.';
     } catch (err) { msg.className = 'eb__msg erro'; msg.textContent = err.message + ' Se preferir, envie o comprovante para info@pipesystem.com.br.'; }
     b.disabled = false;
@@ -176,19 +188,20 @@ const CONTEXTO_SISTEMA = {
   'sis-industrial': ['Módulo 9: bombas e pressurização', 'Sucção e recalque corretos, diagnóstico de bombas e pressurizadores.'],
   'sis-pocos': ['Módulo 9: bombas e pressurização', 'Escorva, cavitação, válvula de pé e diagnóstico rápido de bombas.'],
 };
-export function ebookBanner(tag, titulo, sub) {
-  return `<a class="ebk" href="/ebook" data-ebk>
+// origem: etiqueta de onde veio o clique (/ebook?de=...), medida no Vercel Web Analytics e enviada junto com o comprovante
+export function ebookBanner(tag, titulo, sub, origem) {
+  return `<a class="ebk" href="/ebook?de=${origem}" data-ebk="${origem}">
         <img class="ebk__capa" src="/img/ebook/capa.jpg" alt="" width="72" height="102" loading="lazy">
         <span class="ebk__txt"><span class="ebk__tag">${tag}</span><b class="ebk__tit">${titulo}</b><span class="ebk__sub">${sub}</span></span>
         <span class="ebk__cta">Conheça o e-book<small>53 páginas · R$ 75,00 no PIX</small></span></a>`;
 }
 export const ebookBannerSistema = id => CONTEXTO_SISTEMA[id]
-  ? ebookBanner('E-book · ' + CONTEXTO_SISTEMA[id][0], 'Aprenda a instalar e manter este sistema', CONTEXTO_SISTEMA[id][1]) : '';
+  ? ebookBanner('E-book · ' + CONTEXTO_SISTEMA[id][0], 'Aprenda a instalar e manter este sistema', CONTEXTO_SISTEMA[id][1], 'sistema-' + id.replace(/^sis-/, '')) : '';
 export const ebookBannerGlossario = () => ebookBanner('E-book de formação', 'Do conceito à obra: Hidráulica Predial na Prática',
-  '12 módulos para encanadores e técnicos: água fria e quente, esgoto, pluvial, obra nova, manutenção e urgências, com 50 questões e gabarito.');
+  '12 módulos para encanadores e técnicos: água fria e quente, esgoto, pluvial, obra nova, manutenção e urgências, com 50 questões e gabarito.', 'glossario');
 export const ebookBannerComparativo = () => ebookBanner('E-book de formação', 'Escolheu o material? Aprenda a executar certo',
-  'Passo a passo de soldagem de PVC, termofusão de PPR, PEX, roscas e cobre, suportes e ensaio de estanqueidade.');
+  'Passo a passo de soldagem de PVC, termofusão de PPR, PEX, roscas e cobre, suportes e ensaio de estanqueidade.', 'comparativo');
 export const ebookBannerCursos = () => ebookBanner('Curso a distância · PipeSystem', 'Hidráulica Predial na Prática: estude no seu ritmo',
-  'E-book de 32 horas de estudo com avaliação de 50 questões, gabarito comentado e certificado de conclusão para quem acerta 38 ou mais.');
+  'E-book de 32 horas de estudo com avaliação de 50 questões, gabarito comentado e certificado de conclusão para quem acerta 38 ou mais.', 'cursos');
 export const ebookBannerVagas = () => ebookBanner('Prepare-se para a vaga', 'Chegue à entrevista sabendo o que o mercado cobra',
-  'Normas, materiais, leitura de projeto, manutenção preventiva e atendimento de urgência: o e-book para encanadores e técnicos hidráulicos.');
+  'Normas, materiais, leitura de projeto, manutenção preventiva e atendimento de urgência: o e-book para encanadores e técnicos hidráulicos.', 'vagas');

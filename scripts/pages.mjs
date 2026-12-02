@@ -97,7 +97,7 @@ const LOGO = `<svg class="logo__svg" viewBox="0 0 300 86" aria-hidden="true"><pa
 const MENU = [['/cotacoes', 'Cotações', 'pg-top__hot'], ['/sistemas', 'Sistemas'], ['/materiais', 'Produtos'], ['/estatisticas', 'Estatísticas', '', true], ['/dimensionamento', 'Dimensionamento'],
   ['/bim-cad', 'BIM/CAD'], ['/guias-praticos', 'Guias', '', true], ['/normas', 'Normas'], ['/artigos', 'Notícias']];
 // Faixa superior (institucional). No menu de três linhas esses itens entram no fim da lista principal.
-const MENU_TOPO = [['/pro', 'App Pro', '', true], ['/ebook', 'E-book', '', true], ['/feiras', 'Feiras'], ['/anuncie', 'Anuncie'], ['/quem-somos', 'Quem somos'], ['/#contato', 'Cadastre-se', 'pg-barra__cta']];
+const MENU_TOPO = [['/pro', 'App Pro', '', true], ['/ebook?de=menu', 'E-book', '', true], ['/feiras', 'Feiras'], ['/anuncie', 'Anuncie'], ['/quem-somos', 'Quem somos'], ['/#contato', 'Cadastre-se', 'pg-barra__cta']];
 // Item do menu marcado como atual em cada página própria
 const secaoAtual = url => url.startsWith('/sistemas') ? '/sistemas' : ['/estatisticas', '/importacoes', '/compras-publicas', '/investimentos'].includes(url) ? '/estatisticas' : url.startsWith('/materiais') ? '/materiais'
   : /^\/(comparativos|glossario)/.test(url) ? '/guias-praticos' : url === '/noticias' ? '/artigos' : ['/pro', '/feiras', '/anuncie', '/quem-somos'].includes(url) ? url : '';
@@ -212,7 +212,7 @@ ${body}
 <footer class="pg-foot">
   <div class="container pg-foot__inner">
     <p><strong>PipeSystem</strong> — o portal de hidráulica e sistemas de condução de fluidos.</p>
-    <p><a href="/">Página inicial</a> · <a href="/materiais">Catálogo de produtos e materiais</a> · <a href="/normas">Normas</a> · <a href="/ebook">E-book de formação</a> · <a href="mailto:info@pipesystem.com.br">info@pipesystem.com.br</a> · <a href="https://wa.me/5547988027372" target="_blank" rel="noopener noreferrer">WhatsApp</a></p>
+    <p><a href="/">Página inicial</a> · <a href="/materiais">Catálogo de produtos e materiais</a> · <a href="/normas">Normas</a> · <a href="/ebook?de=rodape">E-book de formação</a> · <a href="mailto:info@pipesystem.com.br">info@pipesystem.com.br</a> · <a href="https://wa.me/5547988027372" target="_blank" rel="noopener noreferrer">WhatsApp</a></p>
     <p class="pg-foot__copy">© ${new Date().getFullYear()} ${[EMPRESA.razao, EMPRESA.cnpj && 'CNPJ ' + EMPRESA.cnpj, EMPRESA.endereco].filter(Boolean).join(' · ')} · <a href="/politica-editorial">Política Editorial</a> · <a href="/privacidade">Política de Privacidade</a> · <a href="/termos">Termos de Uso</a></p>
   </div>
 </footer>
