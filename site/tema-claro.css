@@ -566,3 +566,20 @@
   :root body .lang { padding: 2px; gap: 2px; }
   :root body .lang__btn { min-width: 54px; min-height: 44px; padding: 0 12px; }
 }
+
+/* ===== Dimensionamento Inteligente: campos alinhados e mais visíveis (02/12/2026) =====
+   - a dica ao lado do rótulo ("m, piso a piso", "opcional") fica na mesma linha, e a caixa de cada campo desce para o pé
+     do rótulo: na mesma linha da grade todas as caixas ficam na mesma altura, com ou sem dica;
+   - caixas com contorno mais forte; listas de escolha com fundo turquesa claro (mostram que há opções);
+   - "+ Adicionar outro tipo" com contorno turquesa; o botão "Gerar" (laranja) fica maior. */
+:root body #lmatTool .form label:not(:has(input[type=checkbox], input[type=radio])) { flex-direction: row; flex-wrap: wrap; align-content: space-between; align-items: baseline; column-gap: .35em; row-gap: 6px; color: var(--ink); }
+:root body #lmatTool .form label > span:not(.lmat__lbl) { margin-left: 0; font-size: .78rem; font-weight: 500; color: var(--muted); opacity: 1; }
+:root body #lmatTool .form label > :is(input:not([type=checkbox], [type=radio]), select, textarea) { flex: 1 0 100%; }
+:root body #lmatTool .form :is(input:not([type=checkbox], [type=radio]), select, textarea) { border: 1.5px solid #8fa3b8; font-weight: 600; transition: border-color .15s, box-shadow .15s; }
+:root body #lmatTool .form :is(input:not([type=checkbox], [type=radio]), select, textarea):hover { border-color: var(--teal-d); }
+:root body #lmatTool .form :is(input:not([type=checkbox], [type=radio]), select, textarea):focus { border-color: var(--teal-d); box-shadow: 0 0 0 3px rgba(14, 127, 143, .22); }
+:root body #lmatTool .form select { background-color: #eefafb; border-color: #5fb3bf; cursor: pointer; }
+:root body #lmAddType { border: 2px solid var(--teal-d); color: var(--teal-d); background: #fff; font-weight: 700; }
+:root body #lmAddType:hover { background: var(--teal-d); color: #fff; }
+:root body #lmatForm button[type="submit"] { font-size: 1.02rem; padding: 14px 28px; border-radius: 12px; }
+@media (prefers-reduced-motion: reduce) { :root body #lmatTool .form :is(input, select, textarea) { transition: none; } }
