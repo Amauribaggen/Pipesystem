@@ -135,7 +135,7 @@ const REVISOES = {
   'mat-ralos': '2026-11-01',
   'mat-ranhurado': '2026-11-30',
   'mat-redutora': '2026-11-03',
-  'mat-registros': '2026-11-07',
+  'mat-registros': '2026-12-07',
   'mat-reguladores': '2026-11-07',
   'mat-reservatorios': '2026-12-02',
   'mat-retencao': '2026-11-18',

@@ -1775,7 +1775,7 @@ const MATERIAL_PHOTOS = {
   'mat-isolamento': { src: 'img/materiais/mat-isolamento-armacell-fab.webp', alt: 'Tubulações de uma central térmica isoladas com espuma elastomérica preta e acabamento de alumínio', legenda: 'Tubulações isoladas com ArmaFlex', autor: 'Armacell', licenca: 'Divulgação', licUrl: 'https://www.armacell.com/en-GB/armaflex-overview', fonte: 'https://www.armacell.com/en-GB/armaflex-overview', fab: true, inteira: true },
   'mat-conexoes-inox': ['conexoes-inox', 0],
   'mat-conexoes-forjadas': ['conexoes-forjadas', 0], 'mat-conexoes-solda': ['conexoes-solda', 0], 'mat-valvulas': ['valvulas', 2],
-  'mat-registros': ['registros-latao', 0], 'mat-juntas': ['juntas-vedacao', 0], 'mat-cpvc': ['tubos-cpvc', 2], 'mat-aco': ['tubos-aco', 0],
+  'mat-registros': ['registros-latao', 0], 'mat-juntas': ['juntas-vedacao', 0], 'mat-cpvc': ['tubos-cpvc', 0], 'mat-aco': ['tubos-aco', 0],
   'mat-inox': ['tubos-inox', 0], 'mat-flanges': ['flanges', 0], 'mat-ranhurado': ['conexoes-ranhuradas', 1],
   'mat-redutora': { src: 'img/materiais/mat-redutora-niagara.webp', alt: "Válvula redutora de pressão de bronze com volante de ajuste e extremidades roscadas", legenda: "Válvula redutora de pressão de bronze (Fig. 155)", autor: 'Niagara', licenca: 'Divulgação', licUrl: 'https://www.niagara.com.br/produtos/valvula-redutora-de-pressao/classe-150', fonte: 'https://www.niagara.com.br/produtos/valvula-redutora-de-pressao/classe-150', fab: true, inteira: true }, 'mat-compressores': ['compressores', 1], 'mat-sprinklers': ['sprinklers', 0], 'mat-medidores': ['manometros', 1], 'mat-vedantes': ['vedantes', 2],
   'mat-suportes': ['suportes', 0], 'mat-filtros': ['filtros', 0], 'mat-ferramentas': ['ferramentas-hidraulicas', 0],

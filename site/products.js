@@ -36,9 +36,9 @@ const PRODUCTS = [
     escolha: ['Temperatura e pressão de trabalho dentro dos limites do fabricante', 'Compatibilidade química do fluido', 'Usar apenas adesivo específico para CPVC', 'Prever dilatação térmica e suportes adequados'],
     normas: ['NBR 15884', 'ASTM F441'],
     fotos: [
-      { src: 'img/produtos/tubos-cpvc-1.webp', alt: 'Tubos de CPVC com marcação da norma ASTM D2846', legenda: 'Marcação ASTM D2846', autor: 'Samantha787', licenca: 'CC BY-SA 3.0', licUrl: 'https://creativecommons.org/licenses/by-sa/3.0', fonte: 'https://commons.wikimedia.org/wiki/File:Cpvpcode.JPG' },
-      { src: 'img/produtos/tubos-cpvc-2.webp', alt: 'Tubo de CPVC atravessando laje com selagem corta-fogo', legenda: 'Tubo atravessando laje', autor: 'Achim Hering', licenca: 'CC BY 3.0', licUrl: 'https://creativecommons.org/licenses/by/3.0', fonte: 'https://commons.wikimedia.org/wiki/File:Cpvc_sprinkler_rohr_kanadische_holzkabache.jpg' },
-      { src: 'img/produtos/tubos-cpvc-3.webp', alt: 'Tubo de CPVC bege para água quente', legenda: 'Tubo de CPVC', autor: 'Next365', licenca: 'CC BY-SA 4.0', licUrl: 'https://creativecommons.org/licenses/by-sa/4.0', fonte: 'https://commons.wikimedia.org/wiki/File:Erector1357661.jpg' },
+      { src: 'img/produtos/tubos-cpvc-tigre-aquatherm.webp', alt: 'Tubo de CPVC bege Tigre Aquatherm para água quente e fria', legenda: 'Água quente predial (Aquatherm)', autor: 'Tigre', licenca: 'Divulgação', licUrl: 'https://www.tigre.com.br/produto/tubo-aquathermr-3-m', fonte: 'https://www.tigre.com.br/produto/tubo-aquathermr-3-m', divulgacao: true },
+      { src: 'img/produtos/tubos-cpvc-tigre-tigrefire.webp', alt: 'Tubo de CPVC laranja Tigre TigreFire para sprinklers', legenda: 'Sprinklers (TigreFire)', autor: 'Tigre', licenca: 'Divulgação', licUrl: 'https://www.tigre.com.br/produto/tubo-tigrefirer', fonte: 'https://www.tigre.com.br/produto/tubo-tigrefirer', divulgacao: true },
+      { src: 'img/produtos/tubos-cpvc-tigre-industrial.webp', alt: 'Tubo de CPVC cinza Tigre para uso industrial', legenda: 'CPVC industrial', autor: 'Tigre', licenca: 'Divulgação', licUrl: 'https://www.tigre.com.br/produto/tubo-cpvc-industrial', fonte: 'https://www.tigre.com.br/produto/tubo-cpvc-industrial', divulgacao: true },
     ] },
   { id: 'tubos-inox', g: 'tubos', name: 'Tubos Inox',
     desc: 'Alta resistência à corrosão e higiene para indústria alimentícia, farmacêutica, química e água potável.',
