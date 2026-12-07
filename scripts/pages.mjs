@@ -649,6 +649,7 @@ ${extraGlossario(GLOSSARIO_EXTRA[x.id])}
         <h2 class="page__h">Sobre os dados</h2>
         <ul>
           <li><b>Fonte:</b> <a href="https://comexstat.mdic.gov.br/" target="_blank" rel="noopener noreferrer">Comex Stat</a>, estatística oficial do comércio exterior brasileiro (Ministério do Desenvolvimento, Indústria, Comércio e Serviços), por NCM de 8 dígitos.</li>
+          <li><b>Licença:</b> os dados organizados pela PipeSystem nesta página podem ser reutilizados sob a licença <a href="https://creativecommons.org/licenses/by/4.0/deed.pt-br" target="_blank" rel="license noopener noreferrer">Creative Commons Atribuição 4.0 (CC BY 4.0)</a>, citando a PipeSystem e o link desta página.</li>
           <li><b>FOB:</b> valor da mercadoria no porto de embarque, em dólares. <b>CIF:</b> FOB mais frete e seguro internacional, sem impostos de importação.</li>
           <li><b>NCM:</b> cada ficha usa o NCM mais próximo do material. Quando o NCM é mais amplo que a ficha, um aviso explica o que mais entra no número.</li>
           <li><b>Preço por kg:</b> média de tudo o que foi importado, com diâmetros, ligas e acabamentos misturados. Serve para comparar origens e tendências, não como cotação.</li>
@@ -665,7 +666,7 @@ ${extraGlossario(GLOSSARIO_EXTRA[x.id])}
       keywords: ['importação', 'Comex Stat', 'NCM', 'valor FOB', 'preço por kg', 'importação de válvulas', 'importação de tubos', 'importação de bombas', 'China', 'inteligência de mercado'].join(', '),
       crumbs: [{ name: 'Início', url: '/' }, { name: 'Catálogo de produtos e materiais', url: '/materiais' }, { name: 'Radar de Importações', url }],
       ld: [{ '@type': 'Dataset', '@id': BASE + url + '#dados', name: 'Importações brasileiras de materiais hidráulicos por NCM', description: 'Importações mensais (FOB, peso e CIF), por país, estado, local de entrada e via, dos NCMs dos materiais do catálogo PipeSystem.',
-        creator: { '@type': 'Organization', '@id': BASE + '/#organizacao', name: 'PipeSystem', url: BASE + '/' }, license: BASE + '/termos', isBasedOn: 'https://comexstat.mdic.gov.br/', temporalCoverage: `${Object.values(IMP.serie)[0][0][0]}/${IMP.ultimoMes}`, spatialCoverage: 'Brasil' }],
+        creator: { '@type': 'Organization', '@id': BASE + '/#organizacao', name: 'PipeSystem', url: BASE + '/' }, license: 'https://creativecommons.org/licenses/by/4.0/', isBasedOn: 'https://comexstat.mdic.gov.br/', temporalCoverage: `${Object.values(IMP.serie)[0][0][0]}/${IMP.ultimoMes}`, spatialCoverage: 'Brasil' }],
     }) });
 
     // Uma página por material (/importacoes/<slug>): o Google indexa cada uma; o mesmo app abre já no material
@@ -720,6 +721,7 @@ ${extraGlossario(GLOSSARIO_EXTRA[x.id])}
         <h2 class="page__h">Sobre os dados</h2>
         <ul>
           <li><b>Fonte:</b> <a href="https://portaldatransparencia.gov.br/download-de-dados/notas-fiscais" target="_blank" rel="noopener noreferrer">Portal da Transparência</a> (Controladoria-Geral da União), base de notas fiscais eletrônicas emitidas para órgãos do governo federal. Estados e municípios não entram.</li>
+          <li><b>Licença:</b> os dados organizados pela PipeSystem nesta página podem ser reutilizados sob a licença <a href="https://creativecommons.org/licenses/by/4.0/deed.pt-br" target="_blank" rel="license noopener noreferrer">Creative Commons Atribuição 4.0 (CC BY 4.0)</a>, citando a PipeSystem e o link desta página.</li>
           <li><b>Material:</b> cada ficha usa os mesmos NCMs do <a href="/importacoes">Radar de Importações</a>. Quando o NCM é mais amplo que a ficha, entram também produtos parecidos.</li>
           <li><b>Valor:</b> soma do valor dos itens do NCM em cada nota, só em vendas (devoluções, remessas e faturamentos de entrega futura ficam de fora).</li>
           <li><b>Preço por unidade:</b> mistura medidas e modelos diferentes. Serve como ordem de grandeza, não como cotação.</li>
@@ -735,7 +737,7 @@ ${extraGlossario(GLOSSARIO_EXTRA[x.id])}
       keywords: ['compras públicas', 'licitação', 'governo federal', 'nota fiscal', 'Portal da Transparência', 'vender para o governo', 'fornecedores do governo', 'NCM', 'inteligência de mercado'].join(', '),
       crumbs: [{ name: 'Início', url: '/' }, { name: 'Estatísticas', url: '/estatisticas' }, { name: 'Radar de Compras Públicas', url }],
       ld: [{ '@type': 'Dataset', '@id': BASE + url + '#dados', name: 'Compras do governo federal de materiais hidráulicos por NCM', description: 'Notas fiscais eletrônicas destinadas a órgãos federais, agregadas por material: valor, compradores, fornecedores, estados e preços.',
-        creator: { '@type': 'Organization', '@id': BASE + '/#organizacao', name: 'PipeSystem', url: BASE + '/' }, license: BASE + '/termos', isBasedOn: 'https://portaldatransparencia.gov.br/download-de-dados/notas-fiscais', temporalCoverage: `${CP.meses[0]}/${CP.meses[CP.meses.length - 1]}`, spatialCoverage: 'Brasil' }],
+        creator: { '@type': 'Organization', '@id': BASE + '/#organizacao', name: 'PipeSystem', url: BASE + '/' }, license: 'https://creativecommons.org/licenses/by/4.0/', isBasedOn: 'https://portaldatransparencia.gov.br/download-de-dados/notas-fiscais', temporalCoverage: `${CP.meses[0]}/${CP.meses[CP.meses.length - 1]}`, spatialCoverage: 'Brasil' }],
     }) });
 
     // Uma página por material (/compras-publicas/<slug>)
