@@ -34,6 +34,28 @@ function cut(text, max) {
 }
 // Título da página: a primeira opção que cabe no resultado do Google (65 caracteres); se nenhuma couber, a última
 const titulo = (...opcoes) => opcoes.find(t => t.length <= 65) || opcoes[opcoes.length - 1];
+// Título e descrição escritos à mão para páginas com muita impressão e pouco clique no Search Console
+// (vigia de 07/12/2026). Título até 65 caracteres; descrição até 158. Responder direto ao que a pessoa buscou.
+const SEO_MANUAL = {
+  '/glossario/fecho-hidrico': {
+    title: 'Fecho hídrico: o que é e altura mínima de 50 mm | PipeSystem',
+    description: 'Fecho hídrico é a água retida no sifão que barra o cheiro do esgoto. A NBR 8160 exige 50 mm. Veja as três causas da perda e do mau cheiro.' },
+  '/glossario/uhc': {
+    title: 'UHC (Unidade Hunter): tabela por aparelho e ramal | PipeSystem',
+    description: 'Quantas UHC vale cada aparelho (bacia 6, chuveiro 2, lavatório 1) e quantas cabem em cada ramal (DN 50, 75 e 100), com exemplo de banheiro pela NBR 8160.' },
+  '/glossario/ramal-de-esgoto': {
+    title: 'Ramal de esgoto: o que é, diâmetro e declividade | PipeSystem',
+    description: 'Ramal de esgoto leva os efluentes da caixa sifonada ou dos aparelhos ao tubo de queda. Declividade mínima de 2% até DN 75 e 1% a partir de DN 100 (NBR 8160).' },
+  '/glossario/numero-de-reynolds': {
+    title: 'Número de Reynolds (Reynolds number): fórmula | PipeSystem',
+    description: 'Número de Reynolds (Reynolds number): Re = V·D/ν. Abaixo de 2.000 o escoamento é laminar; acima de 4.000, turbulento. Exemplo de cálculo com água a 20 °C.' },
+  '/glossario/hazen-williams': {
+    title: 'Hazen-Williams: fórmula e coeficiente C | PipeSystem',
+    description: 'Fórmula de Hazen-Williams (Hazen-Williams equation) para perda de carga em tubos de água, com o coeficiente C por material e quando usar Darcy-Weisbach.' },
+  '/sistemas/ramais': {
+    title: 'Ramal predial: cavalete, hidrômetro e esgoto | PipeSystem',
+    description: 'Como é o ramal predial: ligação à rede pública, cavalete com registro e hidrômetro, alimentador até o reservatório e ligação de esgoto, com as normas.' },
+};
 const semParenteses = s => s.replace(/\s*\([^)]*\)/g, '');
 // Parte principal de um título de comparativo: até a primeira pergunta ou até os dois-pontos
 const ateInterrogacao = s => s.includes('?') ? s.slice(0, s.indexOf('?') + 1) : s;
@@ -369,8 +391,8 @@ export function generate(D, outDir) {
       </div>`;
     pages.push({ url, images: fotos.map(f => abs(f.src)), html: page({
       url, body, reviewed: D.revisaoData(s),
-      title: titulo(`${s.name} — sistema hidráulico: componentes e normas | PipeSystem`, `${s.name} — componentes e normas | PipeSystem`, `${s.name} — sistema hidráulico | PipeSystem`, `${s.name} | PipeSystem`, `${semParenteses(s.name)} | PipeSystem`),
-      description: cut(`${plain(s.desc)}`, 158),
+      title: SEO_MANUAL[url]?.title || titulo(`${s.name} — sistema hidráulico: componentes e normas | PipeSystem`, `${s.name} — componentes e normas | PipeSystem`, `${s.name} — sistema hidráulico | PipeSystem`, `${s.name} | PipeSystem`, `${semParenteses(s.name)} | PipeSystem`),
+      description: SEO_MANUAL[url]?.description || cut(`${plain(s.desc)}`, 158),
       image: fotos[0] && abs(fotos[0].src), imageAlt: fotos[0] && fotos[0].alt, keywords: [s.name, ...s.normas].join(', '),
       crumbs: [{ name: 'Início', url: '/' }, { name: 'Sistemas hidráulicos', url: '/sistemas' }, { name: s.name, url }],
     }) });
@@ -492,8 +514,8 @@ ${extraGlossario(GLOSSARIO_EXTRA[x.id])}
         <a href="${contato('Consulta técnica', `Dúvida sobre ${x.t}: `)}" class="btn btn--ghost">Fazer uma pergunta</a>
       </div>`;
     pages.push({ url, images: [], html: page({ url, body, glossSkip: x.id,
-      title: titulo(`${x.t}: o que é — Glossário técnico | PipeSystem`, `${x.t}: o que é — Glossário | PipeSystem`, `${x.t}: o que é | PipeSystem`, `${x.t} | PipeSystem`),
-      description: cut(`${plain(x.def)} ${plain(x.exp || '')}`, 158),
+      title: SEO_MANUAL[url]?.title || titulo(`${x.t}: o que é — Glossário técnico | PipeSystem`, `${x.t}: o que é — Glossário | PipeSystem`, `${x.t}: o que é | PipeSystem`, `${x.t} | PipeSystem`),
+      description: SEO_MANUAL[url]?.description || cut(`${plain(x.def)} ${plain(x.exp || '')}`, 158),
       keywords: [x.t, x.en, x.tema, x.norma].filter(Boolean).join(', '),
       crumbs: [...gCrumbs, { name: x.t, url }],
       ld: [{ '@type': 'DefinedTerm', '@id': BASE + url + '#termo', name: x.t, alternateName: x.en, description: plain(x.def), url: BASE + url, inDefinedTermSet: SET_ID }],
