@@ -353,6 +353,7 @@ const PBQP_PSQ = {
   infra: { prog: 'Tubos de PVC para Infraestrutura', rs: 'Relatório Setorial nº 113, válido de 23/10/2026 a 22/01/2027', url: PBQP_UP + '2021/09/Classificacao-Empresas_RS113-1.pdf' },
   pe: { prog: 'Tubulações de Polietileno para Redes e Ramais Prediais de Água e Esgoto Pressurizado', rs: 'Relatório Setorial nº 001, válido de 31/08/2026 a 30/11/2026', url: PBQP_UP + '2026/10/Classificacao-Empresas__RS01.pdf' },
   metais: { prog: 'Metais Sanitários', rs: 'Relatório Setorial nº 108, válido de 02/09/2026 a 01/12/2026', url: PBQP_UP + '2021/09/Classificacao-Empresas_RS113.pdf' },
+  reserv: { prog: 'Reservatórios Poliolefínicos para Água Potável de Volume Nominal até 3000 Litros', rs: 'Relatório Setorial nº 100, válido de 05/11/2026 a 04/02/2027', url: PBQP_UP + '2021/09/Classificacao-empresas_RS100.pdf' },
 };
 const PBQP_H = {
   'mat-pvc': ['pvc', ['Tigre', 'Krona', 'Fortlev', 'Amanco Wavin', 'Plastubos', 'Pevesul', 'Corr Plastik', 'Multilit']],
@@ -364,6 +365,7 @@ const PBQP_H = {
   'mat-registros': ['metais', ['Deca', 'Docol', 'Fabrimar', 'Krona', 'Meber']],
   'mat-flexiveis': ['metais', ['Tigre', 'Krona']],
   'mat-sifoes': ['metais', ['Tigre', 'Astra', 'Docol', 'Deca', 'Krona']],
+  'mat-reservatorios': ['reserv', ['Fortlev']],
 };
 // ===== Chamada "UL/FM" nas fichas de incêndio: linha do fabricante que ele declara UL Listed e/ou FM Approved =====
 // Fonte: o próprio site ou catálogo do fabricante (levantamento de 30/11/2026); não foi conferido nas bases da UL (Product iQ) e da FM (Approval Guide),
