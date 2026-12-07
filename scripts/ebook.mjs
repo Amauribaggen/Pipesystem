@@ -68,7 +68,7 @@ export function ebookPagina() {
     <div>
       <p class="eyebrow">E-book · Formação profissional</p>
       <h1 class="page__title">${esc(E.titulo)}</h1>
-      <p class="sheet__desc page__lead">O guia completo para quem vai trabalhar como <b>encanador</b> ou <b>técnico hidráulico</b> em obras novas, manutenção preventiva e atendimentos de urgência. Doze módulos do fundamento físico à gestão do próprio serviço, com normas ABNT e NRs, exemplos de obra e uma avaliação final de 50 questões com gabarito comentado.</p>
+      <p class="sheet__desc page__lead">Guia prático para <b>encanadores</b> e <b>técnicos hidráulicos</b>: 12 módulos, normas ABNT e NRs, exemplos de obra e 50 questões com gabarito comentado.</p>
       <ul class="eb__fatos"><li>${E.paginas} páginas em PDF</li><li>12 módulos</li><li>50 questões + gabarito comentado</li><li>32 h de estudo</li><li>Certificado para quem acerta 38+</li></ul>
       <p class="eb__preco">${esc(E.preco)}</p>
       <p style="margin:0 0 18px;color:#5f6b7a">Pagamento único por PIX. PDF enviado por e-mail em até 1 dia útil.</p>
@@ -80,7 +80,7 @@ export function ebookPagina() {
   <ol class="eb__mods">${E.modulos.map(([t, d]) => `<li><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join('')}</ol>
 
   <h2 class="page__h">Avaliação com gabarito: saiba o seu nível</h2>
-  <p>No fim, 50 questões de múltipla escolha divididas em seis blocos. A folha de respostas e o gabarito comentado mostram o porquê de cada resposta, e a tabela de níveis (Iniciante, Básico, Intermediário e Avançado) indica quais módulos reler. Quem acerta 38 ou mais pode pedir o certificado digital de conclusão.</p>
+  <p>50 questões com gabarito comentado e tabela de níveis. Acertou 38 ou mais? Peça o certificado digital.</p>
 
   <h2 class="page__h">Veja algumas páginas</h2>
   <div class="eb__amostras">

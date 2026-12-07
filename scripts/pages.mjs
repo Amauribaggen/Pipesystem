@@ -471,7 +471,7 @@ export function generate(D, outDir) {
   {
     const url = '/glossario';
     const body = `      <div class="sheet__head"><div><p class="eyebrow">Guias práticos</p><h1 id="sheetTitle" class="page__title">Glossário técnico da hidráulica</h1></div></div>
-      <p class="sheet__desc page__lead">${G.length} termos usados em projeto, obra, compra e manutenção de instalações hidráulicas e de condução de fluidos, com o termo em inglês, a fórmula quando houver, a norma de referência e links para as fichas, as calculadoras e os guias do portal.</p>
+      <p class="sheet__desc page__lead">${G.length} termos da hidráulica com o nome em inglês, a fórmula, a norma e o link para a ficha ou a calculadora.</p>
       <nav class="glindex__letters" aria-label="Letra inicial">${gLetters.map(l => `<a href="#letra-${l}">${l}</a>`).join('')}</nav>
       <div class="glindex">${gLetters.map(l => `
         <h2 class="page__h" id="letra-${l}">${l}</h2>
@@ -629,7 +629,7 @@ ${extraGlossario(GLOSSARIO_EXTRA[x.id])}
     const mats = D.CATALOG.filter(m => IMP.materiais[m.id]).map(m => ({ id: m.id, slug: m.id.replace(/^mat-/, ''), name: m.name, cat: m.cat, chaves: (m.chaves || []).join(' ') }));
     const com = mats.map(m => ({ m, r: impResumo(m.id) })).filter(x => x.r);
     const body = `      <div class="sheet__head"><div><p class="eyebrow">Ferramenta gratuita · Novo</p><h1 id="sheetTitle" class="page__title">Radar de Importações</h1></div></div>
-      <p class="sheet__desc page__lead">Quanto o Brasil importa de cada tubo, conexão, válvula, bomba e ferramenta do catálogo PipeSystem: evolução mês a mês, países de origem, preço médio por kg, estados compradores e portos de entrada. Dados oficiais do Comex Stat (MDIC), atualizados todo mês.</p>
+      <p class="sheet__desc page__lead">Quanto o Brasil importa de cada material, mês a mês: países de origem, preço por kg, estados e portos. Dados oficiais do Comex Stat.</p>
       ${adEstatHTML(D, 'Estatísticas — Radar de Importações')}
       <div class="imp" id="imp">
         <p class="imp__data" id="impData">Dados até ${mesLongo(IMP.ultimoMes)}</p>
@@ -693,7 +693,7 @@ ${extraGlossario(GLOSSARIO_EXTRA[x.id])}
     const mats = D.CATALOG.filter(m => CP.materiais[m.id]).map(m => ({ id: m.id, slug: m.id.replace(/^mat-/, ''), name: m.name, cat: m.cat, chaves: (m.chaves || []).join(' ') }));
     const ini = mesLongo(CP.meses[0]), fim = mesLongo(CP.meses[CP.meses.length - 1]);
     const body = `      <div class="sheet__head"><div><p class="eyebrow">Estatísticas · Ferramenta gratuita · Novo</p><h1 id="sheetTitle" class="page__title">Radar de Compras Públicas</h1></div></div>
-      <p class="sheet__desc page__lead">O que o governo federal compra de cada tubo, conexão, válvula, bomba e equipamento do catálogo PipeSystem: <b>quem compra</b>, <b>quem vende</b>, <b>onde</b> e <b>a que preço</b>. São as notas fiscais eletrônicas emitidas para ministérios, universidades, institutos, hospitais e Forças Armadas, de ${ini} a ${fim}.</p>
+      <p class="sheet__desc page__lead">O que o governo federal compra de cada material: <b>quem compra</b>, <b>quem vende</b>, <b>onde</b> e <b>a que preço</b>. Notas fiscais de ${ini} a ${fim}.</p>
       <div class="cpub__como">
         <h2 class="page__h">Como usar este radar para vender ao governo</h2>
         <ol>
