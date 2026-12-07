@@ -665,7 +665,7 @@ ${extraGlossario(GLOSSARIO_EXTRA[x.id])}
       keywords: ['importação', 'Comex Stat', 'NCM', 'valor FOB', 'preço por kg', 'importação de válvulas', 'importação de tubos', 'importação de bombas', 'China', 'inteligência de mercado'].join(', '),
       crumbs: [{ name: 'Início', url: '/' }, { name: 'Catálogo de produtos e materiais', url: '/materiais' }, { name: 'Radar de Importações', url }],
       ld: [{ '@type': 'Dataset', '@id': BASE + url + '#dados', name: 'Importações brasileiras de materiais hidráulicos por NCM', description: 'Importações mensais (FOB, peso e CIF), por país, estado, local de entrada e via, dos NCMs dos materiais do catálogo PipeSystem.',
-        creator: { '@id': BASE + '/#organizacao' }, isBasedOn: 'https://comexstat.mdic.gov.br/', temporalCoverage: `${Object.values(IMP.serie)[0][0][0]}/${IMP.ultimoMes}`, spatialCoverage: 'Brasil' }],
+        creator: { '@type': 'Organization', '@id': BASE + '/#organizacao', name: 'PipeSystem', url: BASE + '/' }, license: BASE + '/termos', isBasedOn: 'https://comexstat.mdic.gov.br/', temporalCoverage: `${Object.values(IMP.serie)[0][0][0]}/${IMP.ultimoMes}`, spatialCoverage: 'Brasil' }],
     }) });
 
     // Uma página por material (/importacoes/<slug>): o Google indexa cada uma; o mesmo app abre já no material
@@ -735,7 +735,7 @@ ${extraGlossario(GLOSSARIO_EXTRA[x.id])}
       keywords: ['compras públicas', 'licitação', 'governo federal', 'nota fiscal', 'Portal da Transparência', 'vender para o governo', 'fornecedores do governo', 'NCM', 'inteligência de mercado'].join(', '),
       crumbs: [{ name: 'Início', url: '/' }, { name: 'Estatísticas', url: '/estatisticas' }, { name: 'Radar de Compras Públicas', url }],
       ld: [{ '@type': 'Dataset', '@id': BASE + url + '#dados', name: 'Compras do governo federal de materiais hidráulicos por NCM', description: 'Notas fiscais eletrônicas destinadas a órgãos federais, agregadas por material: valor, compradores, fornecedores, estados e preços.',
-        creator: { '@id': BASE + '/#organizacao' }, isBasedOn: 'https://portaldatransparencia.gov.br/download-de-dados/notas-fiscais', temporalCoverage: `${CP.meses[0]}/${CP.meses[CP.meses.length - 1]}`, spatialCoverage: 'Brasil' }],
+        creator: { '@type': 'Organization', '@id': BASE + '/#organizacao', name: 'PipeSystem', url: BASE + '/' }, license: BASE + '/termos', isBasedOn: 'https://portaldatransparencia.gov.br/download-de-dados/notas-fiscais', temporalCoverage: `${CP.meses[0]}/${CP.meses[CP.meses.length - 1]}`, spatialCoverage: 'Brasil' }],
     }) });
 
     // Uma página por material (/compras-publicas/<slug>)
