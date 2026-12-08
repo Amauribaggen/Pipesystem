@@ -120,6 +120,7 @@ const REVISOES = {
   'mat-medidores': '2026-11-18',
   'mat-medidores-vazao-vapor': '2026-11-18',
   'mat-metais': '2026-11-07',
+  'mat-motobombas': '2026-12-08',
   'mat-multicamada': '2026-11-07',
   'mat-pe': '2026-11-07',
   'mat-pex': '2026-11-07',

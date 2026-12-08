@@ -165,7 +165,7 @@ const SYSTEMS = [
     componentes: ['Captação e conjunto motobomba', 'Filtros de tela, disco ou areia', 'Adutora e linhas principais em PVC ou PEAD', 'Linhas laterais com gotejadores ou aspersores', 'Válvulas, ventosas e automação', 'Injetor de fertilizantes'],
     cuidados: ['Variação de pressão limitada nas linhas laterais, para manter a uniformidade', 'Filtragem adequada, principalmente no gotejamento', 'Ventosas e proteção contra golpe de aríete na adutora', 'Outorga de uso da água junto ao órgão competente'],
     normas: ['ISO 9261', 'NBR 15561'],
-    produtos: ['tubos-pvc', 'conexoes-pvc', 'filtros', 'bombas', 'mat-bombas-poco', 'valvulas'],
+    produtos: ['tubos-pvc', 'conexoes-pvc', 'filtros', 'bombas', 'mat-bombas-poco', 'mat-motobombas', 'valvulas'],
     svg: `<rect class="b" x="12" y="104" width="50" height="40" rx="4"/><text x="37" y="128">Captação</text>
       <circle class="b" cx="84" cy="118" r="12"/><text x="84" y="146">Bomba</text>
       <rect class="b" x="108" y="106" width="16" height="26" rx="3"/><text x="116" y="98">Filtro</text>
@@ -179,7 +179,7 @@ const SYSTEMS = [
     componentes: ['Adutoras em ferro fundido dúctil, PEAD, PVC DEFoFo ou aço', 'Estações elevatórias de água e de esgoto', 'Válvulas de gaveta, borboleta, retenção e ventosas', 'Reservatórios de distribuição', 'Poços de visita e redes coletoras', 'Macro e micromedição'],
     cuidados: ['Proteção contra transientes hidráulicos (golpe de aríete)', 'Controle de perdas e estanqueidade das redes', 'Declividade e profundidade mínimas nas redes de esgoto', 'Materiais aprovados para contato com água potável'],
     normas: ['NBR 12218', 'NBR 12215', 'NBR 9649'],
-    produtos: ['tubos-pvc', 'conexoes-pvc', 'valvulas', 'bombas', 'flanges', 'juntas-vedacao', 'mat-ventosas', 'mat-cloradores'],
+    produtos: ['tubos-pvc', 'conexoes-pvc', 'valvulas', 'bombas', 'mat-motobombas', 'flanges', 'juntas-vedacao', 'mat-ventosas', 'mat-cloradores'],
     svg: `<path class="p2" d="M8 124q10-6 20 0t20 0t20 0"/><text x="38" y="112">Rio</text>
       <path class="p" d="M30 120V58H60M116 58H130V48H148M206 48H240V100H306"/>
       <rect class="b" x="60" y="40" width="56" height="36" rx="4"/><text x="88" y="62">ETA</text>
