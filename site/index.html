@@ -945,6 +945,99 @@
           <ul class="convList" id="convOut"></ul>
         </div>
 
+        <div class="tool" id="calcCanal">
+          <h3>Canais e galerias — Manning</h3>
+          <div class="form">
+            <label>Seção
+              <select id="canForma"><option value="ret">Retangular</option><option value="trap">Trapezoidal</option><option value="circ" selected>Circular (tubo ou galeria)</option></select>
+            </label>
+            <label>Calcular
+              <select id="canModo"><option value="q">Vazão, dada a lâmina d’água</option><option value="y">Lâmina d’água, dada a vazão</option></select>
+            </label>
+            <label id="canBBox">Largura do fundo <span>m</span><input type="number" id="canB" value="1" min="0" step="0.05"></label>
+            <label id="canZBox">Talude <span>z horizontal : 1 vertical</span><input type="number" id="canZ" value="1.5" min="0" step="0.1"></label>
+            <label id="canDBox">Diâmetro interno <span>m</span><input type="number" id="canD" value="0.6" min="0" step="0.05"></label>
+            <label id="canYBox">Lâmina d’água <span>m</span><input type="number" id="canY" value="0.4" min="0" step="0.01"></label>
+            <label id="canQBox">Vazão <span>m³/s</span><input type="number" id="canQ" value="0.3" min="0" step="0.01"></label>
+            <label>Declividade do fundo <span>%</span><input type="number" id="canS" value="0.5" min="0" step="0.05"></label>
+            <label class="full">Revestimento <span>coeficiente de Manning</span>
+              <select id="canN">
+                <option value="0.010">PVC ou PEAD de parede interna lisa (n 0,010)</option>
+                <option value="0.013" selected>Concreto acabado, tubo de concreto (n 0,013)</option>
+                <option value="0.016">Concreto rugoso ou projetado (n 0,016)</option>
+                <option value="0.022">Canal de terra, reto e limpo (n 0,022)</option>
+                <option value="0.025">Alvenaria de pedra argamassada (n 0,025)</option>
+                <option value="0.027">Canal de terra com grama (n 0,027)</option>
+                <option value="0.030">Curso natural limpo e reto (n 0,030)</option>
+                <option value="0.035">Escavado em rocha (n 0,035)</option>
+                <option value="0.045">Curso natural sinuoso, com pedras e vegetação (n 0,045)</option>
+              </select>
+            </label>
+          </div>
+          <div class="results">
+            <div><span id="canRes1L">Vazão</span><strong id="canRes1">—</strong></div>
+            <div><span>Velocidade média</span><strong id="canV">—</strong></div>
+            <div><span>Área molhada</span><strong id="canA">—</strong></div>
+            <div><span>Raio hidráulico</span><strong id="canRh">—</strong></div>
+            <div><span>Número de Froude</span><strong id="canFr">—</strong></div>
+            <div><span>Lâmina relativa (y/D)</span><strong id="canOc">—</strong></div>
+          </div>
+          <p class="hint" id="canHint"></p>
+          <div class="ag__fontes">
+            <h4>Fontes</h4>
+            <p>Fórmula de Manning em unidades SI: V = (1/n) · Rh<sup>2/3</sup> · S<sup>1/2</sup> e Q = V · A, com escoamento uniforme. Seção circular parcialmente cheia pela geometria do segmento circular. Coeficientes n usuais, arredondados; o fabricante ou o projeto pode indicar outro valor. Cálculo próprio do PipeSystem.</p>
+            <ul>
+              <li>Chow, V. T. <em>Open-Channel Hydraulics</em>. Nova York: McGraw-Hill, 1959 (valores de n e escoamento uniforme)</li>
+              <li>Porto, R. M. <em>Hidráulica Básica</em>, 4ª ed. São Carlos: EESC-USP, 2006 (condutos livres)</li>
+              <li>Azevedo Netto, J. M.; Fernández y Fernández, M. <em>Manual de Hidráulica</em>, 9ª ed. São Paulo: Blucher, 2015 (capítulo A-14)</li>
+              <li>ABNT NBR 9649: Projeto de redes coletoras de esgoto sanitário (lâmina máxima de 75% do diâmetro)</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="tool" id="calcRac">
+          <h3>Drenagem pluvial — método racional</h3>
+          <p class="hint">Área de cada tipo de superfície, em m². Abaixo do nome aparece o coeficiente de escoamento C usado para ela.</p>
+          <div class="form" id="racSup"></div>
+          <div class="form">
+            <label>Intensidade de chuva
+              <select id="racModo"><option value="idf">Pela equação IDF da cidade</option><option value="i">Informar a intensidade</option></select>
+            </label>
+            <label id="racIBox">Intensidade <span>mm/h</span><input type="number" id="racI" value="150" min="0" step="5"></label>
+            <label id="racTrBox">Período de retorno <span>anos</span><input type="number" id="racTr" value="10" min="1" step="1"></label>
+            <label>Tempo de concentração <span>min (usado se L ou H ficarem em branco)</span><input type="number" id="racTc" value="10" min="1" step="1"></label>
+            <label>Comprimento do talvegue <span>m, para Kirpich (opcional)</span><input type="number" id="racL" value="" min="0" step="10"></label>
+            <label>Desnível ao longo dele <span>m, para Kirpich (opcional)</span><input type="number" id="racH" value="" min="0" step="0.5"></label>
+            <div class="full form" id="racIdf">
+              <label>K<input type="number" id="racK" value="1747.9" step="any"></label>
+              <label>a <span>expoente de Tr</span><input type="number" id="racA" value="0.181" step="any"></label>
+              <label>b <span>min</span><input type="number" id="racB" value="15" step="any"></label>
+              <label>c <span>expoente</span><input type="number" id="racC" value="0.89" step="any"></label>
+              <p class="hint full">i = K · Tr<sup>a</sup> / (t + b)<sup>c</sup>, em mm/h. Os valores iniciais são da equação de São Paulo (Wilken); troque pelos da sua cidade.</p>
+            </div>
+            <label>Declividade da galeria <span>%</span><input type="number" id="racS" value="1" min="0" step="0.1"></label>
+          </div>
+          <div class="results">
+            <div><span>Área total e C médio</span><strong id="racCm">—</strong></div>
+            <div><span>Intensidade de projeto</span><strong id="racIr">—</strong></div>
+            <div><span>Vazão de pico</span><strong id="racQ">—</strong></div>
+            <div><span>Galeria de concreto (n 0,013)</span><strong id="racDn">—</strong></div>
+          </div>
+          <p class="hint" id="racHint"></p>
+          <div class="ag__fontes">
+            <h4>Fontes</h4>
+            <p>Método racional: Q = C · i · A / 3.600, com Q em L/s, i em mm/h e A em m². Tempo de concentração de Kirpich: t<sub>c</sub> = 57 · (L³/H)<sup>0,385</sup>, com L em km, H em m e t<sub>c</sub> em minutos. Galeria escolhida pela fórmula de Manning, com lâmina de até 85% do diâmetro. Coeficientes C usuais, arredondados. Cálculo próprio do PipeSystem.</p>
+            <ul>
+              <li>Tucci, C. E. M. (org.). <em>Hidrologia: ciência e aplicação</em>. Porto Alegre: Editora da UFRGS/ABRH</li>
+              <li>DAEE/CETESB. <em>Drenagem urbana: manual de projeto</em>. São Paulo, 1980</li>
+              <li>Wilken, P. S. <em>Engenharia de drenagem superficial</em>. São Paulo: CETESB, 1978 (equação de chuvas de São Paulo)</li>
+              <li>Kirpich, Z. P. Time of concentration of small agricultural watersheds. <em>Civil Engineering</em>, v. 10, n. 6, 1940</li>
+              <li>ASCE/WEF. <em>Design and Construction of Urban Stormwater Management Systems</em> (MOP 77/FD-20), 1992 (coeficientes C)</li>
+              <li>Azevedo Netto, J. M.; Fernández y Fernández, M. <em>Manual de Hidráulica</em>, 9ª ed. São Paulo: Blucher, 2015 (capítulo B-I.3)</li>
+            </ul>
+          </div>
+        </div>
+
         <div class="tool" id="calcAgua">
           <h3>Propriedades da água — 0 a 100 °C</h3>
           <div class="form">

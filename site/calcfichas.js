@@ -13,6 +13,8 @@ const CALCS = [
   ['calcCalha', 'Calhas e condutores', 'Esgoto e águas pluviais', 'Vazão de chuva, calha e condutores verticais e horizontais.', 'NBR 10844'],
   ['calcChuva', 'Aproveitamento de água de chuva', 'Esgoto e águas pluviais', 'Água aproveitável por ano e volume da cisterna.', 'NBR 15527'],
   ['calcFossa', 'Tanque séptico', 'Esgoto e águas pluviais', 'Volume útil, período de detenção e profundidade do tanque séptico.', 'Método da NBR 7229 · conferir com a NBR 17076'],
+  ['calcCanal', 'Canais e galerias — Manning', 'Canais e drenagem urbana', 'Vazão ou lâmina d’água em canal retangular, trapezoidal ou tubo parcialmente cheio, com velocidade e Froude.', 'Manning', true],
+  ['calcRac', 'Drenagem pluvial — método racional', 'Canais e drenagem urbana', 'Vazão de pico de um lote, loteamento ou rua pelas áreas de telhado, pavimento e jardim, e a galeria que escoa essa vazão.', 'Método racional · Kirpich · Manning', true],
   ['calcGas', 'Dimensionamento de gás', 'Gás', 'Potência, vazão e diâmetro da rede interna de gás natural ou GLP.', 'NBR 15526'],
   ['hwTool', 'Perda de carga — Hazen-Williams', 'Tubulações e bombas', 'Perda de carga e velocidade na água, pelo coeficiente C do material.', 'Hazen-Williams'],
   ['calcDarcy', 'Perda de carga — Darcy-Weisbach', 'Tubulações e bombas', 'Perda de carga para água quente, água com glicol e óleo, com rugosidade e Reynolds.', 'Darcy-Weisbach · Swamee-Jain'],

@@ -134,6 +134,91 @@
   }
   on('calcBomba', calcBomba);
 
+  // ---------- Canais e galerias: Manning (escoamento uniforme) ----------
+  const G = 9.80665;
+  // geometria da seção: área, perímetro molhado e largura na superfície para a lâmina y
+  const secao = (forma, y, b, z, D) => {
+    if (forma === 'ret') return { A: b * y, P: b + 2 * y, T: b };
+    if (forma === 'trap') return { A: (b + z * y) * y, P: b + 2 * y * Math.sqrt(1 + z * z), T: b + 2 * z * y };
+    const yy = Math.min(Math.max(y, 0), D), th = 2 * Math.acos(1 - 2 * yy / D);
+    return { A: D * D / 8 * (th - Math.sin(th)), P: D * th / 2, T: D * Math.sin(th / 2) };
+  };
+  const manningQ = (sec, nm, S) => sec.P > 0 ? sec.A / nm * Math.pow(sec.A / sec.P, 2 / 3) * Math.sqrt(S) : 0;
+  // lâmina normal por bisseção (no tubo, até 93,8% de D, onde a vazão é máxima)
+  const laminaNormal = (Q, forma, b, z, D, nm, S) => {
+    let lo = 0, hi = forma === 'circ' ? 0.938 * D : 1;
+    if (forma !== 'circ') while (manningQ(secao(forma, hi, b, z, D), nm, S) < Q && hi < 100) hi *= 2;
+    if (manningQ(secao(forma, hi, b, z, D), nm, S) < Q) return null;
+    for (let k = 0; k < 80; k++) { const m = (lo + hi) / 2; if (manningQ(secao(forma, m, b, z, D), nm, S) < Q) lo = m; else hi = m; }
+    return (lo + hi) / 2;
+  };
+  function calcCanal() {
+    const forma = $('canForma').value, modo = $('canModo').value, b = v('canB'), z = v('canZ'), D = v('canD'), nm = +$('canN').value, S = v('canS') / 100;
+    $('canBBox').hidden = forma === 'circ'; $('canZBox').hidden = forma !== 'trap'; $('canDBox').hidden = forma !== 'circ';
+    $('canYBox').hidden = modo !== 'q'; $('canQBox').hidden = modo !== 'y';
+    $('canRes1L').textContent = modo === 'q' ? 'Vazão' : 'Lâmina d’água normal';
+    const limpa = () => ['canRes1', 'canV', 'canA', 'canRh', 'canFr', 'canOc'].forEach(id => set(id, '—'));
+    if (!(S > 0 && nm > 0) || (forma === 'circ' ? !(D > 0) : !(b > 0))) { limpa(); hint('canHint', 'Informe as dimensões da seção e a declividade.', true); return; }
+    let y = v('canY'), Q;
+    if (modo === 'y') {
+      Q = v('canQ'); y = Q > 0 ? laminaNormal(Q, forma, b, z, D, nm, S) : 0;
+      if (y === null) { limpa(); hint('canHint', `A seção não escoa ${n(Q, 3)} m³/s com essa declividade${forma === 'circ' ? ' (o tubo cheio escoa no máximo ' + n(manningQ(secao('circ', 0.938 * D, 0, 0, D), +$('canN').value, S), 3) + ' m³/s)' : ''}. Aumente a seção ou a declividade.`, true); return; }
+    }
+    if (forma === 'circ') y = Math.min(y, D);
+    const sec = secao(forma, y, b, z, D);
+    if (modo === 'q') Q = manningQ(sec, nm, S);
+    if (!(sec.A > 0)) { limpa(); return; }
+    const V = Q / sec.A, Rh = sec.A / sec.P, Fr = sec.T > 0 ? V / Math.sqrt(G * sec.A / sec.T) : 0;
+    set('canRes1', modo === 'q' ? `${n(Q, 3)} m³/s = ${n(Q * 1000, 0)} L/s` : `${n(y, 3)} m`);
+    set('canV', `${n(V, 2)} m/s`);
+    set('canA', `${n(sec.A, 3)} m²`);
+    set('canRh', `${n(Rh, 3)} m`);
+    set('canFr', `${n(Fr, 2)} (${Fr < 0.95 ? 'subcrítico' : Fr > 1.05 ? 'supercrítico' : 'próximo do crítico'})`);
+    set('canOc', forma === 'circ' ? `${n(y / D * 100, 0)} %` : '—');
+    const av = []; let warn = false;
+    if (V < 0.6) { av.push('Velocidade abaixo de 0,6 m/s: risco de depósito de areia e sedimentos.'); warn = true; }
+    if (V > 5) { av.push('Velocidade acima de 5 m/s: risco de erosão do revestimento; confira o limite do material.'); warn = true; }
+    if (Fr > 0.8 && Fr < 1.2) { av.push('Froude perto de 1: a superfície fica instável, com ondas. Prefira declividade que afaste o regime do crítico.'); warn = true; }
+    if (forma === 'circ' && y / D > 0.85) { av.push('Lâmina acima de 85% do diâmetro: pouca folga para a ventilação e para vazões maiores.'); warn = true; }
+    av.push('Escoamento uniforme. Em esgoto, a NBR 9649 limita a lâmina a 75% do diâmetro e pede tensão trativa mínima; em canais, deixe borda livre acima da lâmina.');
+    hint('canHint', av.join(' '), warn);
+  }
+  if ($('calcCanal')) on('calcCanal', calcCanal);
+
+  // ---------- Drenagem pluvial: método racional ----------
+  const SUP = [['tel', 'Telhados', 0.9], ['pav', 'Asfalto, concreto e calçadas', 0.85], ['blo', 'Blocos intertravados e paralelepípedos', 0.6], ['bri', 'Brita, cascalho e terra compactada', 0.4], ['gra', 'Gramados e jardins', 0.2], ['mat', 'Matas e áreas verdes', 0.15]];
+  if ($('calcRac')) {
+    $('racSup').innerHTML = SUP.map(([k, nome, c]) => `<label>${nome} <span>C ${n(c, 2)} · m²</span><input type="number" id="rac_${k}" value="${k === 'tel' ? 300 : k === 'pav' ? 150 : k === 'gra' ? 100 : 0}" min="0" step="10"></label>`).join('');
+    const DN = [0.3, 0.4, 0.5, 0.6, 0.8, 1.0, 1.2, 1.5, 2.0];
+    function calcRac() {
+      const idf = $('racModo').value === 'idf';
+      $('racIBox').hidden = idf; $('racIdf').hidden = !idf; $('racTrBox').hidden = !idf;
+      let A = 0, CA = 0;
+      SUP.forEach(([k, , c]) => { const a = Math.max(0, v('rac_' + k)); A += a; CA += a * c; });
+      const C = A > 0 ? CA / A : 0, L = v('racL'), H = v('racH');
+      const tc = L > 0 && H > 0 ? 57 * Math.pow(Math.pow(L / 1000, 3) / H, 0.385) : Math.max(1, v('racTc'));
+      const tcUso = Math.max(tc, 5);
+      const i = idf ? v('racK') * Math.pow(Math.max(1, v('racTr')), v('racA')) / Math.pow(tcUso + v('racB'), v('racC')) : v('racI');
+      if (!(A > 0 && i > 0)) { ['racCm', 'racIr', 'racQ', 'racDn'].forEach(id => set(id, '—')); hint('racHint', 'Informe as áreas e a chuva.', true); return; }
+      const Q = C * i * A / 3600;   // L/s
+      set('racCm', `${n(A, 0)} m² · C ${n(C, 2)}`);
+      set('racIr', `${n(i, 1)} mm/h${idf ? ` (t = ${n(tcUso, 1)} min)` : ''}`);
+      set('racQ', `${n(Q, 1)} L/s = ${n(Q / 1000, 3)} m³/s`);
+      const S = v('racS') / 100, q = Q / 1000;
+      const d = S > 0 ? DN.find(D => manningQ(secao('circ', 0.85 * D, 0, 0, D), 0.013, S) >= q) : null;
+      if (d) {
+        const y = laminaNormal(q, 'circ', 0, 0, d, 0.013, S), sec = secao('circ', y, 0, 0, d);
+        set('racDn', `DN ${n(d * 1000, 0)} mm · ${n(q / sec.A, 2)} m/s · lâmina ${n(y / d * 100, 0)} %`);
+      } else set('racDn', S > 0 ? 'acima de DN 2000: use galeria celular' : '—');
+      const av = []; let warn = false;
+      if (L > 0 && H > 0) av.push(`Tempo de concentração por Kirpich: ${n(tc, 1)} min${tc < 5 ? ' (adotado o mínimo de 5 min)' : ''}.`);
+      if (A > 2e6) { av.push('Área acima de 2 km²: o método racional deixa de ser indicado; use hidrograma unitário ou modelo hidrológico.'); warn = true; }
+      av.push('O período de retorno, a equação de chuvas e os coeficientes C vêm do plano ou manual de drenagem do município; em lotes, confira também a lei de retenção (piscininha) local.');
+      hint('racHint', av.join(' '), warn);
+    }
+    on('calcRac', calcRac);
+  }
+
   // ---------- Propriedades da água (site/agua.js) ----------
   function calcAgua() {
     if (typeof AGUA === 'undefined') return;
