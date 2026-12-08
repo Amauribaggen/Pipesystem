@@ -2197,6 +2197,11 @@ a.gl:hover { color: var(--teal-d); }
 .calcdlg__btn { font: inherit; font-size: .8rem; font-weight: 700; padding: 8px 12px; border-radius: 999px; border: 1.5px solid var(--box-line-dark); background: rgba(255, 255, 255, .06); color: #fff; cursor: pointer; white-space: nowrap; }
 .calcdlg__btn:hover, .calcdlg__btn:focus-visible { background: #7ee7f2; color: #06233f; border-color: #7ee7f2; outline: 0; }
 @media (max-width: 560px) { .calcdlg__top { flex-wrap: wrap; padding-left: 14px; } .calcdlg__cat { flex-basis: calc(100% - 52px); } .calcdlg__acoes { order: 3; flex-basis: 100%; } .calcdlg__btn { flex: 1; } }
+/* Fontes da calculadora de propriedades da água */
+.ag__fontes { margin-top: 14px; font-size: .85rem; line-height: 1.45; }
+.ag__fontes h4 { margin: 0 0 6px; font-size: .95rem; }
+.ag__fontes ul { margin: 4px 0 10px; padding-left: 20px; }
+.ag__fontes li { margin: 0 0 4px; }
 /* Memorial: só a folha aparece na impressão, em preto e branco */
 .calcmem { display: none; }
 @media print {

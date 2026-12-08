@@ -150,7 +150,6 @@
   if ($('calcAgua')) {
     const f = (x, d) => n(x, d);
     $('agTabela').innerHTML = AGUA.filter(r => r[0] % 5 === 0 || r[0] === 4).map(r => `<tr><td>${r[0]}</td><td>${f(r[1], 2)}</td><td>${f(r[2], 4)}</td><td>${f(r[2] / r[1] * 1000, 4)}</td><td>${f(r[3], 3)}</td><td>${f(r[3] * 1000 / (r[1] * 9.80665), 3)}</td><td>${f(r[4], 2)}</td><td>${f(r[5], 3)}</td></tr>`).join('');
-    $('agFontes').innerHTML = `<p>Valores calculados pelo PipeSystem: a pressão de vapor e a tensão superficial pelas equações oficiais da IAPWS, e a massa específica, a viscosidade e o módulo de elasticidade (ρ·c², adiabático) pelos dados do NIST, que aplicam as formulações da IAPWS. Água líquida à pressão atmosférica; a 100 °C, líquido saturado.</p><ul>${AGUA_FONTES.map(([t, u]) => `<li><a href="${u}" target="_blank" rel="noopener noreferrer">${t}</a></li>`).join('')}</ul><p>O mesmo assunto, para estudo, em:</p><ul>${AGUA_LIVROS.map(l => `<li>${l}</li>`).join('')}</ul>`;
     on('calcAgua', calcAgua);
   }
 

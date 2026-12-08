@@ -963,7 +963,22 @@
           <details class="ag__tab"><summary>Tabela completa, de 5 em 5 °C</summary>
             <div class="rolagem"><table class="table"><thead><tr><th>°C</th><th>ρ (kg/m³)</th><th>μ (mPa·s)</th><th>ν (mm²/s)</th><th>Pv (kPa)</th><th>Pv (mca)</th><th>σ (mN/m)</th><th>K (GPa)</th></tr></thead><tbody id="agTabela"></tbody></table></div>
           </details>
-          <details class="ag__fontes"><summary>Fontes e como os valores foram obtidos</summary><div id="agFontes"></div></details>
+          <div class="ag__fontes">
+            <h4>Fontes</h4>
+            <p>Valores calculados pelo PipeSystem: a pressão de vapor e a tensão superficial pelas equações oficiais da IAPWS; a massa específica, a viscosidade e o módulo de elasticidade (ρ·c², adiabático) pelos dados do NIST, que aplicam as formulações da IAPWS. Água líquida à pressão atmosférica; a 100 °C, líquido saturado. A tabela não reproduz a de nenhum livro.</p>
+            <ul>
+              <li><a href="https://www.iapws.org/relguide/IF97-Rev.html" target="_blank" rel="noopener noreferrer">IAPWS R7-97 (2012): IAPWS-IF97, equação da pressão de saturação</a></li>
+              <li><a href="https://www.iapws.org/relguide/Surf-H2O-2014.pdf" target="_blank" rel="noopener noreferrer">IAPWS R1-76 (2014): tensão superficial da água</a></li>
+              <li><a href="https://webbook.nist.gov/chemistry/fluid/" target="_blank" rel="noopener noreferrer">NIST Chemistry WebBook, SRD 69: propriedades termofísicas da água (IAPWS-95 e viscosidade IAPWS 2008)</a></li>
+            </ul>
+            <p><strong>Bibliografia de apoio</strong> (o mesmo assunto, para estudo):</p>
+            <ul>
+              <li>Azevedo Netto, J. M.; Fernández y Fernández, M. <em>Manual de Hidráulica</em>, 9ª ed. São Paulo: Blucher, 2015 (capítulo A-1)</li>
+              <li>Porto, R. M. <em>Hidráulica Básica</em>, 4ª ed. São Carlos: EESC-USP, 2006</li>
+              <li>White, F. M. <em>Mecânica dos Fluidos</em>, 8ª ed. Porto Alegre: AMGH, 2018</li>
+              <li>Çengel, Y. A.; Cimbala, J. M. <em>Mecânica dos Fluidos: fundamentos e aplicações</em>, 3ª ed. Porto Alegre: AMGH, 2015</li>
+            </ul>
+          </div>
         </div>
 
         <div class="tool" id="calcBitolas">
