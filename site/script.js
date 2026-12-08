@@ -185,7 +185,7 @@ if (systemsEl && typeof SYSTEM_GROUPS !== 'undefined') {
   systemsEl.innerHTML = grupos.filter(g => g.itens.length).map(g => `<section class="sysgrp" style="--c:${g.cor}" aria-labelledby="sysgrp-${g.id}">
     <header class="sysgrp__head"><span class="sysgrp__ico" aria-hidden="true"><svg viewBox="0 0 24 24">${SYS_ICONES[g.icone] || ''}</svg></span>
       <div><h3 id="sysgrp-${g.id}">${g.nome}</h3>${g.resumo ? `<p>${g.resumo}</p>` : ''}</div><span class="sysgrp__n">${g.itens.length}</span></header>
-    <div class="sysgrp__chips">${g.itens.map(sysChip).join('')}</div></section>`).join('');
+    <div class="sysgrp__chips">${g.itens.map(s => sysChip(s) + ((g.quebra || []).includes(s.id) ? '<span class="sysgrp__br" aria-hidden="true"></span>' : '')).join('')}</div></section>`).join('');
 } else if (systemsEl) systemsEl.innerHTML = SYSTEMS.map(s =>
   `<a class="sys" href="${'/sistemas/' + s.id.slice(4)}" data-sheet="${s.id}"><span class="sys__dot" style="--c:${s.color}"></span><span${s.novo ? ' data-novo' : ''}>${s.name}</span><span class="sys__more" aria-hidden="true">→</span></a>`).join('');
 

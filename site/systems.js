@@ -469,8 +469,9 @@ const SYSTEMS = [
 // Fotos de instalações reais (Wikimedia Commons, licenças livres; manter os créditos).
 // Grupos por área, para a apresentação da seção (página inicial e /sistemas).
 // Sistema novo: incluir o id num grupo; o que ficar fora aparece em "Outras áreas".
+// quebra: ids depois dos quais o próximo item começa numa linha nova.
 const SYSTEM_GROUPS = [
-  { id: 'predial', nome: 'Predial', resumo: 'Edifícios residenciais, comerciais e públicos', cor: '#1fb6c9', icone: 'predio',
+  { id: 'predial', nome: 'Predial', resumo: 'Edifícios residenciais, comerciais e públicos', cor: '#1fb6c9', icone: 'predio', quebra: ['sis-agua'],
     ids: ['sis-agua', 'sis-agua-quente', 'sis-solar', 'sis-gas', 'sis-sanitarias', 'sis-pluviais', 'sis-ramais', 'sis-reuso', 'sis-piscinas', 'sis-piso-radiante'] },
   { id: 'industrial', nome: 'Industrial e processos', resumo: 'Utilidades e linhas de processo nas fábricas', cor: '#d9822b', icone: 'fabrica',
     ids: ['sis-processos-quimicos', 'sis-vapor', 'sis-oleo-termico', 'sis-agua-resfriamento', 'sis-ar', 'sis-gases-industriais', 'sis-oleohidraulica', 'sis-transporte-pneumatico', 'sis-processos-sanitarios', 'sis-industrial', 'sis-combustiveis', 'sis-polpas'] },
