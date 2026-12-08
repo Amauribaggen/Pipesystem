@@ -1144,6 +1144,65 @@
           </div>
         </div>
 
+        <div class="tool" id="calcIrr">
+          <h3>Irrigação — lâmina, turno de rega e vazão</h3>
+          <div class="form">
+            <label>Cultura
+              <select id="irrCult">
+                <option value="tomate" data-kc="1.15" data-p="0.4" data-z="0.7">Tomate (Kc 1,15)</option>
+                <option value="milho" data-kc="1.2" data-p="0.55" data-z="0.8">Milho (grão) (Kc 1,2)</option>
+                <option value="feijao" data-kc="1.15" data-p="0.45" data-z="0.5">Feijão (Kc 1,15)</option>
+                <option value="soja" data-kc="1.15" data-p="0.5" data-z="0.6">Soja (Kc 1,15)</option>
+                <option value="alface" data-kc="1.0" data-p="0.3" data-z="0.3">Alface (Kc 1,0)</option>
+                <option value="cana" data-kc="1.25" data-p="0.65" data-z="1.0">Cana-de-açúcar (Kc 1,25)</option>
+                <option value="cafe" data-kc="0.95" data-p="0.4" data-z="0.9">Café (solo sem cobertura) (Kc 0,95)</option>
+                <option value="citros" data-kc="0.65" data-p="0.5" data-z="1.0">Citros (70% de cobertura, solo sem vegetação) (Kc 0,65)</option>
+                <option value="grama" data-kc="0.85" data-p="0.5" data-z="0.4">Gramado de estação quente (Kc 0,85)</option>
+                <option value="outra" data-kc="1" data-p="0.5" data-z="0.5">Outra (informar Kc)</option>
+              </select>
+            </label>
+            <label id="irrKcBox">Kc da cultura<input type="number" id="irrKc" value="1" min="0" step="0.05"></label>
+            <label>Evapotranspiração de referência ETo <span>mm/dia, do mês mais seco</span><input type="number" id="irrEto" value="5" min="0" step="0.1"></label>
+            <label>Solo
+              <select id="irrSolo"><option value="80">Arenoso (80 mm/m)</option><option value="130" selected>Médio, franco-arenoso (130 mm/m)</option><option value="155">Franco (155 mm/m)</option><option value="160">Argiloso (160 mm/m)</option></select>
+            </label>
+            <label>Profundidade efetiva das raízes <span>m</span><input type="number" id="irrZ" value="0.7" min="0.1" step="0.05"></label>
+            <label>Método de irrigação
+              <select id="irrMet"><option value="0.90" data-loc="1" selected>Gotejamento (eficiência 90%)</option><option value="0.85" data-loc="1">Microaspersão (85%)</option><option value="0.85">Pivô central (85%)</option><option value="0.75">Aspersão convencional (75%)</option><option value="0.60">Sulcos (60%)</option></select>
+            </label>
+            <label>Área irrigada <span>ha</span><input type="number" id="irrA" value="1" min="0" step="0.1"></label>
+            <label>Horas de irrigação por dia <span>h</span><input type="number" id="irrH" value="12" min="1" max="24" step="1"></label>
+            <div class="full form" id="irrLocBox">
+              <label>Área sombreada pela cultura <span>% do terreno</span><input type="number" id="irrPc" value="60" min="1" max="100" step="5"></label>
+              <label>Vazão do gotejador ou microaspersor <span>L/h</span><input type="number" id="irrQe" value="1.6" min="0" step="0.1"></label>
+              <label>Espaçamento entre emissores <span>m</span><input type="number" id="irrSe" value="0.3" min="0" step="0.05"></label>
+              <label>Espaçamento entre linhas <span>m</span><input type="number" id="irrSl" value="1" min="0" step="0.05"></label>
+            </div>
+          </div>
+          <div class="results">
+            <div><span>Consumo da cultura (ETc)</span><strong id="irrEtc">—</strong></div>
+            <div><span>Água disponível para a raiz</span><strong id="irrLrn">—</strong></div>
+            <div><span>Turno de rega máximo</span><strong id="irrTr">—</strong></div>
+            <div><span>Lâmina bruta por rega</span><strong id="irrLb">—</strong></div>
+            <div><span>Volume por rega</span><strong id="irrVol">—</strong></div>
+            <div><span>Vazão do sistema</span><strong id="irrQ">—</strong></div>
+            <div id="irrTempoBox"><span>Tempo de cada rega</span><strong id="irrTempo">—</strong></div>
+          </div>
+          <p class="hint" id="irrHint"></p>
+          <div class="ag__fontes">
+            <h4>Fontes</h4>
+            <p>Cálculo próprio do PipeSystem. Consumo da cultura: ETc = Kc · ETo, com Kc do meio do ciclo. Na irrigação localizada, ETc é reduzida pelo fator Kr = área sombreada ÷ 0,85 (até 1). Água disponível para a raiz: água disponível do solo × profundidade das raízes × fração de esgotamento p da cultura. Turno de rega: água disponível ÷ ETc, arredondado para baixo. Lâmina bruta: lâmina do turno ÷ eficiência. Vazão: volume por rega ÷ (turno × horas por dia). Valores de Kc, p e água disponível do solo são médios; use os do agrônomo ou da análise de solo, quando houver.</p>
+            <ul>
+              <li>Allen, R. G.; Pereira, L. S.; Raes, D.; Smith, M. <em>Crop evapotranspiration: guidelines for computing crop water requirements</em> (FAO Irrigation and Drainage Paper 56). Roma: FAO, 1998 (Kc, p e água disponível)</li>
+              <li>Keller, J.; Karmeli, D. <em>Trickle irrigation design</em>. Glendora: Rain Bird, 1975 (fator de redução na irrigação localizada)</li>
+              <li>Bernardo, S.; Soares, A. A.; Mantovani, E. C. <em>Manual de Irrigação</em>. Viçosa: Editora UFV</li>
+              <li>Mantovani, E. C.; Bernardo, S.; Palaretti, L. F. <em>Irrigação: princípios e métodos</em>. Viçosa: Editora UFV</li>
+              <li>INMET, Instituto Nacional de Meteorologia: dados das estações para a evapotranspiração de referência</li>
+              <li>Azevedo Netto, J. M.; Fernández y Fernández, M. <em>Manual de Hidráulica</em>, 9ª ed. São Paulo: Blucher, 2015 (capítulos B-III)</li>
+            </ul>
+          </div>
+        </div>
+
         <div class="tool" id="calcAgua">
           <h3>Propriedades da água — 0 a 100 °C</h3>
           <div class="form">

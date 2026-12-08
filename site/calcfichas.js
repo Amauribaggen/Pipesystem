@@ -17,6 +17,7 @@ const CALCS = [
   ['calcRac', 'Drenagem pluvial — método racional', 'Canais e drenagem urbana', 'Vazão de pico de um lote, loteamento ou rua pelas áreas de telhado, pavimento e jardim, e a galeria que escoa essa vazão.', 'Método racional · Kirpich · Manning', true],
   ['calcMed', 'Medição de vazão em campo', 'Canais e drenagem urbana', 'Vazão pelo balde e cronômetro, vertedor triangular ou retangular, calha Parshall ou flutuador, em L/s, m³/h e m³/dia.', 'Thomson · Francis · Parshall (USBR)', true],
   ['calcUrb', 'Água e esgoto urbanos — vazões de projeto', 'Saneamento urbano', 'População futura, vazões de captação, distribuição e reservação de água, e vazões máxima e mínima de esgoto de bairros, loteamentos e cidades.', 'NBR 12211 · NBR 12217 · NBR 9649', true],
+  ['calcIrr', 'Irrigação — lâmina, turno de rega e vazão', 'Irrigação', 'Consumo da cultura, turno de rega, lâmina por rega, vazão do sistema e tempo de cada rega no gotejamento e na microaspersão.', 'FAO-56 · Keller e Karmeli', true],
   ['calcGas', 'Dimensionamento de gás', 'Gás', 'Potência, vazão e diâmetro da rede interna de gás natural ou GLP.', 'NBR 15526'],
   ['hwTool', 'Perda de carga — Hazen-Williams', 'Tubulações e bombas', 'Perda de carga e velocidade na água, pelo coeficiente C do material.', 'Hazen-Williams'],
   ['calcDarcy', 'Perda de carga — Darcy-Weisbach', 'Tubulações e bombas', 'Perda de carga para água quente, água com glicol e óleo, com rugosidade e Reynolds.', 'Darcy-Weisbach · Swamee-Jain'],

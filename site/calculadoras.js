@@ -290,6 +290,43 @@
   }
   if ($('calcUrb')) on('calcUrb', calcUrb);
 
+  // ---------- Irrigação: lâmina, turno de rega e vazão (FAO-56) ----------
+  function calcIrr() {
+    const op = $('irrCult').selectedOptions[0], outra = $('irrCult').value === 'outra';
+    $('irrKcBox').hidden = !outra;
+    if (!calcIrr.cult || calcIrr.cult !== $('irrCult').value) { calcIrr.cult = $('irrCult').value; $('irrZ').value = op.dataset.z; }
+    const Kc = outra ? v('irrKc') : +op.dataset.kc, p = +op.dataset.p;
+    const mo = $('irrMet').selectedOptions[0], loc = !!mo.dataset.loc, Ea = +mo.value;
+    $('irrLocBox').hidden = !loc; $('irrTempoBox').hidden = !loc;
+    const Kr = loc ? Math.min(1, v('irrPc') / 100 / 0.85) : 1;
+    const etc = Kc * v('irrEto') * Kr, AD = +$('irrSolo').value, z = v('irrZ'), A = v('irrA'), h = Math.min(24, Math.max(1, v('irrH')));
+    const ids = ['irrEtc', 'irrLrn', 'irrTr', 'irrLb', 'irrVol', 'irrQ', 'irrTempo'];
+    if (!(etc > 0 && z > 0 && A > 0)) { ids.forEach(id => set(id, '—')); hint('irrHint', 'Informe a ETo, a profundidade das raízes e a área.', true); return; }
+    const lrn = AD * z * p, TR = Math.max(1, Math.floor(lrn / etc)), lr = etc * TR, lb = lr / Ea;
+    const vol = lb * 10 * A, Q = vol / (TR * h);
+    set('irrEtc', `${n(etc, 2)} mm/dia${loc ? ` (Kr ${n(Kr, 2)})` : ''}`);
+    set('irrLrn', `${n(lrn, 1)} mm`);
+    set('irrTr', `${TR} ${TR === 1 ? 'dia' : 'dias'}`);
+    set('irrLb', `${n(lb, 1)} mm`);
+    set('irrVol', `${n(vol, 1)} m³`);
+    set('irrQ', `${n(Q, 2)} m³/h = ${n(Q / 3.6, 2)} L/s`);
+    const av = []; let warn = false;
+    if (loc) {
+      const Ia = v('irrSe') > 0 && v('irrSl') > 0 ? v('irrQe') / (v('irrSe') * v('irrSl')) : 0;
+      if (Ia > 0) {
+        const t = lb / Ia;
+        set('irrTempo', `${n(t, 1)} h (${n(Ia, 2)} mm/h)`);
+        if (t > h) { av.push(`A rega leva ${n(t, 1)} h, mais que as ${n(h, 0)} h do dia: divida a área em setores que irrigam em horários diferentes, ou use emissores de vazão maior.`); warn = true; }
+        else if (h / t >= 2) av.push(`Cabem ${Math.floor(h / t)} setores por dia com essas horas de operação.`);
+      } else set('irrTempo', '—');
+      av.push('No gotejamento, o turno de rega costuma ser de 1 a 2 dias, mesmo quando o solo permite mais.');
+    }
+    if (lrn < etc) { av.push('O solo guarda menos água que o consumo de um dia: irrigue mais de uma vez por dia.'); warn = true; }
+    av.push('A vazão calculada é a da área inteira; com setores, a bomba atende a vazão do maior setor. Some as perdas de carga e o desnível para escolher a bomba.');
+    hint('irrHint', av.join(' '), warn);
+  }
+  if ($('calcIrr')) on('calcIrr', calcIrr);
+
   // ---------- Propriedades da água (site/agua.js) ----------
   function calcAgua() {
     if (typeof AGUA === 'undefined') return;
