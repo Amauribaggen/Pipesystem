@@ -165,7 +165,7 @@ const SYSTEMS = [
     componentes: ['Captação e conjunto motobomba', 'Filtros de tela, disco ou areia', 'Adutora e linhas principais em PVC ou PEAD', 'Linhas laterais com gotejadores ou aspersores', 'Válvulas, ventosas e automação', 'Injetor de fertilizantes'],
     cuidados: ['Variação de pressão limitada nas linhas laterais, para manter a uniformidade', 'Filtragem adequada, principalmente no gotejamento', 'Ventosas e proteção contra golpe de aríete na adutora', 'Outorga de uso da água junto ao órgão competente'],
     normas: ['ISO 9261', 'NBR 15561'],
-    produtos: ['tubos-pvc', 'conexoes-pvc', 'filtros', 'bombas', 'valvulas'],
+    produtos: ['tubos-pvc', 'conexoes-pvc', 'filtros', 'bombas', 'mat-bombas-poco', 'valvulas'],
     svg: `<rect class="b" x="12" y="104" width="50" height="40" rx="4"/><text x="37" y="128">Captação</text>
       <circle class="b" cx="84" cy="118" r="12"/><text x="84" y="146">Bomba</text>
       <rect class="b" x="108" y="106" width="16" height="26" rx="3"/><text x="116" y="98">Filtro</text>
@@ -413,11 +413,12 @@ const SYSTEMS = [
       <path class="p" d="M196 137H228"/><rect class="b" x="228" y="116" width="50" height="38" rx="3"/><text x="253" y="139">Reúso</text>
       <circle class="b" cx="296" cy="104" r="8"/><path class="p" d="M278 126H296V112M296 96V20H130V120H84"/><text x="210" y="14">Água de reúso</text>` },
   { id: 'sis-pocos', name: 'Poços tubulares e água subterrânea', color: '#8d6e63',
+    chaves: ['poço semiartesiano', 'poço semi-artesiano', 'semiartesiano', 'poço artesiano', 'poço tubular', 'poço profundo', 'água subterrânea', 'aquífero', 'perfuração de poço', 'bomba de poço', 'bomba submersa', 'outorga', 'nível dinâmico'],
     desc: 'O poço tubular profundo capta água do aquífero por um furo revestido, com filtros na altura da camada que fornece água. Uma bomba submersa eleva a água até o reservatório. Exige outorga do órgão de recursos hídricos, proteção sanitária e análise da água antes do consumo.',
     componentes: ['Perfuração com revestimento de aço ou PVC geomecânico', 'Filtros e pré-filtro de cascalho', 'Laje e cimentação de proteção sanitária', 'Bomba submersa e tubo edutor', 'Painel de comando com proteção contra falta de água', 'Filtros para areia, ferro e manganês e desinfecção, conforme a análise da água', 'Hidrômetro, válvula de retenção e torneira de amostra', 'Clorador'],
     cuidados: ['Outorga e cadastro no órgão estadual antes de usar a água', 'Teste de vazão para dimensionar a bomba', 'Proteção sanitária contra contaminação pela superfície', 'Análise de potabilidade antes do consumo e periodicamente', 'Medição do nível e da vazão retirada'],
     normas: ['NBR 12212', 'NBR 12244', 'Portaria GM/MS 888/2021'],
-    produtos: ['mat-bombas', 'mat-retencao', 'mat-hidrometros', 'mat-medidores', 'mat-aco', 'mat-pvc', 'mat-reservatorios', 'mat-cloradores', 'mat-filtros-entrada', 'mat-filtros-agua-industrial'],
+    produtos: ['mat-bombas-poco', 'mat-bombas', 'mat-retencao', 'mat-hidrometros', 'mat-medidores', 'mat-aco', 'mat-pvc', 'mat-reservatorios', 'mat-cloradores', 'mat-filtros-entrada', 'mat-filtros-agua-industrial'],
     svg: `<path class="b dash" d="M8 44H312"/><text class="s" x="232" y="38">Superfície</text>
       <rect class="b" x="60" y="44" width="24" height="118"/><path class="b dash" d="M8 120H312"/><text class="s" x="100" y="138">Aquífero</text>
       <rect class="b" x="64" y="122" width="16" height="30" rx="3"/><text class="s" x="90" y="154">Bomba submersa</text>
