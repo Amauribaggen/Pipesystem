@@ -50,6 +50,21 @@ const SYSTEMS = [
       <path class="p2" d="M84 30H150V43H196M266 36H308V120"/>
       <text x="300" y="134">Consumo</text><text x="240" y="86">Apoio elétrico ou a gás</text>` },
 
+  { id: 'sis-filtracao', novo: true, revisado: '2026-12-08', name: 'Filtração da água de entrada', color: '#2f86c9',
+    chaves: ['filtração', 'filtragem', 'filtração da água', 'filtragem da água', 'tratamento da água de entrada', 'água de entrada', 'filtro de entrada', 'filtro central', 'filtro ponto de entrada', 'POE', 'point of entry', 'whole house filter', 'filtro de cavalete', 'filtro de caixa d’água', 'filtro para prédio', 'filtro para condomínio', 'Big Blue', 'filtro autolimpante', 'filtro de areia', 'filtro multimídia', 'carvão ativado', 'remoção de ferro', 'ferro e manganês', 'abrandador', 'retrolavagem', 'água de poço', 'água barrenta', 'qualidade da água', 'NBR 16098'],
+    desc: 'A água que chega da rede pública ou do poço pode trazer areia, barro, ferrugem e, no caso do poço, ferro, manganês e turbidez. A filtração na entrada retém essas impurezas antes do reservatório, nos prédios, ou antes do processo, nas indústrias, e protege boias, registros, aquecedores, bombas e equipamentos. Nas residências e nos condomínios, basta em geral um filtro de sedimentos no cavalete ou na entrada da caixa d’água. Nas indústrias e na água de poço, a sequência cresce: filtro autolimpante, filtro de areia ou multimídia, carvão ativado, remoção de ferro e, conforme o uso, abrandador e desinfecção.',
+    componentes: ['Registros antes e depois dos filtros e desvio (by-pass) para a manutenção', 'Filtro de sedimentos no cavalete ou na entrada da caixa d’água; carcaças Big Blue em bateria nos prédios', 'Filtro autolimpante de tela ou discos, para areia e partículas grossas', 'Filtro de pressão de areia ou multimídia, com válvula de comando e retrolavagem', 'Filtros de carvão ativado e de remoção de ferro e manganês, conforme a análise', 'Abrandador, desinfecção e dosagem de cloro, quando o uso pede', 'Manômetros antes e depois de cada filtro e hidrômetro'],
+    cuidados: ['Análise da água antes de escolher os filtros: turbidez, ferro, manganês, dureza, cloro e microbiologia', 'Vazão do filtro igual ou maior que a vazão que enche o reservatório ou abastece o processo', 'Troca do refil ou retrolavagem pela perda de carga, e não só pelo calendário', 'Não instalar carvão ativado antes do reservatório: ele retira o cloro residual que protege a água guardada', 'Água de poço para consumo: filtração não substitui a desinfecção nem a análise de potabilidade (Portaria GM/MS 888/2021)', 'Destino adequado para a água de retrolavagem'],
+    normas: ['NBR 16098', 'NBR 5626', 'Portaria GM/MS 888/2021'],
+    produtos: ['mat-filtros-entrada', 'mat-filtros-agua-industrial', 'mat-filtros', 'mat-hidrometros', 'mat-reservatorios', 'mat-tratamento-agua-caldeira', 'mat-cloradores', 'mat-dosadoras', 'manometros'],
+    svg: `<text class="s" x="8" y="84">Rua ou poço</text>
+      <path class="p" d="M8 96H62M78 96H244"/><circle class="b" cx="70" cy="96" r="8"/><text x="70" y="124">Hidrômetro</text>
+      <path class="p2" d="M98 96V56H222V96"/><text x="160" y="50">Desvio (by-pass)</text>
+      <rect class="b" x="102" y="90" width="8" height="12"/><rect class="b" x="210" y="90" width="8" height="12"/>
+      <rect class="b" x="128" y="88" width="20" height="44" rx="4"/><text x="138" y="148">Pré-filtro</text>
+      <rect class="b" x="170" y="88" width="20" height="44" rx="4"/><text x="180" y="162">Filtro fino</text>
+      <circle class="b" cx="159" cy="80" r="5"/><text x="159" y="72">Manômetro</text>
+      <rect class="b" x="244" y="70" width="68" height="56" rx="3"/><text x="278" y="102">Reservatório</text>` },
   { id: 'sis-gas', name: 'Gás natural e GLP', color: '#f2a03d',
     desc: 'A rede interna leva o gás natural, fornecido pela distribuidora, ou o GLP, de uma central de cilindros ou tanques, até fogões, aquecedores e equipamentos. O gás natural é mais leve que o ar e se dispersa para cima. O GLP é mais pesado e se acumula em pontos baixos, por isso exige ventilação e cuidados com ralos e subsolos.',
     componentes: ['Abrigo de medidores ou central de GLP', 'Reguladores de pressão de 1º e 2º estágio', 'Rede em cobre, aço ou multicamada; PE na parte enterrada', 'Registro de bloqueio em cada ponto de consumo', 'Ventilação permanente nos ambientes com aparelhos'],
@@ -472,9 +487,9 @@ const SYSTEMS = [
 // quebra: ids depois dos quais o próximo item começa numa linha nova.
 const SYSTEM_GROUPS = [
   { id: 'predial', nome: 'Predial', resumo: 'Edifícios residenciais, comerciais e públicos', cor: '#1fb6c9', icone: 'predio', quebra: ['sis-agua'],
-    ids: ['sis-agua', 'sis-agua-quente', 'sis-solar', 'sis-gas', 'sis-sanitarias', 'sis-pluviais', 'sis-ramais', 'sis-reuso', 'sis-piscinas', 'sis-piso-radiante'] },
+    ids: ['sis-agua', 'sis-agua-quente', 'sis-filtracao', 'sis-solar', 'sis-gas', 'sis-sanitarias', 'sis-pluviais', 'sis-ramais', 'sis-reuso', 'sis-piscinas', 'sis-piso-radiante'] },
   { id: 'industrial', nome: 'Industrial e processos', resumo: 'Utilidades e linhas de processo nas fábricas', cor: '#d9822b', icone: 'fabrica',
-    ids: ['sis-processos-quimicos', 'sis-vapor', 'sis-oleo-termico', 'sis-agua-resfriamento', 'sis-ar', 'sis-gases-industriais', 'sis-oleohidraulica', 'sis-transporte-pneumatico', 'sis-processos-sanitarios', 'sis-industrial', 'sis-combustiveis', 'sis-polpas'] },
+    ids: ['sis-processos-quimicos', 'sis-filtracao', 'sis-vapor', 'sis-oleo-termico', 'sis-agua-resfriamento', 'sis-ar', 'sis-gases-industriais', 'sis-oleohidraulica', 'sis-transporte-pneumatico', 'sis-processos-sanitarios', 'sis-industrial', 'sis-combustiveis', 'sis-polpas'] },
   { id: 'seguranca', nome: 'Segurança e saúde', resumo: 'Proteção contra incêndio e hospitais', cor: '#e5534b', icone: 'escudo',
     ids: ['sis-incendio', 'sis-gases-medicinais', 'sis-agua-purificada'] },
   { id: 'clima', nome: 'Climatização e refrigeração', resumo: 'Ar-condicionado, água gelada e frio', cor: '#4fc3f7', icone: 'floco',
