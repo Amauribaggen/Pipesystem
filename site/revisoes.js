@@ -92,7 +92,7 @@ const REVISOES = {
   'mat-flanges': '2026-11-07',
   'mat-flexiveis': '2026-11-01',
   'mat-fossa': '2026-12-02',
-  'mat-galv': '2026-11-30',
+  'mat-galv': '2026-12-08',
   'mat-gaveta': '2026-11-18',
   'mat-globo': '2026-11-18',
   'mat-grooved': '2026-11-30',

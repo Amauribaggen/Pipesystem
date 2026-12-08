@@ -1788,6 +1788,7 @@ const MATERIAL_PHOTOS = {
 
 // Imagens geradas por IA pela PipeSystem, mostradas abaixo da foto principal da ficha (crédito: "Imagem gerada por IA Pipesystem").
 const MATERIAL_EXTRA = {
+  'mat-galv': [{ src: 'img/materiais/mat-galv-gipp-cotovelo-fab.webp', alt: 'Cotovelo de 90 graus galvanizado de ferro maleável com rosca BSP', legenda: 'Cotovelo galvanizado GIPP', autor: 'IPC/GIPP', fonte: 'https://catalogo.ipcbrasil.ind.br/pt/group/cotovelo-96131' }],
   'mat-cpvc': [{ src: 'img/sistemas/ia-central-agua-quente.webp', alt: 'Central de água quente com reservatórios azuis, bombas de recirculação e tubos de cobre, PPR e CPVC', legenda: 'Central de água quente com rede de CPVC' }],
   'mat-compressores': [{ src: 'img/sistemas/ia-sala-compressores.webp', alt: 'Sala de compressores com compressores de parafuso, reservatórios azuis, secador e bateria de filtros', legenda: 'Sala de compressores' }],
   'mat-ar-comprimido': [{ src: 'img/sistemas/ia-sala-compressores.webp', alt: 'Sala de compressores com rede de ar comprimido azul, filtros e purgadores na parede', legenda: 'Rede de ar comprimido na sala de compressores' }],
