@@ -496,6 +496,7 @@ a[href="#lmatTool"] { color: var(--accent) !important; font-weight: 700; }
 .lmat__table tr.lmat__group th { padding-top: 18px; color: #fff; font: 700 .95rem var(--display); text-transform: none; letter-spacing: 0; border-bottom-color: rgba(31, 182, 201, .5); }
 @media print {
   html.print-lmat body * { visibility: hidden !important; }
+  html.print-lmat body *:not(:has(#lmatPrint)):not(#lmatPrint):not(#lmatPrint *) { display: none !important; }
   html.print-lmat #lmatPrint, html.print-lmat #lmatPrint * { visibility: visible !important; color: #000 !important; background: none !important; box-shadow: none !important; }
   html.print-lmat #lmatPrint { position: absolute; left: 0; top: 0; width: 100%; }
   html.print-lmat .lmat__actions { display: none !important; }
@@ -1777,11 +1778,13 @@ main > .section:first-child { padding-top: 28px; }
 /* "Imprimir checklist": só o checklist vai para o papel */
 @media print {
   body.gp-printing * { visibility: hidden; }
+  body.gp-printing *:not(:has(#gpCheck)):not(#gpCheck):not(#gpCheck *) { display: none !important; }
   body.gp-printing #gpCheck, body.gp-printing #gpCheck * { visibility: visible; }
   body.gp-printing #gpCheck { position: absolute; left: 0; top: 0; width: 100%; }
   body.gp-printing .gpcheck__foot button { display: none; }
   /* "Imprimir relatório": só o relatório de ensaio */
   body.gp-printing-ens * { visibility: hidden; }
+  body.gp-printing-ens *:not(:has(#gpEnsaio)):not(#gpEnsaio):not(#gpEnsaio *) { display: none !important; }
   body.gp-printing-ens #gpEnsaio, body.gp-printing-ens #gpEnsaio * { visibility: visible; }
   body.gp-printing-ens #gpEnsaio { position: absolute; left: 0; top: 0; width: 100%; margin: 0; box-shadow: none; }
   body.gp-printing-ens .gpens__lead, body.gp-printing-ens .gpcheck__foot { display: none; }
@@ -2198,8 +2201,11 @@ a.gl:hover { color: var(--teal-d); }
 .calcmem { display: none; }
 @media print {
   html.print-calc body * { visibility: hidden !important; }
+  /* o resto da página sai do fluxo (com visibility só, o conteúdo escondido ainda ocupava dezenas de páginas em branco) */
+  html.print-calc body > *:not(.calcmem) { display: none !important; }
+  html.print-calc .calcmem details > :not(summary) { display: block; }
   html.print-calc .calcmem, html.print-calc .calcmem * { visibility: visible !important; color: #000 !important; background: none !important; box-shadow: none !important; border-color: #bbb !important; }
-  html.print-calc .calcmem { display: block; position: absolute; left: 0; top: 0; width: 100%; font-size: 11pt; }
+  html.print-calc .calcmem { display: block; position: static; width: 100%; font-size: 11pt; }
   .calcmem__head { display: flex; justify-content: space-between; border-bottom: 2px solid #000 !important; padding-bottom: 6px; margin-bottom: 6px; }
   .calcmem__ref { margin: 0 0 12px; font-weight: 600; }
   .calcmem .tool { padding: 0; border: 0; }

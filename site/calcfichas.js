@@ -141,7 +141,8 @@ Valores usados, resultado e o que está errado:
       b.textContent = o.tagName === 'SELECT' ? (o.selectedOptions[0]?.textContent || '') : o.type === 'checkbox' || o.type === 'radio' ? (o.checked ? 'sim' : 'não') : (o.value || '—');
       el.replaceWith(b);
     });
-    copia.querySelectorAll('[hidden]').forEach(el => el.remove());   // campos da aba que não está em uso
+    copia.querySelectorAll('[hidden]').forEach(el => el.remove());
+    copia.querySelectorAll('details').forEach(d => { d.open = true; });   // tabelas e fontes recolhidas entram abertas no memorial   // campos da aba que não está em uso
     copia.querySelectorAll('.seg').forEach(seg => seg.querySelectorAll('button').forEach(bt => { if (!bt.classList.contains('is-on')) bt.remove(); }));
     copia.querySelectorAll('button:not(.seg button), .calcmem-ocultar').forEach(el => el.remove());
     const agora = new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
