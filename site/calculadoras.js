@@ -109,8 +109,8 @@
   on('calcGas', calcGas);
 
   // ---------- 4. Bombas: altura manométrica, potência e NPSH ----------
-  const PV = [[0, 0.06], [10, 0.13], [20, 0.24], [30, 0.43], [40, 0.75], [50, 1.26], [60, 2.03], [70, 3.17], [80, 4.83], [90, 7.15]];   // °C, pressão de vapor em mca
-  const pv = t => { for (let k = 1; k < PV.length; k++) if (t <= PV[k][0]) { const [t0, p0] = PV[k - 1], [t1, p1] = PV[k]; return p0 + (p1 - p0) * (t - t0) / (t1 - t0); } return PV[PV.length - 1][1]; };
+  // pressão de vapor em mca na temperatura da água (site/agua.js: IAPWS-IF97 e NIST)
+  const pv = t => typeof aguaEm === 'function' ? aguaEm(t, 3) * 1000 / (aguaEm(t, 1) * 9.80665) : 0.24;
   const hwJ = (q, d, C) => 10.67 * Math.pow(q, 1.852) / (Math.pow(C, 1.852) * Math.pow(d, 4.87));   // m/m, q em m³/s, d em m
   const MOTORES = [0.25, 0.33, 0.5, 0.75, 1, 1.5, 2, 3, 4, 5, 6, 7.5, 10, 12.5, 15, 20, 25, 30, 40, 50, 60, 75, 100, 125, 150, 200];
   function calcBomba() {
@@ -133,6 +133,26 @@
     hint('bbHint', avisos.join(' '), warn);
   }
   on('calcBomba', calcBomba);
+
+  // ---------- Propriedades da água (site/agua.js) ----------
+  function calcAgua() {
+    if (typeof AGUA === 'undefined') return;
+    const t = Math.min(100, Math.max(0, v('agT'))), rho = aguaEm(t, 1), mu = aguaEm(t, 2), pvk = aguaEm(t, 3);
+    set('agRho', `${n(rho, 1)} kg/m³`);
+    set('agGama', `${n(rho * 9.80665 / 1000, 3)} kN/m³`);
+    set('agMu', `${n(mu, 3)} mPa·s`);
+    set('agNu', `${n(mu / rho * 1000, 3)} mm²/s`);
+    set('agPv', `${n(pvk, 2)} kPa = ${n(pvk * 1000 / (rho * 9.80665), 2)} mca`);
+    set('agSigma', `${n(aguaEm(t, 4), 1)} mN/m`);
+    set('agK', `${n(aguaEm(t, 5), 2)} GPa`);
+    hint('agHint', `A ${n(t, 1)} °C. Viscosidade cinemática em mm²/s = 10⁻⁶ m²/s. A pressão de vapor entra no NPSH disponível (calculadora de bombas) e o módulo de elasticidade na celeridade do golpe de aríete. Valores para água pura; água com sais, glicol ou sólidos muda as propriedades.`);
+  }
+  if ($('calcAgua')) {
+    const f = (x, d) => n(x, d);
+    $('agTabela').innerHTML = AGUA.filter(r => r[0] % 5 === 0 || r[0] === 4).map(r => `<tr><td>${r[0]}</td><td>${f(r[1], 2)}</td><td>${f(r[2], 4)}</td><td>${f(r[2] / r[1] * 1000, 4)}</td><td>${f(r[3], 3)}</td><td>${f(r[3] * 1000 / (r[1] * 9.80665), 3)}</td><td>${f(r[4], 2)}</td><td>${f(r[5], 3)}</td></tr>`).join('');
+    $('agFontes').innerHTML = `<p>Valores calculados pelo PipeSystem: a pressão de vapor e a tensão superficial pelas equações oficiais da IAPWS, e a massa específica, a viscosidade e o módulo de elasticidade (ρ·c², adiabático) pelos dados do NIST, que aplicam as formulações da IAPWS. Água líquida à pressão atmosférica; a 100 °C, líquido saturado.</p><ul>${AGUA_FONTES.map(([t, u]) => `<li><a href="${u}" target="_blank" rel="noopener noreferrer">${t}</a></li>`).join('')}</ul><p>O mesmo assunto, para estudo, em:</p><ul>${AGUA_LIVROS.map(l => `<li>${l}</li>`).join('')}</ul>`;
+    on('calcAgua', calcAgua);
+  }
 
   // ---------- 4b. Captação em rio: mangueira de sucção com válvula de pé, motobomba e linha longa até a caixa ----------
   // Perdas por Hazen-Williams; localizadas como comprimento equivalente: válvula de pé com crivo ≈ 250 D na sucção;

@@ -905,7 +905,11 @@
   ];
   const htmlErro = p => `<details><summary>${p.t}<small>${p.tema}${p.sev === 'alta' ? ' · gravidade alta' : ''}</small></summary><h4>Sintoma</h4><p>${p.sint}</p><h4>Causa</h4><p>${p.causa}</p><h4>Solução</h4><p>${p.sol}</p></details>`;
   DADOS.then(d => {
-    const tabs = [...TAB_CAMPO, ...d.t.map(x => ({ ...x, nota: 'Tabela do portal, da ficha ' + x.ficha + '.' }))];
+    const fx = (x, k) => Number(x).toLocaleString('pt-BR', { minimumFractionDigits: k, maximumFractionDigits: k });
+    const agua = d.ag ? [{ titulo: 'Propriedades da água, 0 a 100 °C', colunas: ['°C', 'ρ kg/m³', 'μ mPa·s', 'ν mm²/s', 'Pv kPa', 'Pv mca', 'σ mN/m', 'K GPa'],
+      linhas: d.ag.r.filter(r => r[0] % 5 === 0 || r[0] === 4).map(r => [String(r[0]), fx(r[1], 2), fx(r[2], 4), fx(r[2] / r[1] * 1000, 4), fx(r[3], 3), fx(r[3] * 1000 / (r[1] * 9.80665), 3), fx(r[4], 2), fx(r[5], 3)]),
+      nota: 'Calculada pelo PipeSystem com as equações da IAPWS e os dados do NIST (' + d.ag.f.join('; ') + '). Mesmo assunto, para estudo: ' + d.ag.l.join('; ') + '.' }] : [];
+    const tabs = [...TAB_CAMPO, ...agua, ...d.t.map(x => ({ ...x, nota: 'Tabela do portal, da ficha ' + x.ficha + '.' }))];
     const pintarTab = () => {
       const t = tabs[+$('tab').value];
       $('tabHead').innerHTML = '<tr>' + t.colunas.map(c => `<th scope="col">${esc(c)}</th>`).join('') + '</tr>';

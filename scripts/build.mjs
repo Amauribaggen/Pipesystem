@@ -102,6 +102,8 @@ writeFileSync(join(out, 'img-sizes.js'), 'window.IMG_SIZES=' + JSON.stringify(SI
     cp: cpResumoMateriais(D),   // Radar de Compras Públicas (resumo por material)
     // Tabela de Resistência Química (site/resquimica.js): só os dados, a calculadora fica no portal
     rq: vm.runInNewContext(readFileSync(join(src, 'resquimica.js'), 'utf8') + ';({ temps: RQ_TEMPS, mats: Object.fromEntries(Object.entries(RQ_MATERIAIS).map(([k, v]) => [k, v.slice(0, 3)])), f: RQ_FLUIDOS })', { document: { getElementById: () => null } }),
+    // Propriedades da água (site/agua.js): tabela de campo no Pro
+    ag: vm.runInNewContext(readFileSync(join(src, 'agua.js'), 'utf8') + ';({ r: AGUA, f: AGUA_FONTES.map(x => x[0]), l: AGUA_LIVROS })'),
     wt: D.WEB_TOOLS, si: D.SYSTEMS.map(({ id, name, chaves, desc, componentes, cuidados, normas }) => ({ id, name, ch: chaves, desc, componentes, cuidados, normas })),
     c: CHECKS,
     p: vm.runInNewContext(guias.slice(guias.indexOf('const PATS'), guias.indexOf('];', guias.indexOf('const PATS')) + 2) + ';PATS').map(({ tema, sev, t, sint, causa, sol }) => ({ tema, sev, t, sint, causa, sol })),

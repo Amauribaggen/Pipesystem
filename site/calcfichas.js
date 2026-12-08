@@ -26,6 +26,7 @@ const CALCS = [
   ['calcGolpe', 'Golpe de aríete', 'Tubulações e bombas', 'Celeridade da onda, sobrepressão e pressão máxima no fechamento.', 'Joukowsky'],
   ['calcEsp', 'Espessura de parede de tubo de aço', 'Industrial', 'Espessura mínima por pressão e corrosão, e o schedule que atende.', 'ASME B31.3'],
   ['calcAmb', 'Aquecimento de ambiente — potência estimada', 'Climatização', 'Potência de aquecimento pelo volume, isolamento e clima.', 'Regra prática por volume'],
+  ['calcAgua', 'Propriedades da água — 0 a 100 °C', 'Conversões e tabelas', 'Massa específica, viscosidade, pressão de vapor, tensão superficial e módulo de elasticidade em cada temperatura, com tabela completa.', 'IAPWS-IF97 · IAPWS 2014 · NIST', true],
   ['calcConv', 'Conversão de unidades', 'Conversões e tabelas', 'Pressão, vazão e comprimento nas unidades mais usadas.', 'Conversão'],
   ['calcBitolas', 'Bitolas — polegada × DN', 'Conversões e tabelas', 'Rosca em polegadas, DN e diâmetro externo do tubo de aço.', 'Tabela'],
 ];

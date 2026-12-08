@@ -945,6 +945,27 @@
           <ul class="convList" id="convOut"></ul>
         </div>
 
+        <div class="tool" id="calcAgua">
+          <h3>Propriedades da água — 0 a 100 °C</h3>
+          <div class="form">
+            <label>Temperatura da água <span>°C</span><input type="number" id="agT" value="20" min="0" max="100" step="0.5"></label>
+          </div>
+          <div class="results">
+            <div><span>Massa específica</span><strong id="agRho">—</strong></div>
+            <div><span>Peso específico</span><strong id="agGama">—</strong></div>
+            <div><span>Viscosidade dinâmica</span><strong id="agMu">—</strong></div>
+            <div><span>Viscosidade cinemática</span><strong id="agNu">—</strong></div>
+            <div><span>Pressão de vapor</span><strong id="agPv">—</strong></div>
+            <div><span>Tensão superficial</span><strong id="agSigma">—</strong></div>
+            <div><span>Módulo de elasticidade volumétrico</span><strong id="agK">—</strong></div>
+          </div>
+          <p class="hint" id="agHint"></p>
+          <details class="ag__tab"><summary>Tabela completa, de 5 em 5 °C</summary>
+            <div class="rolagem"><table class="table"><thead><tr><th>°C</th><th>ρ (kg/m³)</th><th>μ (mPa·s)</th><th>ν (mm²/s)</th><th>Pv (kPa)</th><th>Pv (mca)</th><th>σ (mN/m)</th><th>K (GPa)</th></tr></thead><tbody id="agTabela"></tbody></table></div>
+          </details>
+          <details class="ag__fontes"><summary>Fontes e como os valores foram obtidos</summary><div id="agFontes"></div></details>
+        </div>
+
         <div class="tool" id="calcBitolas">
           <h3>Bitolas — polegada × DN</h3>
           <table class="table">
@@ -1160,7 +1181,7 @@
             <label>Pressão na saída <span>mca</span><input type="number" id="bbPres" value="0" min="0" step="1"></label>
             <label>Rendimento da bomba <span>%</span><input type="number" id="bbEta" value="60" min="10" max="95" step="1"></label>
             <label>Altitude do local <span>m</span><input type="number" id="bbAlt" value="0" min="0" step="50"></label>
-            <label>Temperatura da água <span>°C</span><input type="number" id="bbT" value="25" min="0" max="90" step="1"></label>
+            <label>Temperatura da água <span>°C</span><input type="number" id="bbT" value="25" min="0" max="100" step="1"></label>
             <label class="full">NPSH requerido <span>m, do catálogo da bomba</span><input type="number" id="bbNpshr" value="3" min="0" step="0.1"></label>
           </div>
           <div class="results">
