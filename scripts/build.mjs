@@ -53,7 +53,8 @@ const D = loadData(src);
   const nQuimica = vm.runInNewContext(readFileSync(join(src, 'resquimica.js'), 'utf8') + ';RQ_FLUIDOS', { document: { getElementById: () => null } }).length;
   h = num(num(num(num(h, 'fichas', fichas), 'fabricantes', fabricantes), 'videos', nVideos), 'quimica', nQuimica)
     .replace(/<b>\d+<\/b> materiais e \d+ fabricantes/, `<b>${fichas}</b> materiais e ${fabricantes} fabricantes`)
-    .replace(/entre as \d+ do catálogo/g, `entre as ${fichas} do catálogo`);
+    .replace(/entre as \d+ do catálogo/g, `entre as ${fichas} do catálogo`)
+    .replace(/as \d+ fichas de válvulas/g, `as ${D.CATALOG.filter(m => m.cat === 'Válvulas').length} fichas de válvulas`);
   writeFileSync(f, h);
   console.log(`Totais do catálogo: ${fichas} fichas, ${fabricantes} fabricantes`);
 }
