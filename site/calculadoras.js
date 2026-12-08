@@ -327,6 +327,39 @@
   }
   if ($('calcIrr')) on('calcIrr', calcIrr);
 
+  // ---------- Tubulações em série e em paralelo (Hazen-Williams) ----------
+  function calcSerPar() {
+    const par = $('spModo').value === 'p', Q = v('spQ') / 1000;
+    $('spEqL').textContent = par ? 'Diâmetro único equivalente' : 'Tubo equivalente (C do trecho 1)';
+    const tr = [1, 2, 3].map(i => ({ i, D: v('spD' + i) / 1000, L: v('spL' + i), C: +$('spC' + i).value })).filter(t => t.D > 0 && t.L > 0);
+    if (!(Q > 0) || tr.length < (par ? 2 : 1)) { set('spHf', '—'); set('spEq', '—'); $('spTab').innerHTML = ''; hint('spHint', par ? 'Informe a vazão e pelo menos dois ramais.' : 'Informe a vazão e pelo menos um trecho.', true); return; }
+    const k = t => Math.pow(t.C, 1.852) * Math.pow(t.D, 4.87) / (10.67 * t.L);   // Q^1,852 = k · hf
+    const area = t => Math.PI * t.D * t.D / 4;
+    let hf, linhas;
+    if (!par) {
+      linhas = tr.map(t => ({ t, q: Q, h: Math.pow(Q, 1.852) / k(t) }));
+      hf = linhas.reduce((s, x) => s + x.h, 0);
+      const Lt = tr.reduce((s, t) => s + t.L, 0), C0 = tr[0].C, soma = tr.reduce((s, t) => s + t.L / (Math.pow(t.C, 1.852) * Math.pow(t.D, 4.87)), 0);
+      const Deq = Math.pow(Lt / (Math.pow(C0, 1.852) * soma), 1 / 4.87);
+      set('spEq', `DN interno ${n(Deq * 1000, 1)} mm × ${n(Lt, 0)} m`);
+    } else {
+      const S = tr.reduce((s, t) => s + Math.pow(k(t), 0.54), 0);
+      hf = Math.pow(Q / S, 1.852);
+      linhas = tr.map(t => ({ t, q: Math.pow(k(t) * hf, 0.54), h: hf }));
+      // diâmetro único que leva a vazão total com a mesma perda, no comprimento e C do ramal 1
+      const t0 = tr[0], Deq = Math.pow(Math.pow(Q, 1.852) * 10.67 * t0.L / (Math.pow(t0.C, 1.852) * hf), 1 / 4.87);
+      set('spEq', `${n(Deq * 1000, 1)} mm (com ${n(t0.L, 0)} m e C ${t0.C})`);
+    }
+    set('spHf', `${n(hf, 2)} m`);
+    $('spTab').innerHTML = linhas.map(x => `<tr><td>${x.t.i} · ${n(x.t.D * 1000, 0)} mm</td><td>${n(x.q * 1000, 2)}${par ? ` (${n(x.q / Q * 100, 0)}%)` : ''}</td><td>${n(x.q / area(x.t), 2)}</td><td>${n(x.h, 2)}</td></tr>`).join('');
+    const av = []; let warn = false;
+    linhas.forEach(x => { const vel = x.q / area(x.t); if (vel > 3) { av.push(`Trecho ${x.t.i} com ${n(vel, 2)} m/s, acima de 3 m/s.`); warn = true; } });
+    av.push(par ? 'Em paralelo, o ramal de maior diâmetro e menor comprimento leva a maior parte da vazão.' : 'Em série, o trecho de menor diâmetro costuma concentrar a perda.');
+    av.push('Para redes com malhas, use o EPANET (em Ferramentas on-line).');
+    hint('spHint', av.join(' '), warn);
+  }
+  if ($('calcSerPar')) on('calcSerPar', calcSerPar);
+
   // ---------- Propriedades da água (site/agua.js) ----------
   function calcAgua() {
     if (typeof AGUA === 'undefined') return;

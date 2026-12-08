@@ -1203,6 +1203,44 @@
           </div>
         </div>
 
+        <div class="tool" id="calcSerPar">
+          <h3>Tubulações em série e em paralelo</h3>
+          <div class="form">
+            <label>Ligação dos trechos
+              <select id="spModo"><option value="s">Em série (um depois do outro)</option><option value="p">Em paralelo (lado a lado, entre os mesmos pontos)</option></select>
+            </label>
+            <label>Vazão total <span>L/s</span><input type="number" id="spQ" value="10" min="0" step="0.1"></label>
+            <p class="hint full"><strong>Trecho 1</strong></p>
+            <label>Diâmetro interno <span>mm</span><input type="number" id="spD1" value="100" min="0" step="1"></label>
+            <label>Comprimento <span>m</span><input type="number" id="spL1" value="300" min="0" step="1"></label>
+            <label>Material <span>C</span><select id="spC1"><option value="150" selected>PVC, CPVC, PEAD, PEX (150)</option><option value="140">Cobre ou ferro fundido revestido (140)</option><option value="130">Aço-carbono novo (130)</option><option value="120">Aço galvanizado (120)</option><option value="100">Ferro fundido usado (100)</option></select></label>
+            <p class="hint full"><strong>Trecho 2</strong></p>
+            <label>Diâmetro interno <span>mm</span><input type="number" id="spD2" value="75" min="0" step="1"></label>
+            <label>Comprimento <span>m</span><input type="number" id="spL2" value="200" min="0" step="1"></label>
+            <label>Material <span>C</span><select id="spC2"><option value="150" selected>PVC, CPVC, PEAD, PEX (150)</option><option value="140">Cobre ou ferro fundido revestido (140)</option><option value="130">Aço-carbono novo (130)</option><option value="120">Aço galvanizado (120)</option><option value="100">Ferro fundido usado (100)</option></select></label>
+            <p class="hint full"><strong>Trecho 3</strong> (deixe o comprimento em 0 para não usar)</p>
+            <label>Diâmetro interno <span>mm</span><input type="number" id="spD3" value="50" min="0" step="1"></label>
+            <label>Comprimento <span>m</span><input type="number" id="spL3" value="0" min="0" step="1"></label>
+            <label>Material <span>C</span><select id="spC3"><option value="150" selected>PVC, CPVC, PEAD, PEX (150)</option><option value="140">Cobre ou ferro fundido revestido (140)</option><option value="130">Aço-carbono novo (130)</option><option value="120">Aço galvanizado (120)</option><option value="100">Ferro fundido usado (100)</option></select></label>
+          </div>
+          <div class="results">
+            <div><span>Perda de carga total</span><strong id="spHf">—</strong></div>
+            <div><span id="spEqL">Tubo equivalente</span><strong id="spEq">—</strong></div>
+          </div>
+          <table class="table"><thead><tr><th>Trecho</th><th>Vazão (L/s)</th><th>Velocidade (m/s)</th><th>Perda (m)</th></tr></thead><tbody id="spTab"></tbody></table>
+          <p class="hint" id="spHint"></p>
+          <div class="ag__fontes">
+            <h4>Fontes</h4>
+            <p>Cálculo próprio do PipeSystem pela fórmula de Hazen-Williams, h<sub>f</sub> = 10,67 · Q<sup>1,852</sup> · L / (C<sup>1,852</sup> · D<sup>4,87</sup>), em unidades SI. Em série, a vazão é a mesma e as perdas se somam. Em paralelo, a perda é a mesma em todos os ramais e as vazões se somam; cada ramal leva a vazão proporcional a (C<sup>1,852</sup> · D<sup>4,87</sup> / L)<sup>0,54</sup>. Perdas localizadas não incluídas: some-as como comprimento equivalente.</p>
+            <ul>
+              <li>Williams, G. S.; Hazen, A. <em>Hydraulic Tables</em>. Nova York: John Wiley &amp; Sons, 1905</li>
+              <li>Porto, R. M. <em>Hidráulica Básica</em>, 4ª ed. São Carlos: EESC-USP, 2006 (condutos equivalentes, em série e em paralelo)</li>
+              <li>Rossman, L. A. <em>EPANET 2 Users Manual</em>. Cincinnati: U.S. EPA, 2000 (redes malhadas)</li>
+              <li>Azevedo Netto, J. M.; Fernández y Fernández, M. <em>Manual de Hidráulica</em>, 9ª ed. São Paulo: Blucher, 2015 (capítulo A-13)</li>
+            </ul>
+          </div>
+        </div>
+
         <div class="tool" id="calcAgua">
           <h3>Propriedades da água — 0 a 100 °C</h3>
           <div class="form">

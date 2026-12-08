@@ -22,6 +22,7 @@ const CALCS = [
   ['hwTool', 'Perda de carga — Hazen-Williams', 'Tubulações e bombas', 'Perda de carga e velocidade na água, pelo coeficiente C do material.', 'Hazen-Williams'],
   ['calcDarcy', 'Perda de carga — Darcy-Weisbach', 'Tubulações e bombas', 'Perda de carga para água quente, água com glicol e óleo, com rugosidade e Reynolds.', 'Darcy-Weisbach · Swamee-Jain'],
   ['calcVel', 'Velocidade e diâmetro da tubulação', 'Tubulações e bombas', 'Velocidade no tubo e diâmetro mínimo para cada aplicação.', 'Q = v × A'],
+  ['calcSerPar', 'Tubulações em série e em paralelo', 'Tubulações e bombas', 'Perda de carga de trechos em série e divisão da vazão entre ramais em paralelo, com o tubo equivalente.', 'Hazen-Williams', true],
   ['calcEq', 'Comprimentos equivalentes — perdas localizadas', 'Tubulações e bombas', 'Perda nas conexões e registros em metros de tubo.', 'Tabelas de comprimento equivalente'],
   ['calcBomba', 'Bombas — altura manométrica e NPSH', 'Tubulações e bombas', 'Altura manométrica, potência e NPSH disponível.', 'Hidráulica de bombas'],
   ['calcRio', 'Captação em rio — motobomba e mangueiras', 'Tubulações e bombas', 'Vazão, altura manométrica, motor e NPSH para levar água do rio a uma caixa distante com mangueiras.', 'Hazen-Williams · NPSH', true],
