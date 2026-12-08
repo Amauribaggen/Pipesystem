@@ -1101,6 +1101,49 @@
           </div>
         </div>
 
+        <div class="tool" id="calcUrb">
+          <h3>Água e esgoto urbanos — vazões de projeto</h3>
+          <div class="form">
+            <label>População atual <span>habitantes</span><input type="number" id="urbP" value="5000" min="0" step="100"></label>
+            <label>Crescimento <span>% ao ano</span><input type="number" id="urbR" value="1.5" min="0" step="0.1"></label>
+            <label>Horizonte do projeto <span>anos</span><input type="number" id="urbN" value="20" min="0" step="1"></label>
+            <label>Consumo por habitante <span>L/hab·dia</span><input type="number" id="urbQ" value="150" min="0" step="5"></label>
+            <label>K1 <span>dia de maior consumo</span><input type="number" id="urbK1" value="1.2" min="1" step="0.05"></label>
+            <label>K2 <span>hora de maior consumo</span><input type="number" id="urbK2" value="1.5" min="1" step="0.05"></label>
+            <label>K3 <span>hora de menor vazão (esgoto)</span><input type="number" id="urbK3" value="0.5" min="0" step="0.05"></label>
+            <label>Coeficiente de retorno <span>esgoto ÷ água</span><input type="number" id="urbC" value="0.8" min="0" max="1" step="0.05"></label>
+            <label>Extensão da rede coletora <span>km</span><input type="number" id="urbL" value="12" min="0" step="0.5"></label>
+            <label>Infiltração <span>L/s por km de rede</span><input type="number" id="urbTi" value="0.1" min="0" step="0.05"></label>
+            <label>Horas de funcionamento da captação <span>h/dia</span><input type="number" id="urbH" value="24" min="1" max="24" step="1"></label>
+          </div>
+          <div class="results">
+            <div><span>População no fim do plano</span><strong id="urbPf">—</strong></div>
+            <div><span>Água: vazão média</span><strong id="urbQm">—</strong></div>
+            <div><span>Água: captação, adução e tratamento (K1)</span><strong id="urbQk1">—</strong></div>
+            <div><span>Água: rede de distribuição (K1·K2)</span><strong id="urbQk12">—</strong></div>
+            <div><span>Reservação (1/3 do dia de maior consumo)</span><strong id="urbRes">—</strong></div>
+            <div><span>Esgoto: vazão máxima no fim do plano</span><strong id="urbEmax">—</strong></div>
+            <div><span>Esgoto: vazão mínima no início</span><strong id="urbEmin">—</strong></div>
+            <div><span>Esgoto: taxa por km de rede</span><strong id="urbTx">—</strong></div>
+          </div>
+          <p class="hint" id="urbHint"></p>
+          <div class="ag__fontes">
+            <h4>Fontes</h4>
+            <p>Cálculo próprio do PipeSystem. População projetada pelo crescimento geométrico, P = P<sub>0</sub> · (1 + r)<sup>n</sup>. Água: Q = P · q / 86.400 multiplicado por K1 (dia de maior consumo) e por K2 (hora de maior consumo); a captação que funciona menos de 24 h recebe a vazão do dia em menos horas. Esgoto: Q = C · P · q / 86.400 multiplicado por K1·K2 (máxima) ou K3 (mínima), mais a infiltração. Coeficientes iniciais conforme a NBR 9649; troque pelos do estudo de concepção ou da concessionária, quando houver.</p>
+            <ul>
+              <li>ABNT NBR 12211: Estudos de concepção de sistemas públicos de abastecimento de água</li>
+              <li>ABNT NBR 12217: Projeto de reservatório de distribuição de água para abastecimento público</li>
+              <li>ABNT NBR 12218: Projeto de rede de distribuição de água para abastecimento público</li>
+              <li>ABNT NBR 9649: Projeto de redes coletoras de esgoto sanitário</li>
+              <li>Tsutiya, M. T. <em>Abastecimento de água</em>. São Paulo: Departamento de Engenharia Hidráulica e Sanitária da Escola Politécnica da USP</li>
+              <li>Tsutiya, M. T.; Alem Sobrinho, P. <em>Coleta e transporte de esgoto sanitário</em>. São Paulo: Departamento de Engenharia Hidráulica e Sanitária da Escola Politécnica da USP</li>
+              <li>Heller, L.; Pádua, V. L. (org.). <em>Abastecimento de água para consumo humano</em>. Belo Horizonte: Editora UFMG</li>
+              <li>SNIS, Sistema Nacional de Informações sobre Saneamento: diagnóstico anual dos serviços de água e esgotos (consumo médio por habitante)</li>
+              <li>Azevedo Netto, J. M.; Fernández y Fernández, M. <em>Manual de Hidráulica</em>, 9ª ed. São Paulo: Blucher, 2015 (capítulos B-I.1 e B-I.2)</li>
+            </ul>
+          </div>
+        </div>
+
         <div class="tool" id="calcAgua">
           <h3>Propriedades da água — 0 a 100 °C</h3>
           <div class="form">

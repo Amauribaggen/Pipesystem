@@ -266,6 +266,30 @@
     on('calcMed', calcMed);
   }
 
+  // ---------- Água e esgoto urbanos: vazões de projeto ----------
+  function calcUrb() {
+    const P0 = v('urbP'), r = v('urbR') / 100, N = v('urbN'), q = v('urbQ'), K1 = v('urbK1'), K2 = v('urbK2'), K3 = v('urbK3'), C = v('urbC');
+    const L = v('urbL'), Ti = v('urbTi'), h = Math.min(24, Math.max(1, v('urbH')));
+    const ids = ['urbPf', 'urbQm', 'urbQk1', 'urbQk12', 'urbRes', 'urbEmax', 'urbEmin', 'urbTx'];
+    if (!(P0 > 0 && q > 0)) { ids.forEach(id => set(id, '—')); hint('urbHint', 'Informe a população e o consumo por habitante.', true); return; }
+    const Pf = P0 * Math.pow(1 + r, N), qm = Pf * q / 86400, Qinf = L * Ti;
+    const Qk1 = K1 * qm * 24 / h, Qk12 = K1 * K2 * qm, Vres = K1 * Pf * q / 1000 / 3;
+    const Emax = K1 * K2 * C * qm + Qinf, Emin = K3 * C * P0 * q / 86400 + Qinf;
+    set('urbPf', `${n(Pf, 0)} hab`);
+    set('urbQm', `${n(qm, 2)} L/s`);
+    set('urbQk1', `${n(Qk1, 2)} L/s${h < 24 ? ` (em ${n(h, 0)} h/dia)` : ''}`);
+    set('urbQk12', `${n(Qk12, 2)} L/s`);
+    set('urbRes', `${n(Vres, 0)} m³`);
+    set('urbEmax', `${n(Emax, 2)} L/s`);
+    set('urbEmin', `${n(Emin, 2)} L/s`);
+    set('urbTx', L > 0 ? `${n((Emax - Qinf) / L, 3)} L/s·km + ${n(Ti, 2)} de infiltração` : '—');
+    const av = [`Infiltração na rede: ${n(Qinf, 2)} L/s.`]; let warn = false;
+    if (q < 100 || q > 300) { av.push('Consumo por habitante fora da faixa usual (a média brasileira fica perto de 150 L/hab·dia, segundo o SNIS): confira com a concessionária.'); warn = true; }
+    av.push('Na rede de esgoto, cada trecho é calculado com no mínimo 1,5 L/s (NBR 9649). A reservação de 1/3 do dia de maior consumo é o critério usual; confira com a NBR 12217 e com a operação prevista.');
+    hint('urbHint', av.join(' '), warn);
+  }
+  if ($('calcUrb')) on('calcUrb', calcUrb);
+
   // ---------- Propriedades da água (site/agua.js) ----------
   function calcAgua() {
     if (typeof AGUA === 'undefined') return;
