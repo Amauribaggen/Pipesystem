@@ -3,12 +3,12 @@
 // .pe = esgoto, .b = equipamento, text.s / text.e = texto alinhado à esquerda / direita.
 const SYSTEMS = [
   { id: 'sis-agua', name: 'Água fria', color: '#1fb6c9',
-    chaves: ['água fria', 'instalação de água fria', 'água potável', 'reservatório', 'caixa d’água', 'caixa de água', 'barrilete', 'coluna de água', 'ramal', 'sub-ramal', 'recalque', 'boia', 'hidrômetro', 'pressurizador', 'válvula redutora de pressão', 'VRP', 'PVC soldável', 'pressão estática', 'NBR 5626'],
+    chaves: ['água fria', 'instalação de água fria', 'água potável', 'reservatório', 'caixa d’água', 'caixa de água', 'barrilete', 'coluna de água', 'ramal', 'sub-ramal', 'recalque', 'boia', 'hidrômetro', 'pressurizador', 'válvula redutora de pressão', 'VRP', 'PVC soldável', 'pressão estática', 'NBR 5626', 'filtro de entrada', 'filtro de cavalete', 'filtro de caixa d’água'],
     desc: 'A rede predial de água fria leva a água potável da concessionária (ramal predial e hidrômetro) aos reservatórios e destes aos pontos de uso. No sistema indireto, o mais comum no Brasil, a água é recalcada do reservatório inferior para o superior e desce por gravidade pelo barrilete, pelas colunas, ramais e sub-ramais até torneiras, chuveiros, bacias e equipamentos. Em edifícios altos, válvulas redutoras de pressão ou reservatórios intermediários limitam a pressão; onde falta altura, um pressurizador garante a vazão nos últimos pavimentos.',
-    componentes: ['Alimentador predial, hidrômetro e registro de entrada', 'Reservatórios inferior e superior, com torneira de boia, extravasor e limpeza', 'Conjunto motobomba de recalque com automação de nível', 'Barrilete, colunas, ramais e sub-ramais em PVC soldável, PPR ou PEX', 'Registros de gaveta (bloqueio) e de pressão (controle)', 'Válvulas redutoras de pressão ou pressurizador, conforme a altura do prédio'],
+    componentes: ['Alimentador predial, hidrômetro e registro de entrada', 'Filtro de entrada depois do hidrômetro ou na entrada do reservatório, com desvio (by-pass) para a troca do refil', 'Reservatórios inferior e superior, com torneira de boia, extravasor e limpeza', 'Conjunto motobomba de recalque com automação de nível', 'Barrilete, colunas, ramais e sub-ramais em PVC soldável, PPR ou PEX', 'Registros de gaveta (bloqueio) e de pressão (controle)', 'Válvulas redutoras de pressão ou pressurizador, conforme a altura do prédio'],
     cuidados: ['Pressão estática de até 400 kPa (40 mca) e dinâmica mínima de 10 kPa (1 mca) nos pontos de utilização (NBR 5626)', 'Velocidade de até 3 m/s, para evitar ruído e golpe de aríete', 'Reservação normalmente para 1 a 2 dias de consumo, dividida entre os reservatórios inferior e superior', 'Separação atmosférica e proteção contra refluxo: a rede potável nunca se liga a água de reúso, de chuva ou de poço', 'Ensaio de estanqueidade antes de fechar paredes e forros', 'Limpeza e desinfecção dos reservatórios, recomendadas a cada 6 meses', 'Em edificações habitacionais, atender à NBR 15575-6: estanqueidade, ruído e vida útil de projeto mínima de 20 anos'],
     normas: ['NBR 5626', 'NBR 5648', 'NBR 15575-6'],
-    produtos: ['tubos-pvc', 'mat-conexoes-pvc', 'mat-ppr', 'mat-pex', 'registros-latao', 'mat-gaveta', 'mat-boia', 'mat-hidrometros', 'mat-reservatorios', 'mat-bombas', 'mat-pressurizadores', 'mat-redutora'],
+    produtos: ['tubos-pvc', 'mat-conexoes-pvc', 'mat-ppr', 'mat-pex', 'registros-latao', 'mat-gaveta', 'mat-boia', 'mat-hidrometros', 'mat-reservatorios', 'mat-bombas', 'mat-pressurizadores', 'mat-redutora', 'mat-filtros-entrada'],
     svg: `<rect class="b" x="16" y="112" width="64" height="30" rx="4"/><text x="48" y="131">Inferior</text>
       <circle class="b" cx="102" cy="127" r="10"/><text x="102" y="158">Recalque</text>
       <path class="p" d="M80 127H92M112 127H130V27H150"/>
@@ -203,10 +203,10 @@ const SYSTEMS = [
 
   { id: 'sis-industrial', name: 'Água industrial e recalque', color: '#5c6b7d',
     desc: 'Estes sistemas elevam e distribuem água para processos, torres de resfriamento, caldeiras e utilidades. O recalque bombeia a água de um nível mais baixo, como um reservatório inferior ou um poço, até um reservatório elevado ou uma rede pressurizada.',
-    componentes: ['Conjuntos motobomba titular e reserva', 'Sucção afogada ou com válvula de pé', 'Recalque com válvula de retenção e registro', 'Tratamento: filtros e abrandadores', 'Manômetros e medidores de vazão', 'Reservatório elevado'],
+    componentes: ['Conjuntos motobomba titular e reserva', 'Sucção afogada ou com válvula de pé', 'Recalque com válvula de retenção e registro', 'Tratamento: filtros autolimpantes, de areia e de carvão, e abrandadores', 'Manômetros e medidores de vazão', 'Reservatório elevado'],
     cuidados: ['NPSH disponível suficiente; sucção curta e sem bolsas de ar', 'Velocidade econômica na linha de recalque', 'Proteção contra golpe de aríete na parada da bomba', 'Alternância periódica entre as bombas titular e reserva'],
     normas: ['NBR 12214', 'NBR 5626', 'ISO 9906'],
-    produtos: ['bombas', 'valvulas', 'manometros', 'filtros', 'tubos-aco', 'flanges', 'mat-ventosas', 'mat-reservatorios', 'mat-tanques-quimicos', 'mat-dosadoras'],
+    produtos: ['bombas', 'valvulas', 'manometros', 'filtros', 'tubos-aco', 'flanges', 'mat-ventosas', 'mat-reservatorios', 'mat-tanques-quimicos', 'mat-dosadoras', 'mat-filtros-agua-industrial'],
     svg: `<rect class="b" x="14" y="110" width="70" height="40" rx="4"/><text x="49" y="134">Inferior</text>
       <circle class="b" cx="120" cy="130" r="14"/><text x="120" y="162">Bomba</text>
       <path class="p" d="M84 130H106M134 130H170V40H230"/>
@@ -335,7 +335,7 @@ const SYSTEMS = [
     componentes: ['Calhas e rufos', 'Condutores verticais e horizontais, em geral de PVC', 'Ralos e grelhas com proteção contra folhas', 'Filtro e dispositivo de descarte da primeira chuva', 'Cisterna, bomba e reservatório superior exclusivo para a água de reúso', 'Extravasor e caixas de inspeção'],
     cuidados: ['Calhas e condutores dimensionados pela intensidade de chuva do local', 'Águas pluviais nunca ligadas à rede de esgoto', 'Rede de água de chuva separada e identificada, sem ligação com a rede potável', 'Torneiras de uso restrito, com aviso de água não potável', 'Limpeza periódica de calhas, filtros e cisterna'],
     normas: ['NBR 10844', 'NBR 15527', 'NBR 5626', 'NBR 15575-6'],
-    produtos: ['tubos-pvc', 'conexoes-pvc', 'filtros', 'bombas', 'suportes', 'mat-ralos', 'mat-reservatorios'],
+    produtos: ['tubos-pvc', 'conexoes-pvc', 'filtros', 'mat-filtros-entrada', 'bombas', 'suportes', 'mat-ralos', 'mat-reservatorios'],
     svg: `<g class="drip"><circle cx="40" cy="10" r="2"/><circle cx="70" cy="6" r="2"/><circle cx="100" cy="12" r="2"/><circle cx="125" cy="8" r="2"/></g>
       <path class="b" d="M20 60L80 24L140 60Z"/><rect class="b" x="30" y="60" width="100" height="68"/>
       <path class="b dash" d="M8 128H312"/>
@@ -392,17 +392,17 @@ const SYSTEMS = [
     componentes: ['Rede de coleta separada das águas cinzas', 'Gradeamento e tanque de equalização', 'Tratamento: filtro, reator biológico ou membrana', 'Desinfecção (cloro ou UV)', 'Reservatório e bomba da água de reúso', 'Rede de distribuição identificada', 'Reposição de água potável com separação atmosférica'],
     cuidados: ['Rede não potável identificada e sem ligação com a rede potável', 'Qualidade monitorada conforme o uso previsto', 'Torneiras de uso restrito, com aviso', 'Reposição potável sempre com separação atmosférica', 'Manutenção do tratamento com registro'],
     normas: ['NBR 16783', 'NBR 17076', 'NBR 5626'],
-    produtos: ['mat-pvc-esgoto', 'mat-filtros', 'mat-bombas', 'mat-reservatorios', 'mat-agua-chuva', 'mat-fossa'],
+    produtos: ['mat-pvc-esgoto', 'mat-filtros', 'mat-filtros-agua-industrial', 'mat-bombas', 'mat-reservatorios', 'mat-agua-chuva', 'mat-fossa'],
     svg: `<rect class="b" x="14" y="20" width="70" height="120"/><path class="b" d="M14 60H84M14 100H84"/><text x="49" y="44">Chuveiro</text><text x="49" y="84">Lavatório</text><text x="49" y="124">Descarga</text>
       <path class="pe" d="M84 50H110V140H140"/><rect class="b" x="140" y="120" width="56" height="34" rx="3"/><text x="168" y="141">Tratamento</text>
       <path class="p" d="M196 137H228"/><rect class="b" x="228" y="116" width="50" height="38" rx="3"/><text x="253" y="139">Reúso</text>
       <circle class="b" cx="296" cy="104" r="8"/><path class="p" d="M278 126H296V112M296 96V20H130V120H84"/><text x="210" y="14">Água de reúso</text>` },
   { id: 'sis-pocos', name: 'Poços tubulares e água subterrânea', color: '#8d6e63',
     desc: 'O poço tubular profundo capta água do aquífero por um furo revestido, com filtros na altura da camada que fornece água. Uma bomba submersa eleva a água até o reservatório. Exige outorga do órgão de recursos hídricos, proteção sanitária e análise da água antes do consumo.',
-    componentes: ['Perfuração com revestimento de aço ou PVC geomecânico', 'Filtros e pré-filtro de cascalho', 'Laje e cimentação de proteção sanitária', 'Bomba submersa e tubo edutor', 'Painel de comando com proteção contra falta de água', 'Hidrômetro, válvula de retenção e torneira de amostra', 'Clorador'],
+    componentes: ['Perfuração com revestimento de aço ou PVC geomecânico', 'Filtros e pré-filtro de cascalho', 'Laje e cimentação de proteção sanitária', 'Bomba submersa e tubo edutor', 'Painel de comando com proteção contra falta de água', 'Filtros para areia, ferro e manganês e desinfecção, conforme a análise da água', 'Hidrômetro, válvula de retenção e torneira de amostra', 'Clorador'],
     cuidados: ['Outorga e cadastro no órgão estadual antes de usar a água', 'Teste de vazão para dimensionar a bomba', 'Proteção sanitária contra contaminação pela superfície', 'Análise de potabilidade antes do consumo e periodicamente', 'Medição do nível e da vazão retirada'],
     normas: ['NBR 12212', 'NBR 12244', 'Portaria GM/MS 888/2021'],
-    produtos: ['mat-bombas', 'mat-retencao', 'mat-hidrometros', 'mat-medidores', 'mat-aco', 'mat-pvc', 'mat-reservatorios', 'mat-cloradores'],
+    produtos: ['mat-bombas', 'mat-retencao', 'mat-hidrometros', 'mat-medidores', 'mat-aco', 'mat-pvc', 'mat-reservatorios', 'mat-cloradores', 'mat-filtros-entrada', 'mat-filtros-agua-industrial'],
     svg: `<path class="b dash" d="M8 44H312"/><text class="s" x="232" y="38">Superfície</text>
       <rect class="b" x="60" y="44" width="24" height="118"/><path class="b dash" d="M8 120H312"/><text class="s" x="100" y="138">Aquífero</text>
       <rect class="b" x="64" y="122" width="16" height="30" rx="3"/><text class="s" x="90" y="154">Bomba submersa</text>
@@ -448,7 +448,7 @@ const SYSTEMS = [
     componentes: ['Pré-filtros, abrandador e filtro de carvão ativado', 'Osmose reversa (uma ou duas passagens)', 'Reservatório de água tratada', 'Loop de distribuição com retorno', 'Desinfecção química, térmica ou por UV', 'Tubulação sanitária (PVC-U, PVDF, PEX ou inox)', 'Medição de condutividade'],
     cuidados: ['Loop sem trechos mortos e com velocidade mínima', 'Desinfecção e análises microbiológicas periódicas', 'Monitoramento de condutividade e endotoxinas', 'Materiais que não liberam contaminantes na água', 'Registros de operação para a vigilância sanitária'],
     normas: ['RDC Anvisa 11/2014', 'ISO 23500'],
-    produtos: ['mat-filtros', 'mat-inox', 'mat-conexoes-inox', 'mat-pvc', 'mat-bombas', 'mat-medidores'],
+    produtos: ['mat-filtros', 'mat-filtros-agua-industrial', 'mat-inox', 'mat-conexoes-inox', 'mat-pvc', 'mat-bombas', 'mat-medidores'],
     svg: `<path class="p" d="M8 60H30"/><rect class="b" x="30" y="44" width="24" height="34" rx="8"/><rect class="b" x="60" y="44" width="24" height="34" rx="8"/><text x="57" y="36">Pré-tratamento</text>
       <path class="p" d="M84 60H104"/><rect class="b" x="104" y="48" width="70" height="24" rx="12"/><text x="139" y="40">Osmose reversa</text>
       <path class="p" d="M174 60H196"/><rect class="b" x="196" y="40" width="40" height="44" rx="4"/><text x="216" y="100">Tanque</text>

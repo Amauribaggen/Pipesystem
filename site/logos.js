@@ -2,6 +2,9 @@
 // Gerado a partir da revisão de 01/11/2026. A aba de logos em estudos/avisos-fotos-fabricantes.xlsx lista a origem de cada uma.
 const LOGOS_FAB = {
   'fluidfeeder.com.br': 'fluid-feeder.png',
+  'hidrofiltros.com.br': 'hidrofiltros.png',
+  'europa.com.br': 'europa.png',
+  'filtrosacquabios.com.br': 'acquabios.png',
   'denora.com': 'de-nora.svg',
   'ari-armaturen.com': 'ari-armaturen-logo.svg',
   'permution.com.br': 'permution.png',
@@ -211,6 +214,7 @@ const LOGOS_FAB = {
   'walraven.com': 'walraven.svg',
   'watts.com': 'watts.png',
   'wavin.com': 'amanco-wavin.png',
+  'mediahub.wavin.com': 'amanco-wavin.png',
   'whitemartins.com.br': 'white-martins.png',
   'wieland.com': 'wieland.svg',
   'wika.com': 'wika.png',
@@ -457,6 +461,7 @@ const origemFab = (o, nome = '') => {
 // em CATALOGOS_FAB. [rótulo, endereço, informação curta ('PDF', 'ZIP' = arquivo; o resto = página do site)].
 // Páginas de catálogos/downloads conferidas nos sites oficiais em 28/11/2026.
 const CATALOGOS_EMPRESA = {
+  Hidrofiltros: ['Catálogo', 'https://catalogo.hidrofiltros.com.br/85-seu-negocio', 'site oficial'],
   Tigre: ['Catálogos técnicos', 'https://www.tigre.com.br/catalogos-tecnicos', 'site oficial'],
   'Amanco Wavin': ['Catálogos e downloads', 'https://wavin.com/br/downloads', 'site oficial'],
   Krona: ['Catálogos e downloads', 'https://www.krona.com.br/downloads/', 'site oficial'],
