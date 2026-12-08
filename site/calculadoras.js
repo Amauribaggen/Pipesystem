@@ -219,6 +219,53 @@
     on('calcRac', calcRac);
   }
 
+  // ---------- Medição de vazão em campo ----------
+  if ($('calcMed')) {
+    const PE = 0.3048, CFS = 0.0283168466;
+    // Parshall, equações do USBR em pés e pés³/s: garganta W em polegadas
+    const parshall = (Win, Ha) => { const h = Ha / PE; const q = Win === 3 ? 0.992 * Math.pow(h, 1.547) : Win === 6 ? 2.06 * Math.pow(h, 1.58) : Win === 9 ? 3.07 * Math.pow(h, 1.53) : 4 * (Win / 12) * Math.pow(h, 1.522 * Math.pow(Win / 12, 0.026)); return q * CFS; };
+    function calcMed() {
+      const met = $('medMet').value;
+      ['vol', 'tri', 'ret', 'par', 'flu'].forEach(k => { $('med' + k[0].toUpperCase() + k.slice(1) + 'Box').hidden = k !== met; });
+      let q = 0; const av = []; let warn = false;
+      if (met === 'vol') {
+        const t = v('medT'); q = t > 0 ? v('medVol') / 1000 / t : 0;
+        if (t > 0 && t < 10) { av.push('Tempo menor que 10 s: o erro de cronometragem pesa. Use um recipiente maior.'); warn = true; }
+        av.push('Repita 3 vezes e use a média.');
+      } else if (met === 'tri') {
+        const H = v('medHt') / 100; q = 8 / 15 * 0.59 * Math.sqrt(2 * 9.80665) * Math.pow(H, 2.5);
+        if (H > 0 && (H < 0.06 || H > 0.38)) { av.push('Carga fora da faixa usual do vertedor de 90° (cerca de 6 a 38 cm): a precisão cai.'); warn = true; }
+        av.push('Meça a carga a montante, a uma distância de pelo menos 4 vezes a carga, com régua ou poço tranquilizador. Lâmina livre, com ar por baixo da água que cai.');
+      } else if (met === 'ret') {
+        const L = v('medL'), H = v('medHr') / 100, nc = +$('medCont').value, Le = L - 0.1 * nc * H;
+        q = Le > 0 ? 1.838 * Le * Math.pow(H, 1.5) : 0;
+        if (H > 0 && H < 0.03) { av.push('Carga menor que 3 cm: a tensão superficial distorce o resultado.'); warn = true; }
+        if (L > 0 && H > L / 3) { av.push('Carga maior que um terço da largura: fora da faixa da fórmula de Francis.'); warn = true; }
+        av.push('Soleira em chapa fina e reta, nível, com a lâmina descolada da placa.');
+      } else if (met === 'par') {
+        const W = +$('medW').value, Ha = v('medHa') / 100, Hb = v('medHb') / 100;
+        q = Ha > 0 ? parshall(W, Ha) : 0;
+        const lim = W <= 3 ? 0.5 : W <= 9 ? 0.6 : 0.7;
+        if (Hb > 0 && Ha > 0) {
+          const sub = Hb / Ha;
+          if (sub > lim) { av.push(`Submergência de ${n(sub * 100, 0)}%, acima do limite de ${n(lim * 100, 0)}% para essa garganta: o escoamento não é livre e a vazão real é menor que a calculada.`); warn = true; }
+          else av.push(`Submergência de ${n(sub * 100, 0)}%: escoamento livre.`);
+        } else av.push(`Escoamento livre suposto (submergência até ${n(lim * 100, 0)}%). Informe Hb para conferir.`);
+        av.push('A calha precisa seguir as dimensões padronizadas de Parshall, com o piso da seção convergente em nível.');
+      } else {
+        const t = v('medTf'), A = v('medLarg') * v('medProf'), Vs = t > 0 ? v('medDist') / t : 0;
+        q = +$('medK').value * Vs * A;
+        av.push(`Velocidade na superfície ${n(Vs, 2)} m/s. Escolha um trecho reto e uniforme, solte o flutuador antes do início e meça a profundidade em vários pontos da largura. Estimativa: erro de 10 a 20%.`);
+      }
+      if (!(q > 0)) { ['medQ', 'medQh', 'medQd'].forEach(id => set(id, '—')); hint('medHint', av.join(' '), warn); return; }
+      set('medQ', `${n(q * 1000, 2)} L/s`);
+      set('medQh', `${n(q * 3600, 2)} m³/h`);
+      set('medQd', `${n(q * 86400, 0)} m³/dia`);
+      hint('medHint', av.join(' '), warn);
+    }
+    on('calcMed', calcMed);
+  }
+
   // ---------- Propriedades da água (site/agua.js) ----------
   function calcAgua() {
     if (typeof AGUA === 'undefined') return;

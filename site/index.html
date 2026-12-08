@@ -1038,6 +1038,69 @@
           </div>
         </div>
 
+        <div class="tool" id="calcMed">
+          <h3>Medição de vazão em campo</h3>
+          <div class="form">
+            <label class="full">Método
+              <select id="medMet">
+                <option value="vol">Balde ou tanque e cronômetro (volumétrico)</option>
+                <option value="tri" selected>Vertedor triangular de 90° (Thomson)</option>
+                <option value="ret">Vertedor retangular de parede delgada (Francis)</option>
+                <option value="par">Calha Parshall</option>
+                <option value="flu">Flutuador em canal ou córrego</option>
+              </select>
+            </label>
+            <div class="full form" id="medVolBox">
+              <label>Volume coletado <span>L</span><input type="number" id="medVol" value="20" min="0" step="1"></label>
+              <label>Tempo para encher <span>s</span><input type="number" id="medT" value="12" min="0" step="0.1"></label>
+            </div>
+            <div class="full form" id="medTriBox">
+              <label>Carga sobre o vértice <span>cm, medida a montante</span><input type="number" id="medHt" value="15" min="0" step="0.1"></label>
+            </div>
+            <div class="full form" id="medRetBox">
+              <label>Largura da soleira <span>m</span><input type="number" id="medL" value="0.5" min="0" step="0.01"></label>
+              <label>Carga sobre a soleira <span>cm</span><input type="number" id="medHr" value="10" min="0" step="0.1"></label>
+              <label>Contrações laterais
+                <select id="medCont"><option value="2">Com as duas contrações (soleira mais estreita que o canal)</option><option value="0">Sem contrações (soleira da largura do canal)</option></select>
+              </label>
+            </div>
+            <div class="full form" id="medParBox">
+              <label>Largura da garganta
+                <select id="medW"><option value="3">3" (7,6 cm)</option><option value="6">6" (15,2 cm)</option><option value="9" selected>9" (22,9 cm)</option><option value="12">1 pé (30,5 cm)</option><option value="18">1,5 pé (45,7 cm)</option><option value="24">2 pés (61 cm)</option><option value="36">3 pés (91,4 cm)</option><option value="48">4 pés (121,9 cm)</option></select>
+              </label>
+              <label>Carga Ha <span>cm, no poço de montante</span><input type="number" id="medHa" value="20" min="0" step="0.1"></label>
+              <label>Carga Hb <span>cm, a jusante (opcional)</span><input type="number" id="medHb" value="" min="0" step="0.1"></label>
+            </div>
+            <div class="full form" id="medFluBox">
+              <label>Distância percorrida <span>m</span><input type="number" id="medDist" value="10" min="0" step="0.5"></label>
+              <label>Tempo do percurso <span>s, média de 3 medições</span><input type="number" id="medTf" value="20" min="0" step="0.1"></label>
+              <label>Largura da seção <span>m</span><input type="number" id="medLarg" value="2" min="0" step="0.05"></label>
+              <label>Profundidade média <span>m</span><input type="number" id="medProf" value="0.4" min="0" step="0.01"></label>
+              <label>Correção da velocidade
+                <select id="medK"><option value="0.85" selected>0,85 — uso geral</option><option value="0.9">0,90 — canal liso e fundo</option><option value="0.8">0,80 — leito raso e pedregoso</option></select>
+              </label>
+            </div>
+          </div>
+          <div class="results">
+            <div><span>Vazão</span><strong id="medQ">—</strong></div>
+            <div><span>Em m³/h</span><strong id="medQh">—</strong></div>
+            <div><span>Em m³/dia</span><strong id="medQd">—</strong></div>
+          </div>
+          <p class="hint" id="medHint"></p>
+          <div class="ag__fontes">
+            <h4>Fontes</h4>
+            <p>Cálculo próprio do PipeSystem, com as equações originais convertidas para unidades SI. Vertedor triangular: Q = (8/15) · C<sub>d</sub> · √(2g) · H<sup>5/2</sup>, com C<sub>d</sub> = 0,59. Vertedor retangular (Francis): Q = 1,838 · (L − 0,1 · n · H) · H<sup>3/2</sup>, com n contrações. Calha Parshall: equações de Parshall do USBR, de pés cúbicos por segundo para m³/s. Flutuador: Q = k · V<sub>superfície</sub> · A.</p>
+            <ul>
+              <li>U.S. Bureau of Reclamation. <em>Water Measurement Manual</em>, 3ª ed. (revisada). Denver: USBR, 2001</li>
+              <li>Parshall, R. L. <em>Measuring water in irrigation channels with Parshall flumes and small weirs</em>. USDA, Soil Conservation Service, Circular 843, 1950</li>
+              <li>ISO 1438: Hydrometry — open channel flow measurement using thin-plate weirs; ISO 9826: Measurement of liquid flow in open channels — Parshall and SANIIRI flumes</li>
+              <li>World Meteorological Organization. <em>Manual on Stream Gauging</em> (WMO-No. 1044), 2010 (método do flutuador)</li>
+              <li>Porto, R. M. <em>Hidráulica Básica</em>, 4ª ed. São Carlos: EESC-USP, 2006 (vertedores)</li>
+              <li>Azevedo Netto, J. M.; Fernández y Fernández, M. <em>Manual de Hidráulica</em>, 9ª ed. São Paulo: Blucher, 2015 (capítulos A-6 e A-15)</li>
+            </ul>
+          </div>
+        </div>
+
         <div class="tool" id="calcAgua">
           <h3>Propriedades da água — 0 a 100 °C</h3>
           <div class="form">
