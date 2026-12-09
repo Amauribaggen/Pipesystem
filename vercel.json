@@ -24,6 +24,8 @@
     }
   ],
   "redirects": [
+    { "source": "/p/6p7jxgb6zkxt3yav", "destination": "/software", "permanent": true },
+    { "source": "/p/6p7jxgb6zkxt3yav/:arquivo*", "destination": "/software/:arquivo*", "permanent": true },
     { "source": "/ferramentas", "destination": "/dimensionamento", "permanent": true },
     { "source": "/Utilidades/Calculadora/:arquivo*", "destination": "/dimensionamento", "permanent": true },
     { "source": "/Download/:arquivo*", "destination": "/bim-cad", "permanent": true },
@@ -122,6 +124,20 @@
           "key": "Cache-Control",
           "value": "public, max-age=2592000"
         }
+      ]
+    },
+    {
+      "source": "/software",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" },
+        { "key": "Cache-Control", "value": "private, no-store" }
+      ]
+    },
+    {
+      "source": "/software/(.*)",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" },
+        { "key": "Cache-Control", "value": "private, no-store" }
       ]
     },
     {
