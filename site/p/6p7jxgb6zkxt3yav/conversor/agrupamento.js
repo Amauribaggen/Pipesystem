@@ -42,8 +42,11 @@ export function centro(peca) {
   return [0, 1, 2].map((k) => cs.reduce((s, c) => s + c.origem[k], 0) / cs.length); // eixos paralelos (luva)
 }
 
-export function tipoDePeca(direcoes) {
+export function tipoDePeca(direcoes, classe = '') {
   const n = direcoes.length;
+  if (/Valve/i.test(classe)) return 'valvula';
+  if (/Pump/i.test(classe)) return 'bomba';
+  if (/FlowMeter|Meter/i.test(classe)) return 'medidor';
   if (n === 1) return 'tampao';
   if (n === 2) return dot(direcoes[0], direcoes[1]) < -0.99 ? 'luva' : 'joelho';
   if (n === 3) return 'te';
@@ -92,7 +95,7 @@ export function agrupar(pecas) {
     if (tamanhos.length < 2) continue;
     tamanhos.sort((a, b) => a.diametro - b.diametro);
     const direcoes = dirsRef.map((d) => d.map(r6));
-    familias.push({ nome: nomeBase(ref.nome), classe: ref.classe, tipo: tipoDePeca(direcoes), direcoes, tamanhos });
+    familias.push({ nome: nomeBase(ref.nome), classe: ref.classe, tipo: tipoDePeca(direcoes, ref.classe), direcoes, tamanhos });
   }
   return familias;
 }

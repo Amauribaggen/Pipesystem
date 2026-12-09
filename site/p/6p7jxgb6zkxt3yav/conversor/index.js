@@ -10,6 +10,7 @@ import { lerDxf, gravarDxf } from './dxf.js';
 export { Biblioteca, Peca, Conector };
 
 export const ENTRADA = ['ifc', 'step', 'stp', 'iges', 'igs', 'brep', 'dxf', 'obj', 'stl', 'glb', 'gltf', 'ply', 'json'];
+export const ACEITOS = [...ENTRADA, 'zip']; // .zip: biblioteca inteira do fabricante
 
 export const SAIDA = [
   { id: 'ifc', titulo: 'IFC 4', detalhe: 'Revit, ArchiCAD, Tekla, BricsCAD, Vectorworks...', ext: 'ifc' },
@@ -21,8 +22,10 @@ export const SAIDA = [
   { id: 'json', titulo: 'Pacote neutro', detalhe: 'para o conector gratuito do Revit', ext: 'json' },
 ];
 
-/** Lê um arquivo (bytes) e devolve a Biblioteca neutra, com conectores e famílias de tamanhos. */
-export async function ler(bytes, nomeArquivo, opcoes = {}) {
+const GENERICO = /^(Sólido \d+|.*STEP translator.*)$/i;
+
+/** Lê um único arquivo, sem detectar conectores nem agrupar (isso é feito no final, para a biblioteca toda). */
+async function lerBruto(bytes, nomeArquivo, opcoes) {
   const ext = nomeArquivo.split('.').pop().toLowerCase();
   const nome = nomeArquivo.replace(/\.[^.]+$/, '');
   let bib;
@@ -34,12 +37,93 @@ export async function ler(bytes, nomeArquivo, opcoes = {}) {
   else if (ext === 'dxf') bib = lerDxf(bytes, nome, opcoes);
   else if (ext === 'json') bib = lerPacote(bytes, nome);
   else throw new Error(`Formato .${ext} ainda não suportado. Aceitos: ${ENTRADA.join(', ')}`);
-  if (!bib.pecas.length) throw new Error('Nenhuma geometria 3D foi encontrada no arquivo.');
+  // arquivo de uma peça só, sem nome de produto: a peça recebe o nome do arquivo (ex.: "Te 90 DN25.step")
+  if (bib.pecas.length === 1 && GENERICO.test(bib.pecas[0].nome)) {
+    bib.pecas[0].nome = nome;
+    bib.pecas[0].propriedades['Atributos'] = { ...(bib.pecas[0].propriedades['Atributos'] || {}), Nome: nome };
+  }
+  return bib;
+}
+
+// Classe IFC deduzida pelo nome, para formatos que não informam o tipo da peça (STEP, OBJ, DXF...)
+const PELO_NOME = [
+  [/\b(valvula|registro|torneira|globo|gaveta|retencao|borboleta)\b/, 'IfcValve'],
+  [/\b(bomba|motobomba|pressurizador)\b/, 'IfcPump'],
+  [/\b(hidrometro|medidor|manometro|termometro)\b/, 'IfcFlowMeter'],
+  [/\b(sprinkler|chuveiro automatico)\b/, 'IfcFireSuppressionTerminal'],
+  [/\b(te|joelho|curva|cotovelo|luva|niple|bucha|reducao|tampao|cap|uniao|cruzeta|adaptador|conexao|flange)\b/, 'IfcPipeFitting'],
+  [/\b(tubo|cano)\b/, 'IfcPipeSegment'],
+];
+
+function classificarPeloNome(bib) {
+  for (const p of bib.pecas) {
+    if (p.classe !== 'IfcBuildingElementProxy') continue;
+    const n = p.nome.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase();
+    const achou = PELO_NOME.find(([re]) => re.test(n));
+    if (achou) p.classe = achou[1];
+  }
+}
+
+function finalizar(bib, opcoes) {
+  if (!bib.pecas.length) throw new Error('Nenhuma geometria 3D foi encontrada.');
   if (opcoes.propriedades) aplicarPropriedades(bib, opcoes.propriedades);
+  classificarPeloNome(bib);
   const n = completar(bib.pecas);
   if (n) bib.avisos.push(`Conectores de tubulação detectados pela geometria em ${n} peça(s). Confira as setas na prévia.`);
   bib.familias = agrupar(bib.pecas);
   return bib;
+}
+
+/** Lê um arquivo (bytes) e devolve a Biblioteca neutra, com conectores e famílias de tamanhos. */
+export async function ler(bytes, nomeArquivo, opcoes = {}) {
+  if (nomeArquivo.toLowerCase().endsWith('.zip')) return lerVarios([{ nome: nomeArquivo, bytes }], opcoes);
+  return finalizar(await lerBruto(bytes, nomeArquivo, opcoes), opcoes);
+}
+
+/**
+ * Lê vários arquivos de uma vez (ou .zip com a biblioteca inteira do fabricante) e junta tudo numa
+ * Biblioteca só. arquivos: [{ nome, bytes }]. progresso(texto) informa o andamento.
+ */
+export async function lerVarios(arquivos, opcoes = {}, progresso = () => {}) {
+  const lista = [];
+  let nomeGeral = null;
+  for (const a of arquivos) {
+    if (!a.nome.toLowerCase().endsWith('.zip')) { lista.push(a); continue; }
+    nomeGeral ??= a.nome.replace(/\.zip$/i, '');
+    progresso(`Abrindo ${a.nome}…`);
+    const JSZip = (await import('jszip')).default;
+    const zip = await JSZip.loadAsync(a.bytes);
+    for (const [caminho, entrada] of Object.entries(zip.files)) {
+      const nome = caminho.split('/').pop();
+      if (entrada.dir || !nome || nome.startsWith('.') || caminho.startsWith('__MACOSX')) continue;
+      if (/\.propriedades\.json$/i.test(nome)) { opcoes = { ...opcoes, propriedades: await entrada.async('string') }; continue; }
+      const ext = nome.split('.').pop().toLowerCase();
+      if (ENTRADA.includes(ext)) lista.push({ nome, bytes: await entrada.async('uint8array') });
+    }
+  }
+  if (!lista.length) throw new Error('Nenhum arquivo de formato aceito foi encontrado.');
+  if (lista.length === 1 && !nomeGeral) return finalizar(await lerBruto(lista[0].bytes, lista[0].nome, opcoes), opcoes);
+
+  const bib = new Biblioteca(nomeGeral || 'biblioteca', '');
+  const formatos = new Set();
+  let lidos = 0;
+  for (const [i, a] of lista.entries()) {
+    progresso(`Lendo ${i + 1} de ${lista.length}: ${a.nome}`);
+    try {
+      const b = await lerBruto(a.bytes, a.nome, opcoes);
+      bib.pecas.push(...b.pecas);
+      formatos.add(b.formatoOrigem);
+      for (const aviso of b.avisos) if (!bib.avisos.includes(aviso)) bib.avisos.push(aviso);
+      lidos++;
+    } catch (erro) {
+      bib.avisos.push(`${a.nome}: não foi lido (${erro.message})`);
+    }
+    await new Promise((r) => setTimeout(r, 0)); // deixa a tela atualizar
+  }
+  bib.formatoOrigem = [...formatos].join(', ');
+  if (lista.length > 1) bib.avisos.unshift(`${lidos} de ${lista.length} arquivos lidos.`);
+  progresso('Procurando conectores e famílias de tamanhos…');
+  return finalizar(bib, opcoes);
 }
 
 /** Converte para o formato de destino. Devolve { nome, dados } (dados: string ou Uint8Array). */

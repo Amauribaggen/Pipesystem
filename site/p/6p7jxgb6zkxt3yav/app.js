@@ -2,35 +2,44 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import JSZip from 'jszip';
-import { ler, converter, propriedadesJson, ENTRADA, SAIDA } from './conversor/index.js';
+import { lerVarios, converter, propriedadesJson, ACEITOS, SAIDA } from './conversor/index.js';
 
 const $ = (id) => document.getElementById(id);
 const AQUI = new URL('./', import.meta.url);
-const AMOSTRAS = ['conexoes_ppr.ifc', 'conexoes_ppr.step', 'conexoes_ppr.dxf', 'conexoes_ppr.obj'];
-const NOME_TIPO = { luva: 'Luva', joelho: 'Joelho', te: 'Tê', cruzeta: 'Cruzeta', tampao: 'Tampão', outro: 'Peça' };
-const TAMANHO_MAXIMO = 200 * 1024 * 1024;
+const AMOSTRAS = [
+  ['conexoes_ppr.ifc', 'Conexões PPR', 'IFC'],
+  ['valvulas.step', 'Válvulas', 'STEP'],
+  ['biblioteca_fabricante_exemplo.zip', 'Biblioteca inteira', '.zip, 13 arquivos'],
+  ['conexoes_ppr.dxf', 'Conexões', 'DXF'],
+  ['conexoes_ppr.obj', 'Conexões', 'OBJ'],
+];
+const NOME_TIPO = { luva: 'Luva', joelho: 'Joelho', te: 'Tê', cruzeta: 'Cruzeta', tampao: 'Tampão', valvula: 'Válvula', bomba: 'Bomba', medidor: 'Medidor', outro: 'Peça' };
+const TAMANHO_MAXIMO = 300 * 1024 * 1024;
 let atual = null; // Biblioteca carregada
 
-// ---------------------------------------------------------------- escolha do arquivo
+// ---------------------------------------------------------------- escolha dos arquivos
 const area = $('area-envio');
-$('arquivo').addEventListener('change', (e) => e.target.files[0] && abrir(e.target.files[0]));
+$('arquivo').addEventListener('change', (e) => e.target.files.length && abrir([...e.target.files]));
 ['dragenter', 'dragover'].forEach((ev) => area.addEventListener(ev, (e) => { e.preventDefault(); area.classList.add('arrastando'); }));
 ['dragleave', 'drop'].forEach((ev) => area.addEventListener(ev, (e) => { e.preventDefault(); area.classList.remove('arrastando'); }));
-area.addEventListener('drop', (e) => e.dataTransfer.files[0] && abrir(e.dataTransfer.files[0]));
-$('aceitos').textContent = ENTRADA.map((e) => e.toUpperCase()).join(', ');
+area.addEventListener('drop', (e) => e.dataTransfer.files.length && abrir([...e.dataTransfer.files]));
+$('aceitos').textContent = 'Formatos: ' + ACEITOS.map((e) => e.toUpperCase()).join(', ');
 
-for (const nome of AMOSTRAS) {
+async function abrirAmostra(nome) {
+  document.getElementById('converter').scrollIntoView({ behavior: 'smooth' });
+  estado($('estado-envio'), `Baixando o exemplo ${nome}…`);
+  const r = await fetch(new URL(`amostras/${nome}`, AQUI));
+  abrir([new File([await r.blob()], nome)]);
+}
+for (const [nome, titulo, formato] of AMOSTRAS) {
   const b = document.createElement('button');
   b.type = 'button';
-  b.textContent = nome.split('.').pop().toUpperCase();
   b.title = nome;
-  b.addEventListener('click', async () => {
-    estado($('estado-envio'), `Baixando a amostra ${nome}…`);
-    const r = await fetch(new URL(`amostras/${nome}`, AQUI));
-    abrir(new File([await r.blob()], nome));
-  });
+  b.innerHTML = `${titulo} <small>(${formato})</small>`;
+  b.addEventListener('click', () => abrirAmostra(nome));
   $('lista-amostras').append(b);
 }
+document.querySelectorAll('[data-amostra]').forEach((b) => b.addEventListener('click', () => abrirAmostra(b.dataset.amostra)));
 
 function estado(el, texto, tipo = '') {
   el.textContent = texto;
@@ -39,20 +48,22 @@ function estado(el, texto, tipo = '') {
 
 const espera = () => new Promise((r) => setTimeout(r, 30)); // deixa a tela atualizar antes do trabalho pesado
 
-async function abrir(arquivo) {
-  if (arquivo.size > TAMANHO_MAXIMO) return estado($('estado-envio'), 'Arquivo maior que 200 MB.', 'erro');
-  const ext = arquivo.name.split('.').pop().toLowerCase();
-  if (!ENTRADA.includes(ext)) return estado($('estado-envio'), `Formato .${ext} não suportado. Aceitos: ${ENTRADA.join(', ')}`, 'erro');
-  estado($('estado-envio'), ['ifc', 'step', 'stp', 'iges', 'igs', 'brep'].includes(ext)
-    ? `Lendo ${arquivo.name}… (na primeira vez o leitor ${ext.toUpperCase()} é baixado, pode levar alguns segundos)`
-    : `Lendo ${arquivo.name}…`);
+async function abrir(arquivos) {
+  const total = arquivos.reduce((s, a) => s + a.size, 0);
+  if (total > TAMANHO_MAXIMO) return estado($('estado-envio'), 'Arquivos somam mais de 300 MB.', 'erro');
+  const validos = arquivos.filter((a) => ACEITOS.includes(a.name.split('.').pop().toLowerCase()));
+  if (!validos.length) return estado($('estado-envio'), `Nenhum arquivo de formato aceito. Aceitos: ${ACEITOS.join(', ')}`, 'erro');
+  const titulo = validos.length === 1 ? validos[0].name : `${validos.length} arquivos`;
+  estado($('estado-envio'), `Lendo ${titulo}… (na primeira leitura de IFC ou STEP o navegador baixa o leitor do formato)`);
   $('passo-previa').classList.add('oculto');
   $('passo-conversao').classList.add('oculto');
   await espera();
   try {
-    atual = await ler(new Uint8Array(await arquivo.arrayBuffer()), arquivo.name,
-      { unidade: $('unidade').value, qualidade: $('qualidade').value });
-    estado($('estado-envio'), `${arquivo.name} lido com sucesso.`, 'ok');
+    const dados = await Promise.all(validos.map(async (a) => ({ nome: a.name, bytes: new Uint8Array(await a.arrayBuffer()) })));
+    atual = await lerVarios(dados, { unidade: $('unidade').value, qualidade: $('qualidade').value },
+      (texto) => estado($('estado-envio'), texto));
+    if (validos.length > 1 && atual.nome === 'biblioteca') atual.nome = 'biblioteca_convertida';
+    estado($('estado-envio'), `${titulo}: ${atual.pecas.length} peça(s) lida(s).`, 'ok');
     const r = atual.resumo();
     mostrarResumo(r);
     mostrarPrevia(r.pecas);
@@ -127,7 +138,9 @@ function ajustarTamanho() {
   camera.updateProjectionMatrix();
 }
 new ResizeObserver(ajustarTamanho).observe($('visualizador'));
-renderizador.setAnimationLoop(() => { controles.update(); renderizador.render(cena, camera); });
+// só desenha enquanto a prévia está visível na tela (economiza processador e bateria)
+const desenhar = () => { controles.update(); renderizador.render(cena, camera); };
+new IntersectionObserver(([e]) => renderizador.setAnimationLoop(e.isIntersecting ? desenhar : null)).observe($('visualizador'));
 
 function mostrarPrevia(resumoPecas) {
   if (modelo) { cena.remove(modelo); modelo.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.(); }); }
@@ -158,7 +171,9 @@ function mostrarPrevia(resumoPecas) {
   const centro = caixa.getCenter(new THREE.Vector3()), raio = caixa.getSize(new THREE.Vector3()).length() / 2 || 1;
   camera.near = raio / 100;
   camera.far = raio * 100;
-  camera.position.copy(centro).add(new THREE.Vector3(raio * 1.2, raio * 1.0, raio * 1.6));
+  // distância para o modelo ocupar quase toda a tela
+  const distancia = (raio / Math.sin((camera.fov * Math.PI) / 360)) * 0.82;
+  camera.position.copy(centro).add(new THREE.Vector3(1.2, 1.0, 1.6).normalize().multiplyScalar(distancia));
   camera.updateProjectionMatrix();
   controles.target.copy(centro);
 }

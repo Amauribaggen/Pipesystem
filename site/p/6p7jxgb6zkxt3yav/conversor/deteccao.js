@@ -22,11 +22,53 @@ function circulo(pontos, normal) {
   return { centro: c, raio };
 }
 
+function temAlgoAlem(vertices, centro, normal, raio) {
+  for (let i = 0; i < vertices.length; i += 3) {
+    const r = [vertices[i] - centro[0], vertices[i + 1] - centro[1], vertices[i + 2] - centro[2]];
+    const alem = dot(r, normal);
+    if (alem <= raio * 0.02) continue;
+    const lateral = norma([r[0] - alem * normal[0], r[1] - alem * normal[1], r[2] - alem * normal[2]]);
+    if (lateral < raio * 0.98) return true;
+  }
+  return false;
+}
+
 export function detectar(peca) {
   const { vertices, faces } = soldar(peca.vertices, peca.faces);
   if (faces.length < 12) return [];
+  // uma malha pode ter vários corpos soltos (STL/PLY juntam todas as peças): cada corpo é analisado sozinho
+  const corpos = separarCorpos(vertices, faces);
+  if (corpos.length > 1) return corpos.flatMap((c) => detectarMalha(c.vertices, c.faces));
+  return detectarMalha(vertices, faces);
+}
+
+function separarCorpos(vertices, faces) {
+  const pai = Int32Array.from({ length: vertices.length / 3 }, (_, i) => i);
+  const raiz = (i) => { while (pai[i] !== i) { pai[i] = pai[pai[i]]; i = pai[i]; } return i; };
+  for (let k = 0; k < faces.length; k += 3) {
+    const a = raiz(faces[k]);
+    for (const v of [faces[k + 1], faces[k + 2]]) { const b = raiz(v); if (a !== b) pai[b] = a; }
+  }
+  const grupos = new Map();
+  for (let k = 0; k < faces.length; k += 3) {
+    const r = raiz(faces[k]);
+    (grupos.get(r) || grupos.set(r, []).get(r)).push(faces[k], faces[k + 1], faces[k + 2]);
+  }
+  return [...grupos.values()].map((f) => {
+    const mapa = new Map(), v = [];
+    const nf = f.map((i) => {
+      if (!mapa.has(i)) { mapa.set(i, v.length / 3); v.push(vertices[3 * i], vertices[3 * i + 1], vertices[3 * i + 2]); }
+      return mapa.get(i);
+    });
+    return { vertices: Float64Array.from(v), faces: Uint32Array.from(nf) };
+  });
+}
+
+function detectarMalha(vertices, faces) {
+  if (faces.length < 12) return [];
   const info = analisar(vertices, faces);
-  const [mn, mx] = peca.caixa();
+  const mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity];
+  for (let i = 0; i < vertices.length; i += 3) for (let k = 0; k < 3; k++) { mn[k] = Math.min(mn[k], vertices[i + k]); mx[k] = Math.max(mx[k], vertices[i + k]); }
   const tamanho = norma(sub(mx, mn)) || 1;
 
   const coroas = [], discos = [];
@@ -41,6 +83,9 @@ export function detectar(peca) {
     circs.sort((a, b) => a.raio - b.raio);
     const maior = circs[circs.length - 1];
     const internos = circs.slice(0, -1).filter((c) => norma(sub(c.centro, maior.centro)) < maior.raio * 0.05);
+    // a boca fica na ponta da peça: nada da peça pode estar além da face, perto do eixo
+    // (descarta, por exemplo, o verso de um flange, onde o corpo da válvula continua)
+    if (temAlgoAlem(vertices, maior.centro, fac.normal, maior.raio)) continue;
     if (internos.length) {
       const c = internos[internos.length - 1];
       coroas.push(new Conector(c.centro, fac.normal, 2 * c.raio));

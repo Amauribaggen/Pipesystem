@@ -6,6 +6,8 @@
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Conversor de bibliotecas BIM/CAD | PipeSystem</title>
+  <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/space-grotesk-700-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/p/6p7jxgb6zkxt3yav/style.css">
   <script type="importmap">
     { "imports": {
@@ -18,81 +20,303 @@
 </head>
 <body>
   <header class="topo">
-    <div class="container">
-      <a class="logo" href="/">Pipe<span>System</span></a>
-      <span class="titulo-topo">Conversor de bibliotecas BIM/CAD</span>
-      <span class="selo-prototipo">versão de testes</span>
+    <div class="container topo__linha">
+      <a class="logo" href="/" aria-label="PipeSystem - página inicial">
+        <svg viewBox="0 0 300 86" aria-hidden="true"><path d="M26 6c9 12 16 21 16 30a16 16 0 0 1-32 0c0-9 7-18 16-30z" fill="#1fb6c9"/><path d="M16 38c4 3 8 3 10 0s6-3 10 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><text x="56" y="40" textLength="230" lengthAdjust="spacingAndGlyphs" font-family="Montserrat, 'Arial Black', sans-serif" font-weight="800" font-size="28" fill="#fff">PIPESYSTEM</text><rect x="56" y="50" width="236" height="6" rx="3" fill="#1fb6c9"/><rect x="128" y="47" width="6" height="12" rx="1.5" fill="#0a2240" stroke="#7ee7f2" stroke-width="1.5"/><rect x="212" y="47" width="6" height="12" rx="1.5" fill="#0a2240" stroke="#7ee7f2" stroke-width="1.5"/><path d="M286 46l8 7-8 7" fill="none" stroke="#f2a03d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="57" y="80" textLength="235" lengthAdjust="spacing" font-family="Montserrat, Arial, sans-serif" font-weight="500" font-size="14" fill="#f2a03d">conduzindo soluções</text></svg>
+      </a>
+      <nav class="menu" aria-label="Seções">
+        <a href="#como-funciona">Como funciona</a>
+        <a href="#video">Vídeo</a>
+        <a href="#exemplos">Exemplos</a>
+        <a href="#revit">Revit</a>
+        <a href="#duvidas">Dúvidas</a>
+        <a class="menu__cta" href="#converter">Converter</a>
+      </nav>
     </div>
   </header>
 
-  <main class="container">
-    <section class="intro">
-      <h1>Converta a biblioteca do fabricante para o formato do seu software</h1>
-      <p>Envie o arquivo que você baixou do fabricante, confira a prévia e baixe no formato que você usa.
-        <strong>A conversão acontece no seu computador: o arquivo não é enviado para nenhum servidor.</strong></p>
-    </section>
-
-    <!-- Passo 1 -->
-    <section class="cartao" id="passo-envio">
-      <h2><span class="num">1</span> Escolher o arquivo</h2>
-      <label class="area-envio" id="area-envio">
-        <input type="file" id="arquivo" hidden>
-        <strong>Arraste o arquivo aqui</strong> ou clique para escolher
-        <small id="aceitos">IFC, STEP, IGES, DXF, OBJ, STL, GLB, PLY</small>
-      </label>
-      <div class="opcoes">
-        <label>Unidade (para OBJ, STL e DXF sem unidade)
-          <select id="unidade">
-            <option value="mm" selected>milímetros</option>
-            <option value="cm">centímetros</option>
-            <option value="m">metros</option>
-            <option value="pol">polegadas</option>
-          </select>
-        </label>
-        <label>Qualidade da malha (para STEP/IGES)
-          <select id="qualidade">
-            <option value="baixa">baixa (arquivo leve)</option>
-            <option value="media" selected>média</option>
-            <option value="alta">alta (mais detalhes)</option>
-          </select>
-        </label>
+  <!-- ===================================================== HERO -->
+  <section class="hero">
+    <div class="container hero__grade">
+      <div>
+        <span class="selo">Conversor BIM/CAD · versão de testes</span>
+        <h1>A biblioteca do fabricante, no formato do <em>seu</em> software</h1>
+        <p class="hero__texto">Baixou famílias, blocos ou modelos 3D em um formato que você não usa? Converta conexões,
+          tubos, válvulas e equipamentos para IFC, DXF, OBJ, STL, glTF ou para o Revit, com geometria, dados do
+          fabricante e conectores de tubulação.</p>
+        <div class="hero__acoes">
+          <a class="botao" href="#converter">Converter agora</a>
+          <a class="botao botao--claro" href="#video">▶ Ver como funciona</a>
+        </div>
+        <ul class="hero__garantias">
+          <li><b>100% no seu navegador:</b> o arquivo não sai do seu computador</li>
+          <li><b>Biblioteca inteira</b> de uma vez, com vários arquivos ou um .zip</li>
+          <li><b>Conectores de tubo</b> e famílias com vários diâmetros para o Revit</li>
+        </ul>
       </div>
-      <p class="amostras">Sem arquivo à mão? Teste com uma amostra (conexões PPR DN20, 25 e 32):
-        <span id="lista-amostras"></span>
-      </p>
-      <p class="estado" id="estado-envio" role="status"></p>
-    </section>
+      <figure class="hero__figura">
+        <img src="/p/6p7jxgb6zkxt3yav/img/previa-conexoes.webp" width="720" height="460" alt="Prévia 3D de conexões PPR em três diâmetros com os conectores marcados por setas laranja">
+        <figcaption>Prévia de uma biblioteca de conexões PPR: as setas laranja são os conectores encontrados.</figcaption>
+      </figure>
+    </div>
+  </section>
 
-    <!-- Passo 2 -->
-    <section class="cartao oculto" id="passo-previa">
-      <h2><span class="num">2</span> Conferir a biblioteca</h2>
-      <p class="resumo" id="resumo"></p>
-      <ul class="avisos" id="avisos"></ul>
-      <div class="familias oculto" id="familias"></div>
-      <div class="previa-grade">
-        <div class="visualizador" id="visualizador"><span class="dica">Arraste para girar, role para aproximar · setas laranja = conectores</span></div>
-        <div class="pecas" id="pecas"></div>
+  <main>
+    <!-- ===================================================== COMO FUNCIONA -->
+    <section class="secao" id="como-funciona">
+      <div class="container">
+        <h2 class="secao__titulo">Como funciona</h2>
+        <p class="secao__sub">Três passos, sem instalar nada e sem cadastro.</p>
+        <ol class="passos">
+          <li>
+            <span class="passos__icone" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M10 6h20l8 8v28H10z" fill="#e7f8fa" stroke="#0e8fa1" stroke-width="2.5" stroke-linejoin="round"/><path d="M30 6v8h8" fill="none" stroke="#0e8fa1" stroke-width="2.5" stroke-linejoin="round"/><path d="M24 34V20m-6 6 6-6 6 6" fill="none" stroke="#f2a03d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <h3>1. Escolha os arquivos</h3>
+            <p>Arraste o que você baixou do fabricante: um arquivo, vários, ou o <b>.zip da biblioteca inteira</b>.
+              Aceita IFC, STEP, IGES, DXF, OBJ, STL, glTF e PLY.</p>
+          </li>
+          <li>
+            <span class="passos__icone" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 6 40 15v18L24 42 8 33V15z" fill="#e7f8fa" stroke="#0e8fa1" stroke-width="2.5" stroke-linejoin="round"/><path d="M8 15l16 9 16-9M24 24v18" fill="none" stroke="#0e8fa1" stroke-width="2.5" stroke-linejoin="round"/><path d="M34 30l8 4" stroke="#f2a03d" stroke-width="3" stroke-linecap="round"/></svg></span>
+            <h3>2. Confira a prévia</h3>
+            <p>Gire o modelo 3D, veja os dados de cada peça (fabricante, código, material) e os
+              <b>conectores</b> marcados em laranja.</p>
+          </li>
+          <li>
+            <span class="passos__icone" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="8" y="30" width="32" height="10" rx="3" fill="#e7f8fa" stroke="#0e8fa1" stroke-width="2.5"/><path d="M24 8v18m-7-7 7 7 7-7" fill="none" stroke="#f2a03d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <h3>3. Baixe no seu formato</h3>
+            <p>Escolha o formato do seu software e baixe um .zip com o arquivo convertido e uma planilha
+              com os dados das peças.</p>
+          </li>
+        </ol>
       </div>
     </section>
 
-    <!-- Passo 3 -->
-    <section class="cartao oculto" id="passo-conversao">
-      <h2><span class="num">3</span> Escolher o formato e baixar</h2>
-      <div class="formatos" id="formatos"></div>
-      <button class="botao" id="baixar" disabled>Converter e baixar</button>
-      <p class="estado" id="estado-conversao" role="status"></p>
-      <p class="nota">Você recebe um .zip com o arquivo convertido, um <code>propriedades.json</code> com todos os dados das peças e um LEIA-ME.</p>
-      <div class="conector">
-        <strong>Usa Revit?</strong> Baixe no formato <em>Pacote neutro</em> e importe com o conector gratuito:
-        cada peça vira uma família (.rfa) com geometria, parâmetros e conectores de tubo, criada dentro do seu
-        próprio Revit (2023 a 2026). Peças iguais em vários diâmetros viram uma única família que muda de tamanho.
-        <a class="botao botao--contorno" href="/p/6p7jxgb6zkxt3yav/downloads/ConversorBIM-Revit.zip" download>Baixar conector para Revit</a>
+    <!-- ===================================================== VÍDEO -->
+    <section class="secao secao--escura" id="video">
+      <div class="container video__grade">
+        <div>
+          <h2 class="secao__titulo">Veja em 1 minuto</h2>
+          <p>O vídeo mostra uma biblioteca de fabricante com 13 arquivos (conexões e válvulas) sendo aberta de uma vez,
+            a conferência na prévia 3D e o download no formato escolhido.</p>
+          <ul class="lista-check">
+            <li>Abrir o .zip da biblioteca inteira</li>
+            <li>Conferir peças, dados e conectores</li>
+            <li>Baixar para o Revit (pacote neutro), IFC ou DXF</li>
+          </ul>
+        </div>
+        <video class="video" controls preload="none" playsinline poster="/p/6p7jxgb6zkxt3yav/img/video-capa.webp" width="1280" height="720">
+          <source src="/p/6p7jxgb6zkxt3yav/video/como-usar.mp4" type="video/mp4">
+          Seu navegador não reproduz vídeo. <a href="/p/6p7jxgb6zkxt3yav/video/como-usar.mp4">Baixe o vídeo</a>.
+        </video>
+      </div>
+    </section>
+
+    <!-- ===================================================== CONVERSOR -->
+    <section class="secao secao--alt" id="converter">
+      <div class="container">
+        <h2 class="secao__titulo">Converter</h2>
+        <p class="secao__sub">Tudo acontece no seu navegador. Nada é enviado a servidores.</p>
+
+        <div class="cartao" id="passo-envio">
+          <h3 class="cartao__titulo"><span class="num">1</span> Escolher os arquivos</h3>
+          <label class="area-envio" id="area-envio">
+            <input type="file" id="arquivo" multiple hidden>
+            <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 34h-2a8 8 0 0 1-1-16 11 11 0 0 1 21-3 8 8 0 0 1 4 15h-2" fill="none" stroke="#0e8fa1" stroke-width="2.5" stroke-linecap="round"/><path d="M24 40V22m-6 6 6-6 6 6" fill="none" stroke="#f2a03d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <strong>Arraste os arquivos aqui</strong>
+            <span>ou clique para escolher · pode ser um arquivo, vários ou o <b>.zip da biblioteca inteira</b></span>
+            <small id="aceitos"></small>
+          </label>
+          <div class="opcoes">
+            <label>Unidade (para OBJ, STL e DXF sem unidade)
+              <select id="unidade">
+                <option value="mm" selected>milímetros</option>
+                <option value="cm">centímetros</option>
+                <option value="m">metros</option>
+                <option value="pol">polegadas</option>
+              </select>
+            </label>
+            <label>Qualidade da malha (para STEP/IGES)
+              <select id="qualidade">
+                <option value="baixa">baixa (arquivo leve)</option>
+                <option value="media" selected>média</option>
+                <option value="alta">alta (mais detalhes)</option>
+              </select>
+            </label>
+          </div>
+          <div class="amostras">Sem arquivo à mão? Teste com um exemplo:
+            <div class="amostras__lista" id="lista-amostras"></div>
+          </div>
+          <p class="estado" id="estado-envio" role="status"></p>
+        </div>
+
+        <div class="cartao oculto" id="passo-previa">
+          <h3 class="cartao__titulo"><span class="num">2</span> Conferir a biblioteca</h3>
+          <p class="resumo" id="resumo"></p>
+          <ul class="avisos" id="avisos"></ul>
+          <div class="familias oculto" id="familias"></div>
+          <div class="previa-grade">
+            <div class="visualizador" id="visualizador"><span class="dica">Arraste para girar · role para aproximar · setas laranja = conectores</span></div>
+            <div class="pecas" id="pecas"></div>
+          </div>
+        </div>
+
+        <div class="cartao oculto" id="passo-conversao">
+          <h3 class="cartao__titulo"><span class="num">3</span> Escolher o formato e baixar</h3>
+          <div class="formatos" id="formatos"></div>
+          <button class="botao" id="baixar" disabled>Converter e baixar</button>
+          <p class="estado" id="estado-conversao" role="status"></p>
+          <p class="nota">Você recebe um .zip com o arquivo convertido, um <code>propriedades.json</code> com todos os dados das peças e um LEIA-ME.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== EXEMPLOS -->
+    <section class="secao" id="exemplos">
+      <div class="container">
+        <h2 class="secao__titulo">Exemplos práticos</h2>
+        <p class="secao__sub">Situações comuns no dia a dia de projeto. Clique em “Testar” para abrir o exemplo no conversor.</p>
+        <div class="exemplos">
+          <article class="exemplo">
+            <img src="/p/6p7jxgb6zkxt3yav/img/exemplo-conexoes.webp" width="640" height="400" alt="Tês, luvas e joelhos PPR em DN20, DN25 e DN32" loading="lazy">
+            <div class="exemplo__corpo">
+              <span class="exemplo__rotulo">IFC → Revit</span>
+              <h3>Conexões em vários diâmetros viram uma família só</h3>
+              <p>O fabricante entrega tês, luvas e joelhos DN20, DN25 e DN32 como peças separadas. No Revit, cada tipo
+                vira <b>uma única família de conexão</b> que muda de tamanho sozinha ao ligar no tubo.</p>
+              <button class="botao botao--contorno" data-amostra="conexoes_ppr.ifc">Testar este exemplo</button>
+            </div>
+          </article>
+          <article class="exemplo">
+            <img src="/p/6p7jxgb6zkxt3yav/img/exemplo-valvulas.webp" width="640" height="400" alt="Registros de esfera e válvula gaveta flangeada" loading="lazy">
+            <div class="exemplo__corpo">
+              <span class="exemplo__rotulo">STEP → IFC / Revit</span>
+              <h3>Válvulas também: registro de esfera e gaveta flangeada</h3>
+              <p>Arquivos STEP de válvulas (o formato mais comum na indústria) viram IFC ou famílias de
+                <b>acessório de tubulação</b> no Revit. As bocas são encontradas até em válvulas com flange e furos de parafuso.</p>
+              <button class="botao botao--contorno" data-amostra="valvulas.step">Testar este exemplo</button>
+            </div>
+          </article>
+          <article class="exemplo">
+            <img src="/p/6p7jxgb6zkxt3yav/img/exemplo-biblioteca.webp" width="640" height="400" alt="Lista de 13 peças lidas de um arquivo .zip" loading="lazy">
+            <div class="exemplo__corpo">
+              <span class="exemplo__rotulo">.zip com 13 arquivos</span>
+              <h3>A biblioteca inteira de uma vez</h3>
+              <p>Muitos fabricantes distribuem um arquivo por item dentro de um .zip. Solte o .zip inteiro: as peças são
+                lidas juntas, os nomes dos arquivos viram nomes das peças e os tamanhos são agrupados.</p>
+              <button class="botao botao--contorno" data-amostra="biblioteca_fabricante_exemplo.zip">Testar este exemplo</button>
+            </div>
+          </article>
+          <article class="exemplo">
+            <img src="/p/6p7jxgb6zkxt3yav/img/exemplo-dados.webp" width="640" height="400" alt="Dados do fabricante de uma peça: código, material, diâmetro" loading="lazy">
+            <div class="exemplo__corpo">
+              <span class="exemplo__rotulo">DXF → AutoCAD / BricsCAD</span>
+              <h3>Blocos com os dados do fabricante</h3>
+              <p>Para quem projeta em CAD: cada peça vira um <b>bloco</b> com atributos (fabricante, código, material,
+                diâmetro), prontos para extrair em tabela de materiais.</p>
+              <button class="botao botao--contorno" data-amostra="conexoes_ppr.dxf">Testar este exemplo</button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== QUAL FORMATO -->
+    <section class="secao secao--alt" id="formatos-guia">
+      <div class="container">
+        <h2 class="secao__titulo">Qual formato escolher?</h2>
+        <div class="tabela-rolagem">
+          <table class="tabela">
+            <thead><tr><th>Você usa</th><th>Baixe em</th><th>O que você recebe</th></tr></thead>
+            <tbody>
+              <tr><td><b>Revit</b> (2023 a 2026)</td><td>Pacote neutro + conector gratuito</td><td>Famílias .rfa nativas com parâmetros, conectores de tubo e vários diâmetros</td></tr>
+              <tr><td>Revit (sem instalar nada)</td><td>IFC 4</td><td>Objetos com dados e portas de conexão (Inserir → Vincular/Abrir IFC)</td></tr>
+              <tr><td><b>ArchiCAD</b>, Tekla, Vectorworks, Allplan, BricsCAD BIM</td><td>IFC 4</td><td>Objetos BIM com propriedades e conectores</td></tr>
+              <tr><td><b>AutoCAD</b>, BricsCAD, ZWCAD, DraftSight, QCAD</td><td>DXF com blocos</td><td>Um bloco 3D por peça, com atributos do fabricante (em mm)</td></tr>
+              <tr><td><b>SketchUp</b>, Rhino, Blender, 3ds Max</td><td>OBJ</td><td>Um objeto por peça (em mm)</td></tr>
+              <tr><td>SolidWorks, Inventor, impressão 3D</td><td>STL</td><td>Malha única (em mm)</td></tr>
+              <tr><td>Twinmotion, Unreal, Enscape, visualizadores web</td><td>glTF/GLB</td><td>Modelo leve com dados das peças</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== REVIT -->
+    <section class="secao" id="revit">
+      <div class="container revit__grade">
+        <div>
+          <h2 class="secao__titulo">Revit: passo a passo</h2>
+          <ol class="passo-a-passo">
+            <li><b>Instale o conector gratuito</b> (uma vez só): baixe o .zip abaixo, extraia, clique com o botão direito em
+              <code>instalar.ps1</code> e escolha “Executar com o PowerShell”. Funciona no Revit 2023, 2024, 2025 e 2026.</li>
+            <li><b>Converta aqui</b> a biblioteca do fabricante escolhendo o formato <b>Pacote neutro</b> e baixe o .zip.</li>
+            <li>No Revit, abra seu projeto e clique em <b>Conversor BIM → Importar biblioteca</b>. Escolha o .zip baixado.</li>
+            <li>As famílias (.rfa) são criadas numa pasta ao lado do .zip e carregadas no projeto, já com
+              <b>conectores de tubo</b>, categoria certa (conexão, acessório, equipamento) e dados do fabricante.</li>
+            <li>Para o traçado automático, adicione as famílias de conexão em <b>Preferências de roteamento</b> do tipo de tubo.</li>
+          </ol>
+          <a class="botao" href="/p/6p7jxgb6zkxt3yav/downloads/ConversorBIM-Revit.zip" download>Baixar conector para Revit</a>
+        </div>
+        <aside class="revit__quadro">
+          <h3>O que o Revit recebe</h3>
+          <ul class="lista-check">
+            <li>Uma família .rfa por peça, ou uma família para vários diâmetros</li>
+            <li>Conectores de tubo com o diâmetro certo</li>
+            <li>Tipo de peça preenchido: joelho, tê, luva, válvula…</li>
+            <li>Fabricante, código, material e descrição como parâmetros</li>
+            <li>Código e descrição que mudam com o diâmetro</li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ===================================================== DÚVIDAS -->
+    <section class="secao secao--alt" id="duvidas">
+      <div class="container container--estreito">
+        <h2 class="secao__titulo">Dúvidas frequentes</h2>
+        <details open>
+          <summary>Funciona só com conexões e tubos, ou com qualquer peça, como válvulas?</summary>
+          <p>Com qualquer peça 3D: conexões, tubos, válvulas, registros, bombas, louças, equipamentos e suportes.
+            A geometria e os dados do fabricante são convertidos em todos os casos.</p>
+          <p>Os <b>conectores de tubulação</b> são encontrados automaticamente nas bocas com encaixe ou flange (conexões,
+            registros, válvulas). Em equipamentos complexos (bombas, aquecedores), confira as setas na prévia; se o
+            arquivo do fabricante for IFC com portas de conexão, elas são usadas como vieram.</p>
+        </details>
+        <details>
+          <summary>Preciso converter item por item ou posso mandar a biblioteca inteira?</summary>
+          <p>Pode mandar a biblioteca inteira: selecione vários arquivos de uma vez ou solte o <b>.zip</b> que o fabricante
+            disponibiliza (com subpastas). Tudo vira uma biblioteca só e sai em um único download.</p>
+        </details>
+        <details>
+          <summary>Meus arquivos são enviados para algum servidor?</summary>
+          <p>Não. A conversão roda no seu navegador; o arquivo não sai do seu computador. Por isso a primeira leitura
+            de um IFC ou STEP leva alguns segundos: o navegador baixa o leitor do formato uma vez.</p>
+        </details>
+        <details>
+          <summary>E arquivos do Revit (.rfa)?</summary>
+          <p>O formato .rfa é fechado: só o próprio Revit consegue lê-lo. Se você não usa Revit, baixe do fabricante a
+            versão IFC, STEP ou DXF, que a maioria também oferece. Para <b>gerar</b> .rfa, use o conector gratuito.</p>
+        </details>
+        <details>
+          <summary>As famílias do Revit ficam paramétricas?</summary>
+          <p>Os tamanhos sim: peças iguais em vários diâmetros viram uma família que muda de tamanho (geometria,
+            conectores, código e descrição). Fórmulas internas do fabricante, como espessuras que variam por regra,
+            não vêm junto: cada diâmetro usa a forma exata do arquivo original.</p>
+        </details>
+        <details>
+          <summary>Posso usar as bibliotecas convertidas livremente?</summary>
+          <p>A conversão é para o seu uso em projeto. Respeite os termos de uso de cada fabricante, que em geral
+            proíbem redistribuir os arquivos.</p>
+        </details>
       </div>
     </section>
   </main>
 
-  <footer class="rodape container">Versão de testes. Os arquivos são processados no seu navegador e não são enviados nem guardados.
-    Respeite os termos de uso das bibliotecas de cada fabricante.</footer>
+  <footer class="rodape">
+    <div class="container">
+      <p><b>Conversor BIM/CAD PipeSystem</b> · versão de testes. Arquivos processados no seu navegador, sem envio nem armazenamento.</p>
+      <p><a href="/">Voltar ao portal PipeSystem</a></p>
+    </div>
+  </footer>
 
   <script type="module" src="/p/6p7jxgb6zkxt3yav/app.js"></script>
 </body>
