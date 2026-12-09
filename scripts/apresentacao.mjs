@@ -1,6 +1,6 @@
 // Folder de apresentação do portal (para patrocinadores e divulgação): /apresentacao
 // Conta os números direto dos dados do site, monta o folder em HTML (estudos/apresentacao/folder.html),
-// imprime o PDF com o Chrome sem janela (site/apresentacao/PipeSystem-apresentacao.pdf, até 5 páginas A4)
+// imprime o PDF com o Chrome sem janela (site/apresentacao/PipeSystem-apresentacao.pdf, 9 páginas A4, com capturas do site)
 // e grava a página de download (site/apresentacao.html), fora do Google (noindex e fora do sitemap).
 // Uso: node scripts/apresentacao.mjs   (depois: npm run build e publicar)
 // Revisão a cada 20 dias pela tarefa agendada "pipesystem-folder-apresentacao".
@@ -54,21 +54,67 @@ const f = n => n.toLocaleString('pt-BR');
 const logo = (txt, sub = '#f2a03d') => `<svg viewBox="0 0 300 86" aria-label="PipeSystem"><path d="M26 6c9 12 16 21 16 30a16 16 0 0 1-32 0c0-9 7-18 16-30z" fill="#1fb6c9"/><path d="M16 38c4 3 8 3 10 0s6-3 10 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><text x="56" y="40" textLength="230" lengthAdjust="spacingAndGlyphs" font-family="Montserrat, 'Arial Black', sans-serif" font-weight="800" font-size="28" fill="${txt}">PIPESYSTEM</text><rect x="56" y="50" width="236" height="6" rx="3" fill="#1fb6c9"/><rect x="128" y="47" width="6" height="12" rx="1.5" fill="#0a2240" stroke="#7ee7f2" stroke-width="1.5"/><rect x="212" y="47" width="6" height="12" rx="1.5" fill="#0a2240" stroke="#7ee7f2" stroke-width="1.5"/><path d="M286 46l8 7-8 7" fill="none" stroke="#f2a03d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="57" y="80" textLength="235" lengthAdjust="spacing" font-family="Montserrat, Arial, sans-serif" font-weight="500" font-size="14" fill="${sub}">conduzindo soluções</text></svg>`;
 
 const fontes = pathToFileURL(join(src, 'fonts')).href;
-const img = pathToFileURL(join(src, 'img')).href;
-const rodape = (n) => `<footer class="rod"><span>PipeSystem · Apresentação do portal · atualizada em ${DATA}</span><span>${n} / 5</span></footer>`;
 
-const secoes = [
-  ['Produtos e fichas técnicas', `${f(N.fichas)} fichas de tubos (${cat('Tubos')}), conexões (${cat('Conexões')}), válvulas (${cat('Válvulas')}), acessórios (${cat('Acessórios')}), equipamentos (${cat('Equipamentos')}) e ferramentas (${cat('Ferramentas')}), com fotos, tipos, como escolher, normas e a lista de ${f(N.fabricantes)} fabricantes.`],
-  ['Sistemas hidráulicos', `${N.sistemas} sistemas de aplicação (água fria e quente, esgoto, pluvial, incêndio, gás, industrial e mais), com esquema de funcionamento, normas e produtos envolvidos.`],
-  ['Dimensionamento e calculadoras', `${N.calculadoras} calculadoras em ${N.areasCalc} áreas, baseadas nas normas NBR (5626, 8160, 10844, 15526, 13714 e outras), e o Dimensionamento Inteligente: descreva o prédio e receba a lista de materiais com quantidades, em corte e em 3D.`],
-  ['Guias práticos', `${N.guias} guias passo a passo de instalação, teste e manutenção, ${N.comparativos} comparativos de materiais, ${N.videos} vídeos dos fabricantes, checklists de obra, patologias com solução e a tabela de resistência química.`],
-  ['Normas, glossário e BIM/CAD', `${N.normas} normas técnicas resumidas (ABNT, NFPA, ASME e outras), ${N.glossario} termos no glossário e ${N.bim} bibliotecas BIM e CAD dos fabricantes.`],
-  ['PipeSystem Pro', 'Aplicativo gratuito para celular: calculadoras, normas, tabelas, checklists, diário de obra, nível digital e preços SINAPI, até sem internet.'],
-  ['E-book de formação', '“Hidráulica Predial na Prática”: 53 páginas, 12 módulos e 50 questões com gabarito para encanadores e técnicos. R$ 56,25 no PIX.'],
-  ['Estatísticas e Radar', 'Painéis gratuitos com dados oficiais: importações de materiais hidráulicos, compras públicas federais (quem compra, quem vende e a que preço) e investimentos anunciados.'],
-  ['Notícias, vagas e cursos', `${f(N.noticias)} notícias do setor selecionadas toda semana, ${N.vagas} vagas e ${N.cursos} cursos e eventos atualizados aos domingos, além do calendário de feiras.`],
-  ['Cotações e fornecedores', 'Pedidos de cotação de materiais repassados aos fornecedores e guia de fornecedores por categoria de produto e por estado.'],
-];
+// Capturas das páginas do próprio site (estudos/apresentacao/capturas, fora do git).
+// Refeitas com "node scripts/apresentacao.mjs --capturas" (do site no ar) ou quando faltar alguma.
+const CAPTURAS = { cotacoes: '/cotacoes', ficha: '/materiais/valvulas', sistema: '/sistemas/incendio', dimensionamento: '/dimensionamento',
+  bim: '/bim-cad', guias: '/guias-praticos', ebook: '/ebook', estatisticas: '/estatisticas', importacoes: '/importacoes',
+  compras: '/compras-publicas', quimica: '/resistencia-quimica', noticias: '/noticias', feiras: '/feiras', anuncie: '/anuncie', assinaturas: '/assinaturas' };
+const dirCap = join(root, 'estudos', 'apresentacao', 'capturas');
+mkdirSync(dirCap, { recursive: true });
+const chrome = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(existsSync);
+if (!chrome) throw new Error('Chrome ou Edge não encontrado');
+const refazer = process.argv.includes('--capturas');
+for (const [n, url] of Object.entries(CAPTURAS)) {
+  const arq = join(dirCap, n + '.png');
+  // quimica: a página abre em branco no Chrome sem janela; captura feita à mão no navegador (1280 × 800)
+  if ((!refazer || n === 'quimica') && existsSync(arq)) continue;
+  execFileSync(chrome, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--window-size=1280,800', '--virtual-time-budget=8000',
+    `--screenshot=${arq}`, 'https://www.pipesystem.com.br' + url], { stdio: 'ignore', timeout: 90000 });
+}
+// JPEG leve para o PDF (o Chrome guardaria PNG e WebP sem compressão): capturas cortadas em 16:9 no topo
+const dirJpg = join(dirCap, 'jpg');
+mkdirSync(dirJpg, { recursive: true });
+const IMGS = ['materiais/ia-esfera-tripartida-explodida.webp', 'sistemas/ia-coletores-pex.webp', 'sistemas/ia-sprinkler-vga.webp', 'sistemas/ia-hidrante-abrigo.webp', 'sistemas/ia-central-agua-quente.webp', 'sistemas/ia-casa-bombas-incendio.webp', 'sistemas/ia-sala-compressores.webp', 'ebook/capa.jpg', 'divulgacao/pro-banner-4-telas.jpg'];
+const jobs = [...Object.keys(CAPTURAS).map(n => [join(dirCap, n + '.png'), join(dirJpg, n + '.jpg'), 1100, 1]),
+  ...IMGS.map(p => [join(src, 'img', p), join(dirJpg, p.replace(/[\/]/g, '-').replace(/\.\w+$/, '.jpg')), 900, 0])];
+execFileSync('python', ['-I', '-c', `
+import json, sys
+from PIL import Image
+for a, b, w, corta in json.loads(sys.argv[1]):
+    im = Image.open(a).convert('RGB')
+    if corta: im = im.crop((0, 0, im.width, round(im.width * 9 / 16)))
+    if im.width > w: im = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
+    im.save(b, 'JPEG', quality=80, optimize=True)
+`, JSON.stringify(jobs)], { stdio: 'inherit' });
+const cap = n => pathToFileURL(join(dirJpg, n + '.jpg')).href;
+const img = p => pathToFileURL(join(dirJpg, p.replace(/[\/]/g, '-').replace(/\.\w+$/, '.jpg'))).href;
+
+const rodape = (n) => `<footer class="rod"><span>PipeSystem · Apresentação do portal · atualizada em ${DATA}</span><span>${n} / ${TOTAL}</span></footer>`;
+const TOTAL = 9;
+const card = (t, d, extra = '') => `<div class="card"${extra}><h3>${t}</h3><p>${d}</p></div>`;
+const tela = (n, leg) => `<figure class="tela"><img src="${cap(n)}" alt=""><figcaption>${leg}</figcaption></figure>`;
+const topo = (eyebrow, h2, lead = '') => `<div class="barra"></div><span class="eyebrow">${eyebrow}</span><h2>${h2}</h2>${lead ? `<p class="lead">${lead}</p>` : ''}`;
+
+// números extras (Guias práticos, Literatura, setor)
+const stub = { document: { getElementById: () => null, querySelector: () => null, querySelectorAll: () => [], addEventListener() {} }, window: { addEventListener() {} }, addEventListener() {}, console };
+const avalia = (arq, expr) => vm.runInNewContext(readFileSync(join(src, arq), 'utf8') + ';' + expr, { ...stub });
+const scr = readFileSync(join(src, 'script.js'), 'utf8');
+const lista = n => vm.runInNewContext(scr.slice(scr.indexOf('const ' + n + ' ='), scr.indexOf('\n];', scr.indexOf('const ' + n + ' =')) + 3) + ';' + n);
+const gs = readFileSync(join(src, 'guias.js'), 'utf8');
+const home = readFileSync(join(src, 'index.html'), 'utf8');
+Object.assign(N, {
+  detalhes: avalia('detalhes.js', 'DETALHES.length'),
+  precos: avalia('precos.js', 'PRECOS.itens.length'),
+  quimica: avalia('resquimica.js', 'RQ_FLUIDOS.length'),
+  rqMateriais: avalia('resquimica.js', 'Object.keys(RQ_MATERIAIS).length'),
+  patologias: trecho('guias.js', 'const PATS', '\n];', 'PATS').length,
+  checklists: vm.runInNewContext(gs.slice(gs.indexOf('const CHECK_ENTREGA'), gs.indexOf('(() => {', gs.indexOf('const CHECKS'))) + ';CHECKS').length,
+  artigos: lista('ARTICLES').length, revistas: lista('MAGAZINES').length, livros: lista('LIVROS').length,
+  feiras: (home.match(/<article class="fair">/g) || []).length,
+  entidades: (home.match(/<li id="ent-/g) || []).length,
+});
+const areas = [...new Set(CALCS.map(c => c[2]))];
 
 const html = `<!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><title>PipeSystem — Apresentação do portal (${DATA})</title>
@@ -80,61 +126,90 @@ const html = `<!DOCTYPE html>
 :root { --ink: #0b1220; --graphite: #3a4556; --muted: #5f6b7a; --line: #e4e7ec; --bg: #f6f7f9; --teal: #1fb6c9; --teal-d: #0e7f8f; --teal-l: #8ff0f8; --accent: #f2a03d; }
 html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 body { font-family: Inter, system-ui, sans-serif; color: var(--graphite); font-size: 10.5pt; line-height: 1.5; }
-.pg { width: 210mm; height: 297mm; padding: 18mm 18mm 16mm; position: relative; overflow: hidden; page-break-after: always; background: #fff; }
+.pg { width: 210mm; height: 297mm; padding: 16mm 18mm 16mm; position: relative; overflow: hidden; page-break-after: always; background: #fff; }
 .pg:last-child { page-break-after: auto; }
 h1, h2, h3 { font-weight: 800; color: var(--ink); letter-spacing: -.03em; line-height: 1.08; }
-h2 { font-size: 24pt; margin-bottom: 4mm; }
-h3 { font-size: 11.5pt; letter-spacing: -.01em; margin-bottom: 1.2mm; }
-.eyebrow { font-size: 7.5pt; letter-spacing: .18em; font-weight: 700; text-transform: uppercase; color: var(--teal-d); margin-bottom: 3mm; display: block; }
-.lead { font-size: 12pt; color: var(--graphite); max-width: 160mm; margin-bottom: 7mm; }
+h2 { font-size: 22pt; margin-bottom: 3mm; }
+h3 { font-size: 11pt; letter-spacing: -.01em; margin-bottom: 1.2mm; }
+.eyebrow { font-size: 7.5pt; letter-spacing: .18em; font-weight: 700; text-transform: uppercase; color: var(--teal-d); margin-bottom: 2.5mm; display: block; }
+.lead { font-size: 11pt; color: var(--graphite); max-width: 165mm; margin-bottom: 5mm; }
 b, strong { color: var(--ink); }
 .rod { position: absolute; left: 18mm; right: 18mm; bottom: 9mm; display: flex; justify-content: space-between; font-size: 7.5pt; color: var(--muted); border-top: 1px solid var(--line); padding-top: 2.5mm; }
 .barra { position: absolute; top: 0; left: 0; right: 0; height: 3mm; background: var(--teal); }
 /* capa */
-.capa { background: var(--ink); color: #c9d3df; padding: 22mm 20mm; }
-.capa .logo svg { width: 92mm; }
-.capa h1 { color: #fff; font-size: 38pt; margin: 30mm 0 7mm; max-width: 160mm; }
+.capa { background: var(--ink); color: #c9d3df; padding: 20mm 20mm; }
+.capa .logo svg { width: 88mm; }
+.capa h1 { color: #fff; font-size: 34pt; margin: 16mm 0 5mm; max-width: 165mm; }
 .capa h1 em { font-style: normal; color: var(--teal-l); }
-.capa .sub { font-size: 13.5pt; max-width: 150mm; color: #c9d3df; }
-.capa .nums { position: absolute; left: 20mm; right: 20mm; bottom: 42mm; display: grid; grid-template-columns: repeat(4, 1fr); gap: 5mm; }
-.capa .nums div { border-top: 2px solid var(--teal); padding-top: 3mm; }
-.capa .nums strong { display: block; color: #fff; font-size: 26pt; font-weight: 800; letter-spacing: -.03em; line-height: 1; }
-.capa .nums span { font-size: 9pt; color: #aab6c4; }
-.capa .pe { position: absolute; left: 20mm; right: 20mm; bottom: 16mm; display: flex; justify-content: space-between; align-items: flex-end; font-size: 9pt; color: #aab6c4; }
+.capa .sub { font-size: 12.5pt; max-width: 160mm; color: #c9d3df; }
+.pilares { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; margin-top: 7mm; }
+.pilares div { border: 1px solid #2b3a52; border-radius: 2.5mm; padding: 3mm; font-size: 8.6pt; line-height: 1.35; color: #c9d3df; }
+.pilares b { display: block; color: #fff; font-size: 9.6pt; margin-bottom: .8mm; }
+.pilares .dest { border-color: var(--accent); }
+.pilares .dest b { color: var(--accent); }
+.fotos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; margin-top: 7mm; }
+.fotos4 { grid-template-columns: repeat(4, 1fr); }
+.fotos img { width: 100%; height: 36mm; object-fit: cover; border-radius: 2.5mm; display: block; }
+.capa .nums { position: absolute; left: 20mm; right: 20mm; bottom: 36mm; display: grid; grid-template-columns: repeat(4, 1fr); gap: 5mm; }
+.capa .nums div { border-top: 2px solid var(--teal); padding-top: 2.5mm; }
+.capa .nums strong { display: block; color: #fff; font-size: 24pt; font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+.capa .nums span { font-size: 8.6pt; color: #aab6c4; }
+.capa .pe { position: absolute; left: 20mm; right: 20mm; bottom: 14mm; display: flex; justify-content: space-between; align-items: flex-end; font-size: 9pt; color: #aab6c4; }
 .capa .pe b { color: #fff; font-size: 13pt; }
+.capa .credito { position: absolute; right: 20mm; bottom: 8mm; font-size: 6.5pt; color: #6f7d8f; }
 /* grades */
-.grid { display: grid; gap: 4mm; }
+.grid { display: grid; gap: 3.5mm; }
 .g2 { grid-template-columns: 1fr 1fr; } .g3 { grid-template-columns: repeat(3, 1fr); } .g4 { grid-template-columns: repeat(4, 1fr); }
-.card { background: var(--bg); border: 1px solid var(--line); border-radius: 3mm; padding: 4mm 4.5mm; }
-.card p { font-size: 9.3pt; line-height: 1.45; }
-.num { background: #fff; border: 1px solid var(--line); border-top: 2px solid var(--teal); border-radius: 2mm; padding: 3mm 3.5mm; }
-.num strong { display: block; font-size: 19pt; font-weight: 800; letter-spacing: -.03em; line-height: 1.05; color: var(--ink); }
-.num span { font-size: 8.3pt; color: var(--muted); line-height: 1.3; display: block; }
-.tags { display: flex; flex-wrap: wrap; gap: 2mm; margin: 2mm 0 6mm; }
-.tags span { font-size: 8.6pt; background: #e6f6f8; color: #0b5560; border-radius: 99px; padding: 1mm 3mm; }
-ul.check { list-style: none; } ul.check li { padding-left: 6mm; position: relative; margin-bottom: 2.4mm; font-size: 10pt; }
-ul.check li::before { content: ""; position: absolute; left: 0; top: 1.6mm; width: 2.6mm; height: 2.6mm; border-radius: 50%; background: var(--teal); }
-.escuro { background: var(--ink); color: #c9d3df; border-radius: 3mm; padding: 6mm 7mm; }
+.card { background: var(--bg); border: 1px solid var(--line); border-radius: 3mm; padding: 3.5mm 4mm; }
+.card p { font-size: 8.9pt; line-height: 1.42; }
+.card .para { display: block; font-size: 7.8pt; color: var(--teal-d); font-weight: 600; margin-top: 1.2mm; }
+.num { background: #fff; border: 1px solid var(--line); border-top: 2px solid var(--teal); border-radius: 2mm; padding: 2.6mm 3.2mm; }
+.num strong { display: block; font-size: 17pt; font-weight: 800; letter-spacing: -.03em; line-height: 1.05; color: var(--ink); }
+.num span { font-size: 8pt; color: var(--muted); line-height: 1.28; display: block; }
+.tags { display: flex; flex-wrap: wrap; gap: 1.8mm; margin: 1.5mm 0 5mm; }
+.tags span { font-size: 8.4pt; background: #e6f6f8; color: #0b5560; border-radius: 99px; padding: .9mm 2.8mm; }
+.tags.mini span { font-size: 7.6pt; padding: .6mm 2.2mm; }
+ul.check { list-style: none; } ul.check li { padding-left: 6mm; position: relative; margin-bottom: 2mm; font-size: 9.6pt; }
+ul.check li::before { content: ""; position: absolute; left: 0; top: 1.5mm; width: 2.6mm; height: 2.6mm; border-radius: 50%; background: var(--teal); }
+.escuro { background: var(--ink); color: #c9d3df; border-radius: 3mm; padding: 5.5mm 6.5mm; }
 .escuro h3 { color: #fff; } .escuro b { color: #fff; }
-.plano { border: 1px solid var(--line); border-radius: 3mm; padding: 4mm 4.5mm; background: #fff; }
-.plano .tit { margin-bottom: 1.5mm; }
+.escuro .eyebrow { color: var(--teal-l); }
+.plano { border: 1px solid var(--line); border-radius: 3mm; padding: 3.5mm 4mm; background: #fff; }
+.plano .tit { margin-bottom: 1.2mm; }
 .plano .tit small { display: block; margin-bottom: 1mm; font-size: 7pt; font-weight: 700; color: var(--teal-d); text-transform: uppercase; letter-spacing: .1em; }
-.plano p { font-size: 9.2pt; line-height: 1.42; }
+.plano p { font-size: 8.9pt; line-height: 1.4; }
 .plano.dest { border: 2px solid var(--teal); }
-.sec { margin-top: 7mm; }
-.pro { display: grid; grid-template-columns: 1fr 1.15fr; gap: 6mm; align-items: center; }
-.pro img { width: 100%; border-radius: 3mm; border: 1px solid var(--line); }
-.passos > div { border-top: 2px solid var(--teal); padding-top: 2.5mm; }
-.passos b { display: block; font-size: 18pt; font-weight: 800; color: var(--teal-d); line-height: 1; margin-bottom: 1.5mm; }
-.passos p { font-size: 9pt; line-height: 1.42; }
+.sec { margin-top: 5mm; }
+.tela { margin: 0; }
+.tela img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: top; border-radius: 2.5mm; border: 1px solid var(--line); display: block; box-shadow: 0 6px 18px -10px rgba(11,18,32,.35); }
+.tela figcaption { font-size: 7.4pt; color: var(--muted); margin-top: 1.2mm; }
+.lado { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; align-items: start; }
+.lado.l3 { grid-template-columns: 1.15fr 1fr; }
+.foto { width: 100%; border-radius: 2.5mm; border: 1px solid var(--line); display: block; }
+.passos > div { border-top: 2px solid var(--teal); padding-top: 2.2mm; }
+.passos b { display: block; font-size: 16pt; font-weight: 800; color: var(--teal-d); line-height: 1; margin-bottom: 1.2mm; }
+.passos p { font-size: 8.8pt; line-height: 1.4; }
 .contato { display: grid; grid-template-columns: 1fr auto; gap: 6mm; align-items: center; }
-.contato .logo svg { width: 62mm; }
+.contato .logo svg { width: 60mm; }
+.cotac { border: 2px solid var(--teal); border-radius: 3mm; padding: 4.5mm 5mm; display: grid; grid-template-columns: 1fr 1.25fr; gap: 5mm; align-items: center; }
+.destaque { display: grid; grid-template-columns: 1.05fr 1fr; gap: 6mm; align-items: center; }
 </style></head><body>
 
 <section class="pg capa">
   <div class="logo">${logo('#fff')}</div>
   <h1>O portal brasileiro da <em>hidráulica</em> e da condução de fluidos</h1>
-  <p class="sub">Informação técnica, ferramentas de cálculo, dados de mercado e negócios num só lugar, gratuito para quem projeta, instala, compra e vende tubos, conexões, válvulas e equipamentos.</p>
+  <p class="sub">Informação técnica, ferramentas de cálculo, consultoria, pesquisa de mercado e intermediação de negócios num só lugar, para quem projeta, instala, compra e vende tubos, conexões, válvulas e equipamentos.</p>
+  <div class="pilares">
+    <div><b>Informação técnica</b>Catálogo, sistemas, normas, guias e notícias</div>
+    <div><b>Ferramentas</b>Calculadoras, Dimensionamento Inteligente, BIM/CAD e app Pro</div>
+    <div class="dest"><b>Consultoria e Pesquisa de Mercado</b>Consultor on-line e estudos por nicho e região</div>
+    <div><b>Intermediação de negócios</b>Cotações com planilha para o comprador, fornecedores e leilões</div>
+  </div>
+  <div class="fotos">
+    <img src="${img('sistemas/ia-central-agua-quente.webp')}" alt="">
+    <img src="${img('sistemas/ia-casa-bombas-incendio.webp')}" alt="">
+    <img src="${img('sistemas/ia-sala-compressores.webp')}" alt="">
+  </div>
   <div class="nums">
     <div><strong>${f(N.fichas)}</strong><span>fichas técnicas de produtos</span></div>
     <div><strong>${f(N.fabricantes)}</strong><span>fabricantes citados</span></div>
@@ -142,16 +217,15 @@ ul.check li::before { content: ""; position: absolute; left: 0; top: 1.6mm; widt
     <div><strong>${N.normas}</strong><span>normas técnicas resumidas</span></div>
   </div>
   <div class="pe"><div><b>www.pipesystem.com.br</b><br>Apresentação para parceiros e patrocinadores</div><div style="text-align:right">Atualizada em ${DATA}<br>PipeSystem Serviços de Consultoria Ltda.</div></div>
+  <div class="credito">Imagens ilustrativas geradas por IA PipeSystem</div>
 </section>
 
 <section class="pg">
-  <div class="barra"></div>
-  <span class="eyebrow">O que é o portal</span>
-  <h2>Tudo o que o profissional de hidráulica procura, sem precisar garimpar a internet</h2>
-  <p class="lead">O PipeSystem reúne, num só endereço, o catálogo técnico de produtos, as normas, os cálculos de dimensionamento, os guias de instalação e os dados do mercado de tubulações. Nasceu em Joinville (SC) para resolver um problema simples: quem buscava “hidráulica” na internet recebia milhares de respostas sem filtro.</p>
+  ${topo('O que é o portal', 'Tudo o que o profissional de hidráulica procura, sem precisar garimpar a internet',
+    'O PipeSystem reúne, num só endereço, o catálogo técnico de produtos, as normas, os cálculos de dimensionamento, os guias de instalação, os dados do mercado de tubulações e os serviços de consultoria, pesquisa de mercado e intermediação de negócios. Nasceu em Joinville (SC) para resolver um problema simples: quem buscava “hidráulica” na internet recebia milhares de respostas sem filtro.')}
   <span class="eyebrow">Para quem</span>
   <div class="tags">
-    <span>Projetistas e escritórios de projeto</span><span>Construtoras e incorporadoras</span><span>Instaladoras e empreiteiras</span><span>Engenheiros e arquitetos</span><span>Encanadores e técnicos</span><span>Indústria e manutenção</span><span>Saneamento e irrigação</span><span>Compras e suprimentos</span><span>Órgãos públicos</span><span>Fabricantes, importadores e distribuidores</span><span>Revendas</span><span>Estudantes e professores</span>
+    <span>Projetistas e escritórios de projeto</span><span>Construtoras e incorporadoras</span><span>Instaladoras e empreiteiras</span><span>Engenheiros e arquitetos</span><span>Encanadores e técnicos</span><span>Indústria e manutenção</span><span>Petróleo, gás e química</span><span>Saneamento e irrigação</span><span>Hospitais, hotéis e condomínios</span><span>Compras e suprimentos</span><span>Órgãos públicos</span><span>Fabricantes, importadores e distribuidores</span><span>Revendas e representantes</span><span>Estudantes, professores e escolas</span>
   </div>
   <span class="eyebrow">O portal em números</span>
   <div class="grid g4">
@@ -164,75 +238,215 @@ ul.check li::before { content: ""; position: absolute; left: 0; top: 1.6mm; widt
     <div class="num"><strong>${N.comparativos}</strong><span>comparativos de materiais</span></div>
     <div class="num"><strong>${N.glossario}</strong><span>termos no glossário técnico</span></div>
     <div class="num"><strong>${N.bim}</strong><span>bibliotecas BIM e CAD</span></div>
-    <div class="num"><strong>${N.videos}</strong><span>vídeos dos fabricantes</span></div>
+    <div class="num"><strong>${N.quimica}</strong><span>fluidos na tabela de resistência química</span></div>
     <div class="num"><strong>${f(N.noticias)}</strong><span>notícias do setor publicadas</span></div>
     <div class="num"><strong>${N.vagas + N.cursos}</strong><span>vagas, cursos e eventos divulgados</span></div>
   </div>
-  <p style="font-size:8pt;color:var(--muted);margin-top:4mm">Números contados no conteúdo publicado em ${DATA}. O portal é atualizado toda semana.</p>
+  <p style="font-size:8pt;color:var(--muted);margin-top:3mm">Números contados no conteúdo publicado em ${DATA}. O portal é atualizado toda semana.</p>
   <div class="escuro sec">
-    <span class="eyebrow" style="color:var(--teal-l)">Nossa missão</span>
-    <p style="font-size:12.5pt;color:#fff;line-height:1.45">Ser o primeiro portal de negócios e de soluções técnicas para a hidráulica e a condução de fluidos na América Latina: uma fonte rápida e confiável para profissionais, empresas e estudantes comprometidos com qualidade e produtividade.</p>
+    <span class="eyebrow">Nossa missão</span>
+    <p style="font-size:12pt;color:#fff;line-height:1.45">Ser o primeiro portal de negócios e de soluções técnicas para a hidráulica e a condução de fluidos na América Latina: uma fonte rápida e confiável para profissionais, empresas e estudantes comprometidos com qualidade e produtividade.</p>
   </div>
   ${rodape(2)}
 </section>
 
 <section class="pg">
-  <div class="barra"></div>
-  <span class="eyebrow">Seções do portal</span>
-  <h2>Do catálogo à obra: uma ferramenta para cada etapa do trabalho</h2>
-  <div class="grid g2" style="margin-top:5mm">
-    ${secoes.map(([t, d]) => `<div class="card"><h3>${t}</h3><p>${d}</p></div>`).join('\n    ')}
+  ${topo('Serviços, consultoria e intermediação de negócios', 'Da dúvida técnica ao fechamento do negócio')}
+  <div class="escuro destaque" style="margin-top:2mm;padding:5mm 6mm">
+    <div>
+      <span class="eyebrow">Destaque</span>
+      <h3 style="font-size:15pt;margin-bottom:2mm">Pesquisa de Mercado &amp; Consultoria</h3>
+      <p style="font-size:9.4pt;line-height:1.45">Estudos segmentados por nicho de produto e pelo perfil do público cadastrado no banco de dados PipeSystem: <b>quem compra, o que procura e em quais regiões</b>. Úteis para lançamentos, definição de preços e planejamento comercial, com relatório sob medida.</p>
+      <p style="font-size:8pt;color:var(--teal-l);margin-top:2mm">Para fabricantes, distribuidores, agências e entidades de classe</p>
+    </div>
+    <img class="foto" style="border-color:#2b3a52" src="${cap('cotacoes')}" alt="">
+  </div>
+  <div class="cotac sec">
+    <div class="cotac__txt">
+      <span class="eyebrow">Intermediação de negócios</span>
+      <h3 style="font-size:14pt;margin-bottom:1.5mm">Cotações de produtos hidráulicos</h3>
+      <p style="font-size:9.2pt">O PipeSystem faz a <b>intermediação de negócios</b> entre quem compra e quem vende: recebe o pedido do comprador, encaminha às revendas parceiras do segmento certo e devolve uma <b>planilha completa</b> com as propostas lado a lado, para a tomada de decisão.</p>
+      <p class="para" style="font-size:7.8pt;color:var(--teal-d);font-weight:600;margin-top:1.5mm">Para construtoras, indústrias, instaladoras, órgãos públicos e compradores</p>
+    </div>
+    <div class="grid passos" style="grid-template-columns:repeat(3,1fr);gap:3mm">
+      <div><b>1</b><h3>Coleta</h3><p>Lista de materiais com itens, diâmetros, quantidades e local de entrega (PDF, Excel ou foto).</p></div>
+      <div><b>2</b><h3>Encaminha</h3><p>O pedido vai às revendas e distribuidores parceiros que vendem aqueles produtos.</p></div>
+      <div><b>3</b><h3>Planilha</h3><p>O comprador recebe a planilha completa com preço, prazo e condições de cada proposta.</p></div>
+    </div>
+  </div>
+  <div class="grid g2 sec">
+    ${card('Consultor on-line', 'Dúvidas de projeto, instalação ou manutenção respondidas por profissionais e consultores de hidráulica: interpretar normas, escolher materiais, resolver problemas de obra. Especialistas podem se tornar Consultor PipeSystem.<span class="para">Para projetistas, instaladores, síndicos e estudantes</span>')}
+    ${card('Receba cotações (assinatura)', 'Distribuidores e revendas recebem os pedidos de cotação das suas categorias com os dados do comprador: Plano Premium na hora em que o pedido é publicado, Plano Básico 12 horas depois.<span class="para">Para distribuidores e revendedores</span>')}
+    ${card('Negócios &amp; leilões', 'Sobras de obra, estoques parados e equipamentos usados: o portal divulga o lote para compradores interessados (B2B e B2C) e ajuda a pesquisar leilões de materiais hidráulicos nas plataformas.<span class="para">Para empresas com estoque parado e compradores</span>')}
+    ${card('Cadastro de empresas e guia de fornecedores', 'Diretório por categoria de produto e por estado: fabricantes, distribuidores, instaladoras, escolas e entidades são encontrados por quem procura e recebem as cotações do seu segmento. Cadastro de usuários gratuito.<span class="para">Para quem quer ser encontrado</span>')}
   </div>
   ${rodape(3)}
 </section>
 
 <section class="pg">
-  <div class="barra"></div>
-  <span class="eyebrow">Diferenciais</span>
-  <h2>Por que o PipeSystem é o lugar certo para a sua marca</h2>
-  <div class="grid g2" style="margin-top:4mm">
-    <div class="card"><h3>Público técnico e qualificado</h3><p>Quem chega ao portal está projetando, especificando, instalando ou comprando. Não é audiência genérica: é o profissional na hora da decisão.</p></div>
-    <div class="card"><h3>Sua marca no momento da escolha</h3><p>O banner aparece dentro da ficha técnica, logo antes da lista de fabricantes: o ponto em que o comprador está escolhendo de quem comprar.</p></div>
-    <div class="card"><h3>Conteúdo independente e confiável</h3><p>Fichas com normas citadas e revisão técnica. Anúncio sempre com o rótulo “Patrocinado”, sem mudar o conteúdo nem a ordem dos fabricantes.</p></div>
-    <div class="card"><h3>Gratuito e sempre atualizado</h3><p>Notícias, vagas e cursos toda semana; preços SINAPI e dados oficiais de importações e compras públicas atualizados com a fonte.</p></div>
-    <div class="card"><h3>Ferramentas que trazem o usuário de volta</h3><p>Calculadoras, Dimensionamento Inteligente, checklists e o aplicativo Pro fazem parte da rotina de quem projeta e instala.</p></div>
-    <div class="card"><h3>Exclusividade por local</h3><p>Cada espaço é de uma empresa só. Sem disputa com o concorrente na mesma página.</p></div>
-  </div>
-  <div class="pro sec">
+  ${topo('Catálogo técnico', 'Produtos e sistemas: o que é, como escolher e quem fabrica')}
+  <div class="lado" style="margin-top:3mm">
     <div>
-      <span class="eyebrow">PipeSystem Pro</span>
-      <h3 style="font-size:14pt;margin-bottom:2mm">O portal no bolso do profissional</h3>
-      <p style="font-size:9.5pt">Aplicativo gratuito com calculadoras, normas, tabelas, checklists, diário de obra e preços SINAPI, que funciona até sem internet. Leva as fichas, o glossário e o guia de fornecedores para o canteiro de obra.</p>
+      ${tela('ficha', 'Ficha de válvulas: fotos, tipos, comparativo, normas e fabricantes')}
+      <h3 style="margin-top:3mm">${f(N.fichas)} fichas de produtos e materiais</h3>
+      <p style="font-size:9pt">Tubos (${cat('Tubos')}), conexões (${cat('Conexões')}), válvulas (${cat('Válvulas')}), acessórios (${cat('Acessórios')}), equipamentos (${cat('Equipamentos')}) e ferramentas (${cat('Ferramentas')}), com fotos, dados técnicos, tipos, como escolher, normas e a lista de ${f(N.fabricantes)} fabricantes, com logomarca, país de origem e catálogos.</p>
     </div>
-    <img src="${img}/divulgacao/pro-banner-4-telas.jpg" alt="">
+    <div>
+      ${tela('sistema', 'Sistema de incêndio: esquema de funcionamento, componentes e normas')}
+      <h3 style="margin-top:3mm">${N.sistemas} sistemas hidráulicos</h3>
+      <p style="font-size:9pt">Água fria e quente, esgoto, pluvial, incêndio, gás, vapor, ar comprimido, gases medicinais e industriais, irrigação, saneamento, climatização, piscinas e processos industriais: explicação técnica, esquema, cuidados, normas e os produtos envolvidos.</p>
+    </div>
   </div>
-  <span class="eyebrow sec">Como funciona o patrocínio</span>
-  <div class="grid g4 passos">
-    <div><b>1</b><h3>Escolha o local</h3><p>No mapa dos espaços em pipesystem.com.br/anuncie: uma ficha, uma categoria, uma seção ou a página inicial.</p></div>
-    <div><b>2</b><h3>Peça a reserva</h3><p>Pelo e-mail ou WhatsApp. Respondemos com a proposta e a disponibilidade do local.</p></div>
-    <div><b>3</b><h3>Entre no ar</h3><p>Com a primeira mensalidade paga, o banner é publicado com o link para o seu site.</p></div>
-    <div><b>4</b><h3>Fique enquanto valer</h3><p>O local é seu enquanto renovar. Para sair, basta não renovar.</p></div>
+  <div class="grid g3 sec">
+    ${card('Normas técnicas', `${N.normas} normas ABNT, NR e internacionais (NFPA, ASME e outras) resumidas por segmento e produto, com link para consultar e comprar no órgão oficial.`)}
+    ${card('Glossário técnico', `${N.glossario} termos com o nome em inglês, a fórmula, a norma e o link para a ficha ou a calculadora.`)}
+    ${card('Comparativos de materiais', `${N.comparativos} comparativos lado a lado (pressão, vida útil, custo, aplicação) para escolher entre materiais e sistemas.`)}
+    ${card('Selos e certificações', 'Certificado INMETRO, qualificação PBQP-H e aprovações UL/FM indicados nas fichas, com a fonte oficial.')}
+    ${card('Preços de referência', `Comparativo de ${N.precos} itens: preço de lojas on-line lado a lado com o insumo SINAPI equivalente.`)}
+    ${card('Busca em todo o site', 'Uma busca única encontra fichas, normas, guias, calculadoras, vídeos e fornecedores. Leitura também em inglês.')}
   </div>
+  <div class="fotos fotos4 sec">
+    <img src="${img('materiais/ia-esfera-tripartida-explodida.webp')}" alt="">
+    <img src="${img('sistemas/ia-coletores-pex.webp')}" alt="">
+    <img src="${img('sistemas/ia-sprinkler-vga.webp')}" alt="">
+    <img src="${img('sistemas/ia-hidrante-abrigo.webp')}" alt="">
+  </div>
+  <p style="font-size:6.8pt;color:var(--muted);margin-top:1.2mm">Imagens ilustrativas geradas por IA PipeSystem, como as usadas nas fichas e nos sistemas.</p>
   ${rodape(4)}
 </section>
 
 <section class="pg">
-  <div class="barra"></div>
-  <span class="eyebrow">Formas de patrocínio e visibilidade</span>
-  <h2>Escolha onde a sua empresa aparece</h2>
-  <div class="grid g3" style="margin-top:4mm">
+  ${topo('Dimensionamento e projeto', 'Ferramentas de cálculo e de projeto, grátis e com as normas NBR')}
+  <div class="lado l3" style="margin-top:3mm">
+    <div>
+      <h3 style="font-size:13pt">Dimensionamento Inteligente</h3>
+      <p style="font-size:9.4pt;margin-bottom:2.5mm">Informe as características do prédio, das casas ou do galpão e receba a lista de tubos, conexões e equipamentos de todas as instalações (água fria e quente, esgoto, pluvial, incêndio e mais), com quantidades, metragens, preços de referência SINAPI e o desenho em corte e em 3D. Serve para orçar e pedir cotações.</p>
+      <h3>${N.calculadoras} calculadoras em ${N.areasCalc} áreas</h3>
+      <div class="tags mini">${areas.map(a => `<span>${a}</span>`).join('')}</div>
+    </div>
+    ${tela('dimensionamento', 'Dimensionamento: do tipo de obra à lista de materiais')}
+  </div>
+  <div class="lado sec">
+    <div>
+      ${tela('bim', 'Bibliotecas BIM e CAD com filtros por formato, aplicação e origem')}
+    </div>
+    <div class="grid" style="gap:3mm">
+      ${card('Bibliotecas BIM e CAD', `${N.bim} bibliotecas oficiais dos fabricantes: famílias Revit, objetos IFC, blocos DWG, STEP e plugins, com o guia de qual formato serve para quê.`)}
+      ${card('Detalhes típicos para baixar', `${N.detalhes} detalhes de instalação desenhados pelo PipeSystem, em SVG e DXF (abre no AutoCAD, BricsCAD, LibreCAD e QCAD).`)}
+    </div>
+  </div>
+  <div class="lado sec" style="grid-template-columns:1fr 1fr">
+    ${tela('quimica', 'Tabela de resistência química com a calculadora de pressão')}
+    <div class="grid" style="gap:3mm">
+    ${card('Tabela de resistência química', `${N.quimica} fluidos × ${N.rqMateriais} materiais (plásticos, metais e vedações) de 20 a 100 °C, com a calculadora de pressão admissível de PVC, CPVC, PP-R e PEAD.`)}
+    ${card('Ferramentas on-line grátis', `${N.ferramentas} ferramentas externas selecionadas (seletores de bombas, simuladores, tabelas de vapor, EPANET, softwares livres de CAD e mapas) organizadas por tema.`)}
+    </div>
+  </div>
+  ${rodape(5)}
+</section>
+
+<section class="pg">
+  ${topo('Aprender e trabalhar na obra', 'Guias, formação e o portal no bolso')}
+  <div class="lado l3" style="margin-top:3mm">
+    <div>
+      <h3 style="font-size:13pt">Guias práticos</h3>
+      <p style="font-size:9.4pt">${N.guias} guias passo a passo de instalação, teste e manutenção, ${N.videos} vídeos dos fabricantes, ${N.patologias} erros e patologias com causa e solução, ${N.checklists} checklists de obra e ensaios e o glossário, tudo com a norma de referência.</p>
+    </div>
+    ${tela('guias', 'Guias práticos: comparativos, passo a passo, vídeos, checklists, preços')}
+  </div>
+  <div class="lado sec" style="grid-template-columns:52mm 1fr;align-items:center">
+    <img class="foto" src="${img('ebook/capa.jpg')}" alt="">
+    <div>
+      <span class="eyebrow">E-book de formação</span>
+      <h3 style="font-size:13pt">Hidráulica Predial na Prática</h3>
+      <p style="font-size:9.4pt">Guia prático para encanadores e técnicos hidráulicos: 53 páginas, 12 módulos (água fria e quente, esgoto, pluvial, obra nova, manutenção e urgências), normas ABNT e NRs, exemplos de obra e 50 questões com gabarito comentado. Certificado para quem acerta 38 ou mais. <b>R$ 56,25 no PIX</b> (25% de desconto sobre R$ 75).</p>
+    </div>
+  </div>
+  <div class="lado sec" style="grid-template-columns:1fr 1.1fr;align-items:center">
+    <div>
+      <span class="eyebrow">Aplicativo gratuito</span>
+      <h3 style="font-size:13pt">PipeSystem Pro</h3>
+      <p style="font-size:9.4pt">Calculadoras, conversor, normas, tabelas, checklists, diário de obra, nível digital, lista de materiais e preços SINAPI no celular, funcionando até sem internet. Leva as fichas, o glossário e o guia de fornecedores para o canteiro.</p>
+    </div>
+    <img class="foto" src="${img('divulgacao/pro-banner-4-telas.jpg')}" alt="">
+  </div>
+  <div class="grid g3 sec">
+    ${card('Livros técnicos', `${N.livros} livros de referência em hidráulica, bombas e tubulações, com editora, edição e ISBN.`)}
+    ${card('Artigos técnicos', `${N.artigos} artigos de revistas científicas do Brasil e do exterior, com resumo e link. Concurso de monografias para estudantes.`)}
+    ${card('Revistas especializadas', `${N.revistas} revistas do setor no Brasil e no exterior, reunidas num só lugar.`)}
+  </div>
+  ${rodape(6)}
+</section>
+
+<section class="pg">
+  ${topo('Mercado e setor', 'Dados oficiais e o dia a dia do setor, toda semana')}
+  <div class="grid g3" style="margin-top:3mm">
+    <div>${tela('importacoes', 'Radar de Importações')}<p style="font-size:8.8pt;margin-top:1.5mm">Quanto o Brasil importa de cada tubo, válvula e bomba: países de origem, preço por kg, estados e portos (Comex Stat, MDIC).</p></div>
+    <div>${tela('compras', 'Radar de Compras Públicas')}<p style="font-size:8.8pt;margin-top:1.5mm">O que o governo federal compra: quem compra, quem vende, onde e a que preço, pelas notas fiscais do Portal da Transparência.</p></div>
+    <div>${tela('estatisticas', 'Monitor de Investimentos')}<p style="font-size:8.8pt;margin-top:1.5mm">Investimentos anunciados por empresas no Brasil, por setor e estado, para antecipar obras e fábricas que vão comprar materiais.</p></div>
+  </div>
+  <div class="lado sec" style="grid-template-columns:1fr 1fr">
+    ${tela('noticias', 'Notícias do setor, com filtros por assunto e estado')}
+    <div class="grid" style="gap:3mm">
+      ${card('Notícias do setor', `${f(N.noticias)} notícias de saneamento, instalações, gás, indústria e incêndio: investimentos, obras, leilões, lançamentos e normas, selecionadas toda semana.`)}
+      ${card('Vagas, cursos e eventos', `${N.vagas} vagas e ${N.cursos} cursos, treinamentos e eventos do setor, atualizados aos domingos.`)}
+    </div>
+  </div>
+  <div class="lado sec" style="grid-template-columns:1fr 1fr">
+    ${tela('feiras', 'Agenda de feiras e eventos do setor')}
+    <div class="grid" style="gap:3mm">
+    ${card('Feiras e eventos', `Agenda das ${N.feiras} principais feiras do setor no Brasil e no exterior, com a data prevista da próxima edição.`)}
+    ${card('Associações e entidades', `${N.entidades} entidades do setor: normas e certificação, instaladores e projetistas, fabricantes, saneamento e entidades no exterior.`)}
+    </div>
+  </div>
+  ${rodape(7)}
+</section>
+
+<section class="pg">
+  ${topo('Diferenciais', 'Por que o PipeSystem é o lugar certo para a sua marca')}
+  <div class="grid g2" style="margin-top:3mm">
+    ${card('Público técnico e qualificado', 'Quem chega ao portal está projetando, especificando, instalando ou comprando. Não é audiência genérica: é o profissional na hora da decisão.')}
+    ${card('Sua marca no momento da escolha', 'O banner aparece dentro da ficha técnica, logo antes da lista de fabricantes: o ponto em que o comprador está escolhendo de quem comprar.')}
+    ${card('Conteúdo independente e confiável', 'Fichas com normas citadas e revisão técnica. Anúncio sempre com o rótulo “Patrocinado”, sem mudar o conteúdo nem a ordem dos fabricantes.')}
+    ${card('Gratuito e sempre atualizado', 'Notícias, vagas e cursos toda semana; preços SINAPI e dados oficiais de importações e compras públicas atualizados com a fonte.')}
+    ${card('Ferramentas que trazem o usuário de volta', 'Calculadoras, Dimensionamento Inteligente, checklists e o aplicativo Pro fazem parte da rotina de quem projeta e instala.')}
+    ${card('Exclusividade por local', 'Cada espaço é de uma empresa só. Sem disputa com o concorrente na mesma página.')}
+  </div>
+  <div class="lado sec" style="grid-template-columns:1.1fr 1fr;align-items:center">
+    ${tela('anuncie', 'Página Anuncie: planos e o mapa dos espaços disponíveis')}
+    <div>
+      <span class="eyebrow">Onde seu banner aparece</span>
+      <p style="font-size:9.4pt">Os espaços marcados com “Seu banner aqui!” estão em todo o portal: fichas técnicas, calculadoras, catálogo, sistemas, normas, BIM/CAD, feiras, estatísticas, cotações e a página inicial. O mapa completo está em <b>pipesystem.com.br/anuncie</b>.</p>
+    </div>
+  </div>
+  <span class="eyebrow sec">Como funciona o patrocínio</span>
+  <div class="grid g4 passos">
+    <div><b>1</b><h3>Escolha o local</h3><p>No mapa dos espaços: uma ficha, uma categoria, uma seção ou a página inicial.</p></div>
+    <div><b>2</b><h3>Peça a reserva</h3><p>Pelo e-mail ou WhatsApp. Respondemos com a proposta e a disponibilidade.</p></div>
+    <div><b>3</b><h3>Entre no ar</h3><p>Com a primeira mensalidade paga, o banner é publicado com o link para o seu site.</p></div>
+    <div><b>4</b><h3>Fique enquanto valer</h3><p>O local é seu enquanto renovar. Para sair, basta não renovar.</p></div>
+  </div>
+  ${rodape(8)}
+</section>
+
+<section class="pg">
+  ${topo('Formas de patrocínio e visibilidade', 'Escolha onde a sua empresa aparece')}
+  <div class="grid g3" style="margin-top:3mm">
     <div class="plano"><div class="tit"><h3>Banner Básico</h3><small>Compacto</small></div><p>Patrocinador de uma categoria de fichas, das calculadoras de Dimensionamento ou cartão no catálogo de materiais.</p></div>
-    <div class="plano dest"><div class="tit"><h3>Banner Padrão</h3><small>Mais procurado</small></div><p>Cotações, Sistemas, Normas, Feiras, BIM/CAD ou o patrocínio principal do Catálogo, com divulgação de lançamentos nos boletins por e-mail.</p></div>
+    <div class="plano dest"><div class="tit"><h3>Banner Padrão</h3><small>Mais procurado</small></div><p>Cotações, Sistemas, Normas, Feiras, BIM/CAD ou o patrocínio principal do Catálogo, com divulgação de lançamentos nos boletins técnicos por e-mail.</p></div>
     <div class="plano"><div class="tit"><h3>Banner Premium</h3><small>Página inicial</small></div><p>Faixa de destaque da página inicial, a mais vista do portal, com boletins e a opção de patrocinador PipeSystem.</p></div>
     <div class="plano"><div class="tit"><h3>Patrocínio de ficha</h3><small>Produto</small></div><p>Uma ficha à sua escolha entre as ${f(N.fichas)} do catálogo, com o banner antes da lista de fabricantes.</p></div>
     <div class="plano"><div class="tit"><h3>Patrocínio de categoria</h3><small>Linha inteira</small></div><p>Todas as fichas de Tubos, Conexões, Válvulas (${cat('Válvulas')}), Acessórios, Equipamentos ou Ferramentas.</p></div>
     <div class="plano"><div class="tit"><h3>Guia de fornecedores</h3><small>Básico e Destaque</small></div><p>Página própria com logo, contato e categorias; no Destaque, fotos, catálogos, botão “Pedir orçamento” e quadro nas fichas.</p></div>
+    <div class="plano"><div class="tit"><h3>Assinatura de cotações</h3><small>Básico e Premium</small></div><p>Receba os pedidos de cotação das suas categorias, em 12 horas ou na hora da publicação.</p></div>
+    <div class="plano"><div class="tit"><h3>Pesquisa de mercado</h3><small>Sob medida</small></div><p>Estudo do seu nicho de produto e região com o público cadastrado no PipeSystem.</p></div>
+    <div class="plano"><div class="tit"><h3>Parcerias</h3><small>Institucional</small></div><p>Universidades, institutos, entidades e órgãos públicos: conteúdo técnico e divulgação conjunta.</p></div>
   </div>
   <ul class="check sec">
-    <li>Cada local é <b>exclusivo de uma empresa</b>; com o local ocupado, a sua entra na lista de espera, por ordem de pedido.</li>
+    <li>Cada local de banner é <b>exclusivo de uma empresa</b>; com o local ocupado, a sua entra na lista de espera, por ordem de pedido.</li>
     <li><b>Mensalidade antecipada</b>: o banner entra no ar com o primeiro pagamento e sai quando não for renovado, sem fidelidade.</li>
     <li>Banners animados são aceitos e podem levar ao endereço que você escolher. Todo anúncio leva o rótulo <b>Patrocinado</b>.</li>
-    <li>Valores e propostas sob medida pelo contato abaixo. Veja o mapa dos espaços em <b>pipesystem.com.br/anuncie</b>.</li>
+    <li>Valores e propostas sob medida pelo contato abaixo.</li>
   </ul>
   <div class="escuro sec contato">
     <div>
@@ -242,7 +456,7 @@ ul.check li::before { content: ""; position: absolute; left: 0; top: 1.6mm; widt
     </div>
     <div class="logo">${logo('#fff')}</div>
   </div>
-  ${rodape(5)}
+  ${rodape(9)}
 </section>
 </body></html>
 `;
@@ -256,11 +470,9 @@ writeFileSync(folder, html);
 const dirPdf = join(src, 'apresentacao');
 mkdirSync(dirPdf, { recursive: true });
 const pdf = join(dirPdf, 'PipeSystem-apresentacao.pdf');
-const chrome = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(existsSync);
-if (!chrome) throw new Error('Chrome ou Edge não encontrado para imprimir o PDF');
 execFileSync(chrome, ['--headless=new', '--disable-gpu', '--no-pdf-header-footer', '--allow-file-access-from-files', `--print-to-pdf=${pdf}`, pathToFileURL(folder).href], { stdio: 'ignore' });
 const paginas = (readFileSync(pdf, 'latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
-if (paginas > 5) throw new Error(`O folder ficou com ${paginas} páginas (máximo 5)`);
+if (paginas !== TOTAL) throw new Error(`O folder ficou com ${paginas} páginas (devem ser ${TOTAL})`);
 const kb = Math.round(statSync(pdf).size / 1024);
 
 // ---------- página de download ----------
@@ -303,7 +515,7 @@ const pagina = `<!DOCTYPE html>
   <main>
     <span class="eyebrow">Para parceiros e patrocinadores</span>
     <h1>Apresentação do portal PipeSystem</h1>
-    <p>Um resumo em 5 páginas do que é o portal, para quem ele é, o que ele oferece e como a sua empresa pode aparecer para o público técnico de hidráulica e condução de fluidos.</p>
+    <p>Um resumo em ${TOTAL} páginas do que é o portal, para quem ele é, todos os serviços que ele oferece (inclusive consultoria e pesquisa de mercado) e como a sua empresa pode aparecer para o público técnico de hidráulica e condução de fluidos.</p>
     <div class="acoes">
       <a class="btn" href="/apresentacao/PipeSystem-apresentacao.pdf" download>Baixar o PDF (${kb} KB)</a>
       <a class="btn btn--sec" href="/apresentacao/PipeSystem-apresentacao.pdf" target="_blank" rel="noopener">Abrir no navegador</a>
@@ -316,7 +528,8 @@ const pagina = `<!DOCTYPE html>
       <ul>
         <li>O que é o PipeSystem e para quem ele foi feito</li>
         <li>O portal em números: ${f(N.fichas)} fichas, ${f(N.fabricantes)} fabricantes, ${N.calculadoras} calculadoras, ${N.normas} normas</li>
-        <li>As seções: produtos, sistemas, dimensionamento, guias, Pro, e-book, estatísticas, notícias e vagas</li>
+        <li>Serviços: consultoria, pesquisa de mercado, intermediação de negócios (cotações com planilha para o comprador), leilões e guia de fornecedores</li>
+        <li>As seções: produtos, sistemas, normas, dimensionamento, BIM/CAD, guias, Pro, e-book, estatísticas, notícias, vagas e feiras</li>
         <li>Formas de patrocínio e visibilidade, e o contato comercial</li>
       </ul>
     </div>
