@@ -207,7 +207,80 @@ document.querySelectorAll('input[name=formato]').forEach((i) => i.addEventListen
 
 const nomeSeguro = (s) => (s.replace(/[^\p{L}\p{N}\- _]/gu, '_').trim() || 'biblioteca');
 
-$('baixar').addEventListener('click', async () => {
+// ---------------------------------------------------------------- login (só para converter; o resto é livre)
+// Acesso de testes: a senha é conferida no servidor (/api/conversor-login) e a sessão fica guardada neste navegador.
+const CHAVE_SESSAO = 'conversor-bim-sessao';
+const janelaLogin = $('janela-login'), formLogin = $('form-login');
+
+function sessao() {
+  try {
+    const s = JSON.parse(localStorage.getItem(CHAVE_SESSAO) || 'null');
+    if (s && s.token && s.expira > Date.now()) return s;
+  } catch { /* sessão corrompida */ }
+  localStorage.removeItem(CHAVE_SESSAO);
+  return null;
+}
+
+function mostrarSessao() {
+  const s = sessao();
+  $('sessao').hidden = !s;
+  if (s) $('sessao-usuario').textContent = s.usuario;
+}
+
+$('sair').addEventListener('click', (e) => {
+  e.preventDefault();
+  localStorage.removeItem(CHAVE_SESSAO);
+  mostrarSessao();
+  estado($('estado-conversao'), 'Você saiu. Para converter de novo, entre com usuário e senha.');
+});
+
+formLogin.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const aviso = $('estado-login');
+  const usuario = formLogin.usuario.value.trim(), senha = formLogin.senha.value;
+  if (!usuario || !senha) return estado(aviso, 'Informe usuário e senha.', 'erro');
+  const botao = formLogin.querySelector('button[type=submit]');
+  botao.disabled = true;
+  estado(aviso, 'Entrando…');
+  try {
+    const r = await fetch('/api/conversor-login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ usuario, senha }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.ok) throw new Error(j.erro || 'Não foi possível entrar agora. Tente de novo em instantes.');
+    localStorage.setItem(CHAVE_SESSAO, JSON.stringify({ usuario: j.usuario, token: j.token, expira: j.expira }));
+    formLogin.senha.value = '';
+    estado(aviso, '');
+    janelaLogin.close();
+    mostrarSessao();
+    converterEBaixar();
+  } catch (erro) {
+    estado(aviso, erro.message, 'erro');
+    formLogin.senha.select();
+  } finally {
+    botao.disabled = false;
+  }
+});
+
+$('pedir-acesso').addEventListener('click', (e) => {
+  e.preventDefault();
+  janelaLogin.close();
+  formRetorno.querySelector('input[name=tipo][value="Sugestão"]').checked = true;
+  formRetorno.mensagem.value = 'Gostaria de um acesso para converter bibliotecas no Conversor BIM.';
+  estado($('estado-retorno'), '');
+  janelaRetorno.showModal();
+  formRetorno.nome.focus();
+});
+
+mostrarSessao();
+
+$('baixar').addEventListener('click', () => {
+  if (!document.querySelector('input[name=formato]:checked') || !atual) return;
+  if (sessao()) return converterEBaixar();
+  estado($('estado-login'), '');
+  janelaLogin.showModal();
+  (formLogin.usuario.value ? formLogin.senha : formLogin.usuario).focus();
+});
+
+async function converterEBaixar() {
   const formato = document.querySelector('input[name=formato]:checked')?.value;
   if (!formato || !atual) return;
   estado($('estado-conversao'), 'Convertendo…');
@@ -243,7 +316,7 @@ $('baixar').addEventListener('click', async () => {
   } finally {
     $('baixar').disabled = false;
   }
-});
+}
 
 // ---------------------------------------------------------------- erro ou sugestão
 const janelaRetorno = $('janela-retorno'), formRetorno = $('form-retorno');

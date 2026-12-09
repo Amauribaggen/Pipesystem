@@ -235,6 +235,9 @@ details p { margin-top: .6rem; color: var(--muted); }
 .janela__tipo label, .janela__aceite { display: flex !important; align-items: center; gap: .45rem; font-weight: 500 !important; }
 .janela__duas { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
 .janela__acoes { display: flex; gap: .6rem; }
+.janela__nota { font-size: .85rem; color: var(--muted); }
+.janela__nota a, .sessao a { color: var(--teal-dark, #0f7f8d); font-weight: 600; }
+.sessao { font-size: .85rem; color: var(--muted); margin-top: .5rem; }
 .campo-robo { position: absolute; left: -9999px; }
 .compartilhar__link { display: flex; gap: .5rem; margin-bottom: 1rem; }
 .compartilhar__link input { flex: 1; font: inherit; font-size: .85rem; padding: .45rem .6rem; border: 1px solid var(--box-line); border-radius: 8px; }

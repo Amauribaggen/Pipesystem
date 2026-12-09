@@ -225,6 +225,7 @@
           <div class="formatos" id="formatos"></div>
           <button class="botao" id="baixar" disabled>Converter e baixar</button>
           <p class="estado" id="estado-conversao" role="status"></p>
+          <p class="sessao" id="sessao" hidden>Conectado como <strong id="sessao-usuario"></strong> · <a href="#" id="sair">Sair</a></p>
           <p class="nota">Você recebe um .zip com o arquivo convertido, um <code>propriedades.json</code> com todos os dados das peças e um LEIA-ME.</p>
         </div>
       </div>
@@ -496,6 +497,23 @@
       <a class="botao botao--contorno" id="compartilhar-linkedin" target="_blank" rel="noopener">LinkedIn</a>
     </div>
     <p class="estado" id="estado-compartilhar" role="status"></p>
+  </dialog>
+
+  <!-- ===================================================== JANELA: LOGIN (só para converter) -->
+  <dialog class="janela janela--pequena" id="janela-login" aria-labelledby="titulo-login">
+    <form id="form-login" novalidate>
+      <button type="button" class="janela__fechar" data-fechar aria-label="Fechar">×</button>
+      <h2 id="titulo-login">Entrar para converter</h2>
+      <p class="janela__sub">A prévia é livre. Para converter e baixar, entre com o seu acesso de testes.</p>
+      <label>Usuário<input name="usuario" required maxlength="100" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+      <label>Senha<input name="senha" type="password" required maxlength="200" autocomplete="current-password"></label>
+      <p class="estado" id="estado-login" role="status"></p>
+      <div class="janela__acoes">
+        <button type="submit" class="botao">Entrar e converter</button>
+        <button type="button" class="botao botao--contorno" data-fechar>Cancelar</button>
+      </div>
+      <p class="janela__nota">Ainda não tem acesso? <a href="#" id="pedir-acesso">Peça o seu</a>.</p>
+    </form>
   </dialog>
 
   <script type="module" src="/software/app.js"></script>
