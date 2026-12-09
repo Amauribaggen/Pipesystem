@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Conversor de bibliotecas BIM/CAD | PipeSystem</title>
+  <link rel="stylesheet" href="/p/6p7jxgb6zkxt3yav/style.css">
+  <script type="importmap">
+    { "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+        "web-ifc": "https://cdn.jsdelivr.net/npm/web-ifc@0.0.66/web-ifc-api.js",
+        "jszip": "https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm"
+    } }
+  </script>
+</head>
+<body>
+  <header class="topo">
+    <div class="container">
+      <a class="logo" href="/">Pipe<span>System</span></a>
+      <span class="titulo-topo">Conversor de bibliotecas BIM/CAD</span>
+      <span class="selo-prototipo">versão de testes</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="intro">
+      <h1>Converta a biblioteca do fabricante para o formato do seu software</h1>
+      <p>Envie o arquivo que você baixou do fabricante, confira a prévia e baixe no formato que você usa.
+        <strong>A conversão acontece no seu computador: o arquivo não é enviado para nenhum servidor.</strong></p>
+    </section>
+
+    <!-- Passo 1 -->
+    <section class="cartao" id="passo-envio">
+      <h2><span class="num">1</span> Escolher o arquivo</h2>
+      <label class="area-envio" id="area-envio">
+        <input type="file" id="arquivo" hidden>
+        <strong>Arraste o arquivo aqui</strong> ou clique para escolher
+        <small id="aceitos">IFC, STEP, IGES, DXF, OBJ, STL, GLB, PLY</small>
+      </label>
+      <div class="opcoes">
+        <label>Unidade (para OBJ, STL e DXF sem unidade)
+          <select id="unidade">
+            <option value="mm" selected>milímetros</option>
+            <option value="cm">centímetros</option>
+            <option value="m">metros</option>
+            <option value="pol">polegadas</option>
+          </select>
+        </label>
+        <label>Qualidade da malha (para STEP/IGES)
+          <select id="qualidade">
+            <option value="baixa">baixa (arquivo leve)</option>
+            <option value="media" selected>média</option>
+            <option value="alta">alta (mais detalhes)</option>
+          </select>
+        </label>
+      </div>
+      <p class="amostras">Sem arquivo à mão? Teste com uma amostra (conexões PPR DN20, 25 e 32):
+        <span id="lista-amostras"></span>
+      </p>
+      <p class="estado" id="estado-envio" role="status"></p>
+    </section>
+
+    <!-- Passo 2 -->
+    <section class="cartao oculto" id="passo-previa">
+      <h2><span class="num">2</span> Conferir a biblioteca</h2>
+      <p class="resumo" id="resumo"></p>
+      <ul class="avisos" id="avisos"></ul>
+      <div class="familias oculto" id="familias"></div>
+      <div class="previa-grade">
+        <div class="visualizador" id="visualizador"><span class="dica">Arraste para girar, role para aproximar · setas laranja = conectores</span></div>
+        <div class="pecas" id="pecas"></div>
+      </div>
+    </section>
+
+    <!-- Passo 3 -->
+    <section class="cartao oculto" id="passo-conversao">
+      <h2><span class="num">3</span> Escolher o formato e baixar</h2>
+      <div class="formatos" id="formatos"></div>
+      <button class="botao" id="baixar" disabled>Converter e baixar</button>
+      <p class="estado" id="estado-conversao" role="status"></p>
+      <p class="nota">Você recebe um .zip com o arquivo convertido, um <code>propriedades.json</code> com todos os dados das peças e um LEIA-ME.</p>
+      <div class="conector">
+        <strong>Usa Revit?</strong> Baixe no formato <em>Pacote neutro</em> e importe com o conector gratuito:
+        cada peça vira uma família (.rfa) com geometria, parâmetros e conectores de tubo, criada dentro do seu
+        próprio Revit (2023 a 2026). Peças iguais em vários diâmetros viram uma única família que muda de tamanho.
+        <a class="botao botao--contorno" href="/p/6p7jxgb6zkxt3yav/downloads/ConversorBIM-Revit.zip" download>Baixar conector para Revit</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape container">Versão de testes. Os arquivos são processados no seu navegador e não são enviados nem guardados.
+    Respeite os termos de uso das bibliotecas de cada fabricante.</footer>
+
+  <script type="module" src="/p/6p7jxgb6zkxt3yav/app.js"></script>
+</body>
+</html>
