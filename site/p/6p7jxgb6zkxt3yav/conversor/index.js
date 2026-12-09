@@ -6,20 +6,33 @@ import { lerIfc, gravarIfc } from './ifc.js';
 import { lerStep } from './step.js';
 import { lerMalha, gravarObj, gravarStl, gravarPly, gravarGlb } from './malhas.js';
 import { lerDxf, gravarDxf } from './dxf.js';
+import { lerDwg } from './dwg.js';
+import { gravarStep } from './step_gravar.js';
+import { gravarDae } from './dae.js';
 
 export { Biblioteca, Peca, Conector };
 
-export const ENTRADA = ['ifc', 'step', 'stp', 'iges', 'igs', 'brep', 'dxf', 'obj', 'stl', 'glb', 'gltf', 'ply', 'json'];
+export const ENTRADA = ['ifc', 'step', 'stp', 'iges', 'igs', 'brep', 'dwg', 'dxf', 'dae', 'obj', 'stl', 'glb', 'gltf', 'ply', 'json'];
 export const ACEITOS = [...ENTRADA, 'zip']; // .zip: biblioteca inteira do fabricante
+// formatos fechados que aparecem em bibliotecas de fabricante: o caminho que funciona para cada um
+const FECHADOS = {
+  rfa: 'use o conector do Revit (Exportar famílias)',
+  skp: 'use a extensão do SketchUp (Exportar para pacote neutro)',
+  x_t: 'Parasolid ainda não é lido; use o STEP do fabricante',
+  x_b: 'Parasolid ainda não é lido; use o STEP do fabricante',
+  sat: 'ACIS ainda não é lido; use o STEP do fabricante',
+};
 
 export const SAIDA = [
-  { id: 'ifc', titulo: 'IFC 4', detalhe: 'Revit, ArchiCAD, Tekla, BricsCAD, Vectorworks...', ext: 'ifc' },
-  { id: 'dxf', titulo: 'DXF com blocos', detalhe: 'AutoCAD, BricsCAD, ZWCAD, QCAD...', ext: 'dxf' },
-  { id: 'obj', titulo: 'OBJ', detalhe: 'SketchUp, Blender, 3ds Max, Rhino...', ext: 'obj' },
-  { id: 'stl', titulo: 'STL', detalhe: 'impressão 3D, SolidWorks, Inventor...', ext: 'stl' },
+  { id: 'json', titulo: 'Pacote neutro', detalhe: 'Revit e SketchUp, pelos conectores gratuitos', ext: 'json' },
+  { id: 'ifc', titulo: 'IFC 4', detalhe: 'Revit, ArchiCAD, Tekla, SketchUp Pro, Vectorworks...', ext: 'ifc' },
+  { id: 'step', titulo: 'STEP (AP214)', detalhe: 'SolidWorks, Inventor, Fusion, CATIA, NX, Creo, FreeCAD...', ext: 'step' },
+  { id: 'dxf', titulo: 'DXF com blocos', detalhe: 'AutoCAD, BricsCAD, ZWCAD (salve como DWG)...', ext: 'dxf' },
+  { id: 'dae', titulo: 'DAE (Collada)', detalhe: 'SketchUp (todas as versões), Blender, 3ds Max...', ext: 'dae' },
+  { id: 'obj', titulo: 'OBJ', detalhe: 'Rhino, Blender, 3ds Max, Cinema 4D...', ext: 'obj' },
+  { id: 'stl', titulo: 'STL', detalhe: 'impressão 3D', ext: 'stl' },
   { id: 'glb', titulo: 'glTF/GLB', detalhe: 'visualização web, Twinmotion, Unreal...', ext: 'glb' },
   { id: 'ply', titulo: 'PLY', detalhe: 'malha simples', ext: 'ply' },
-  { id: 'json', titulo: 'Pacote neutro', detalhe: 'para o conector gratuito do Revit', ext: 'json' },
 ];
 
 const GENERICO = /^(Sólido \d+|.*STEP translator.*)$/i;
@@ -33,8 +46,9 @@ async function lerBruto(bytes, nomeArquivo, opcoes) {
   else if (['step', 'stp'].includes(ext)) bib = await lerStep(bytes, nome, 'STEP', opcoes);
   else if (['iges', 'igs'].includes(ext)) bib = await lerStep(bytes, nome, 'IGES', opcoes);
   else if (ext === 'brep') bib = await lerStep(bytes, nome, 'BREP', opcoes);
-  else if (['obj', 'stl', 'ply', 'glb', 'gltf'].includes(ext)) bib = await lerMalha(bytes, nome, ext, opcoes);
+  else if (['obj', 'stl', 'ply', 'glb', 'gltf', 'dae'].includes(ext)) bib = await lerMalha(bytes, nome, ext, opcoes);
   else if (ext === 'dxf') bib = lerDxf(bytes, nome, opcoes);
+  else if (ext === 'dwg') bib = await lerDwg(bytes, nome, opcoes);
   else if (ext === 'json') bib = lerPacote(bytes, nome);
   else throw new Error(`Formato .${ext} ainda não suportado. Aceitos: ${ENTRADA.join(', ')}`);
   // arquivo de uma peça só, sem nome de produto: a peça recebe o nome do arquivo (ex.: "Te 90 DN25.step")
@@ -85,7 +99,7 @@ export async function ler(bytes, nomeArquivo, opcoes = {}) {
  * Biblioteca só. arquivos: [{ nome, bytes }]. progresso(texto) informa o andamento.
  */
 export async function lerVarios(arquivos, opcoes = {}, progresso = () => {}) {
-  const lista = [];
+  const lista = [], fechados = new Map();
   let nomeGeral = null;
   for (const a of arquivos) {
     if (!a.nome.toLowerCase().endsWith('.zip')) { lista.push(a); continue; }
@@ -99,9 +113,11 @@ export async function lerVarios(arquivos, opcoes = {}, progresso = () => {}) {
       if (/\.propriedades\.json$/i.test(nome)) { opcoes = { ...opcoes, propriedades: await entrada.async('string') }; continue; }
       const ext = nome.split('.').pop().toLowerCase();
       if (ENTRADA.includes(ext)) lista.push({ nome, bytes: await entrada.async('uint8array') });
+      else if (FECHADOS[ext]) fechados.set(ext, (fechados.get(ext) || 0) + 1);
     }
   }
-  if (!lista.length) throw new Error('Nenhum arquivo de formato aceito foi encontrado.');
+  const avisosFechados = [...fechados].map(([ext, n]) => `${n} arquivo(s) .${ext} no .zip não foram lidos: ${FECHADOS[ext]}`);
+  if (!lista.length) throw new Error(avisosFechados.length ? avisosFechados.join(' ') : 'Nenhum arquivo de formato aceito foi encontrado.');
   if (lista.length === 1 && !nomeGeral) return finalizar(await lerBruto(lista[0].bytes, lista[0].nome, opcoes), opcoes);
 
   const bib = new Biblioteca(nomeGeral || 'biblioteca', '');
@@ -122,6 +138,7 @@ export async function lerVarios(arquivos, opcoes = {}, progresso = () => {}) {
   }
   bib.formatoOrigem = [...formatos].join(', ');
   if (lista.length > 1) bib.avisos.unshift(`${lidos} de ${lista.length} arquivos lidos.`);
+  bib.avisos.push(...avisosFechados);
   progresso('Procurando conectores e famílias de tamanhos…');
   return finalizar(bib, opcoes);
 }
@@ -131,7 +148,7 @@ export function converter(bib, formato, base = bib.nome) {
   const s = SAIDA.find((x) => x.id === formato);
   if (!s) throw new Error(`Formato de destino '${formato}' não suportado.`);
   const dados = {
-    ifc: gravarIfc, dxf: gravarDxf, obj: gravarObj, stl: gravarStl, glb: gravarGlb, ply: gravarPly, json: gravarPacote,
+    ifc: gravarIfc, dxf: gravarDxf, step: gravarStep, dae: gravarDae, obj: gravarObj, stl: gravarStl, glb: gravarGlb, ply: gravarPly, json: gravarPacote,
   }[formato](bib);
   return { nome: `${base}.${s.ext}`, dados };
 }

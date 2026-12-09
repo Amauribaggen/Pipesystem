@@ -5,20 +5,26 @@ import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { PLYLoader } from 'three/addons/loaders/PLYLoader.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Biblioteca, Peca, Conector, UNIDADES } from './modelo.js';
+import { dadosDoDae } from './dae.js';
 
 const texto = (bytes) => new TextDecoder().decode(bytes);
 
 export async function lerMalha(bytes, nome, formato, { unidade = 'mm' } = {}) {
   const bib = new Biblioteca(nome, formato.toUpperCase());
-  let raiz;
+  let raiz, dadosDae = null;
   if (formato === 'obj') raiz = new OBJLoader().parse(texto(bytes));
   else if (formato === 'stl') raiz = new THREE.Mesh(new STLLoader().parse(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)));
   else if (formato === 'ply') raiz = new THREE.Mesh(new PLYLoader().parse(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)));
-  else {
+  else if (formato === 'dae') {
+    const { ColladaLoader } = await import('three/addons/loaders/ColladaLoader.js');
+    const xml = texto(bytes);
+    raiz = new ColladaLoader().parse(xml, '').scene; // já em metros e com Y para cima
+    dadosDae = dadosDoDae(xml);
+  } else {
     const buf = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
     raiz = (await new GLTFLoader().parseAsync(buf, '')).scene;
   }
-  const gltf = formato === 'glb' || formato === 'gltf';
+  const gltf = formato === 'glb' || formato === 'gltf' || formato === 'dae'; // metros e Y para cima
   // glTF é sempre em metros e com Y para cima; os demais não guardam unidade
   const escala = gltf ? 1 : UNIDADES[unidade] || 0.001;
   if (!gltf) bib.avisos.push(`${formato.toUpperCase()} não guarda a unidade; foi considerado '${unidade}'.`);
@@ -38,7 +44,8 @@ export async function lerMalha(bytes, nome, formato, { unidade = 'mm' } = {}) {
     }
     const f = g.index ? Uint32Array.from(g.index.array) : Uint32Array.from({ length: p.count }, (_, k) => k);
     // extras do glTF (gravados por esta plataforma): propriedades, classe e conectores
-    const extras = o.userData && Object.keys(o.userData).length ? o.userData : o.parent?.userData || {};
+    let extras = o.userData && Object.keys(o.userData).length ? o.userData : o.parent?.userData || {};
+    if (dadosDae) extras = dadosDae.get(o.name) || dadosDae.get(o.parent?.name) || extras;
     // o GLTFLoader troca espaços por "_" no nome; o nome original vai nos extras
     let n = extras.nome || o.name || o.parent?.name || nome;
     contagem.set(n, (contagem.get(n) || 0) + 1);

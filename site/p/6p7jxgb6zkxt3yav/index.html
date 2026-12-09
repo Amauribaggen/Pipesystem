@@ -14,7 +14,8 @@
         "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
         "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
         "web-ifc": "https://cdn.jsdelivr.net/npm/web-ifc@0.0.66/web-ifc-api.js",
-        "jszip": "https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm"
+        "jszip": "https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm",
+        "@mlightcad/libredwg-web": "https://cdn.jsdelivr.net/npm/@mlightcad/libredwg-web@0.9.10/dist/libredwg-web.js"
     } }
   </script>
 </head>
@@ -25,25 +26,39 @@
         <svg viewBox="0 0 300 86" aria-hidden="true"><path d="M26 6c9 12 16 21 16 30a16 16 0 0 1-32 0c0-9 7-18 16-30z" fill="#1fb6c9"/><path d="M16 38c4 3 8 3 10 0s6-3 10 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><text x="56" y="40" textLength="230" lengthAdjust="spacingAndGlyphs" font-family="Montserrat, 'Arial Black', sans-serif" font-weight="800" font-size="28" fill="#fff">PIPESYSTEM</text><rect x="56" y="50" width="236" height="6" rx="3" fill="#1fb6c9"/><rect x="128" y="47" width="6" height="12" rx="1.5" fill="#0a2240" stroke="#7ee7f2" stroke-width="1.5"/><rect x="212" y="47" width="6" height="12" rx="1.5" fill="#0a2240" stroke="#7ee7f2" stroke-width="1.5"/><path d="M286 46l8 7-8 7" fill="none" stroke="#f2a03d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="57" y="80" textLength="235" lengthAdjust="spacing" font-family="Montserrat, Arial, sans-serif" font-weight="500" font-size="14" fill="#f2a03d">conduzindo soluções</text></svg>
       </a>
       <nav class="menu" aria-label="Seções">
+        <a href="#quadro-formatos">Formatos</a>
         <a href="#como-funciona">Como funciona</a>
         <a href="#video">Vídeo</a>
         <a href="#exemplos">Exemplos</a>
         <a href="#revit">Revit</a>
+        <a href="#sketchup">SketchUp</a>
         <a href="#duvidas">Dúvidas</a>
         <a class="menu__cta" href="#converter">Converter</a>
       </nav>
     </div>
   </header>
 
+  <!-- ===================================================== AVISO: EM CONSTRUÇÃO -->
+  <div class="aviso-construcao" role="region" aria-label="Página em construção">
+    <div class="container aviso-construcao__linha">
+      <p><span class="aviso-construcao__selo">🚧 Em construção</span>
+        Encontrou um erro ou tem uma ideia para melhorar? Conte para a gente. E se for útil para alguém, compartilhe o link.</p>
+      <div class="aviso-construcao__acoes">
+        <button type="button" class="botao botao--pequeno" data-abrir-retorno>Relatar erro ou sugerir melhoria</button>
+        <button type="button" class="botao botao--pequeno botao--claro" data-compartilhar>Compartilhar o link</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ===================================================== HERO -->
   <section class="hero">
     <div class="container hero__grade">
       <div>
-        <span class="selo">Conversor BIM/CAD · versão de testes</span>
+        <span class="selo">Conversor BIM/CAD · em construção</span>
         <h1>A biblioteca do fabricante, no formato do <em>seu</em> software</h1>
         <p class="hero__texto">Baixou famílias, blocos ou modelos 3D em um formato que você não usa? Converta conexões,
-          tubos, válvulas e equipamentos para IFC, DXF, OBJ, STL, glTF ou para o Revit, com geometria, dados do
-          fabricante e conectores de tubulação.</p>
+          tubos, válvulas e equipamentos entre IFC, STEP, DWG/DXF, Revit, SketchUp, OBJ, STL e glTF, com geometria,
+          dados do fabricante e conectores de tubulação.</p>
         <div class="hero__acoes">
           <a class="botao" href="#converter">Converter agora</a>
           <a class="botao botao--claro" href="#video">▶ Ver como funciona</a>
@@ -62,6 +77,52 @@
   </section>
 
   <main>
+    <!-- ===================================================== QUADRO DE FORMATOS -->
+    <section class="secao secao--quadro" id="quadro-formatos">
+      <div class="container">
+        <h2 class="secao__titulo">O que o conversor lê e grava</h2>
+        <p class="secao__sub">Formatos abertos são convertidos aqui mesmo, no navegador. Revit e SketchUp usam formatos fechados:
+          para eles há <b>conectores gratuitos</b> que rodam no programa que você já tem.</p>
+        <div class="tabela-rolagem">
+          <table class="quadro">
+            <thead>
+              <tr><th>Formato</th><th>Lê <small>(arquivo do fabricante)</small></th><th>Grava <small>(para o seu software)</small></th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">IFC</th>
+                <td><span class="st st--sim">Sim</span></td>
+                <td><span class="st st--sim">Sim</span> com dados e portas de conexão</td></tr>
+              <tr><th scope="row">STEP <small>e IGES</small></th>
+                <td><span class="st st--sim">Sim</span></td>
+                <td><span class="st st--sim">Sim</span> sólidos para SolidWorks, Inventor, Fusion, CATIA, NX, Creo</td></tr>
+              <tr><th scope="row">CAD – DXF</th>
+                <td><span class="st st--sim">Sim</span></td>
+                <td><span class="st st--sim">Sim</span> com blocos e atributos</td></tr>
+              <tr><th scope="row">CAD – DWG</th>
+                <td><span class="st st--parcial">Sim</span> malhas 3D e blocos; sólidos ACIS (3DSOLID) ainda não</td>
+                <td><span class="st st--sim">Sim</span> via DXF: abre em qualquer CAD e salva como DWG</td></tr>
+              <tr><th scope="row">Revit <small>(.rfa)</small></th>
+                <td><span class="st st--sim">Sim</span> com o conector gratuito (“Exportar famílias”)</td>
+                <td><span class="st st--sim">Sim</span> com o conector gratuito: famílias com conectores e vários diâmetros</td></tr>
+              <tr><th scope="row">SketchUp <small>(.skp)</small></th>
+                <td><span class="st st--sim">Sim</span> com a extensão gratuita</td>
+                <td><span class="st st--sim">Sim</span> DAE (todas as versões) ou extensão gratuita, com os dados</td></tr>
+              <tr><th scope="row">Parasolid <small>(.x_t)</small></th>
+                <td><span class="st st--nao">Ainda não</span> converta em STEP no Solid Edge Community Edition (gratuito)</td>
+                <td><span class="st st--nao">Não</span> use STEP</td></tr>
+              <tr><th scope="row">DAE, OBJ, STL, glTF, PLY</th>
+                <td><span class="st st--sim">Sim</span></td>
+                <td><span class="st st--sim">Sim</span></td></tr>
+              <tr><th scope="row">Plugin</th>
+                <td colspan="2" class="quadro__obs">Não é um formato de arquivo: é um programa do fabricante que se instala no Revit ou no AutoCAD.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="quadro__legenda"><span class="st st--sim">Sim</span> funciona <span class="st st--parcial">Sim</span> funciona com limites
+          <span class="st st--nao">Não</span> ainda não disponível</p>
+      </div>
+    </section>
+
     <!-- ===================================================== COMO FUNCIONA -->
     <section class="secao" id="como-funciona">
       <div class="container">
@@ -72,7 +133,7 @@
             <span class="passos__icone" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M10 6h20l8 8v28H10z" fill="#e7f8fa" stroke="#0e8fa1" stroke-width="2.5" stroke-linejoin="round"/><path d="M30 6v8h8" fill="none" stroke="#0e8fa1" stroke-width="2.5" stroke-linejoin="round"/><path d="M24 34V20m-6 6 6-6 6 6" fill="none" stroke="#f2a03d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
             <h3>1. Escolha os arquivos</h3>
             <p>Arraste o que você baixou do fabricante: um arquivo, vários, ou o <b>.zip da biblioteca inteira</b>.
-              Aceita IFC, STEP, IGES, DXF, OBJ, STL, glTF e PLY.</p>
+              Aceita IFC, STEP, IGES, DWG, DXF, DAE, OBJ, STL, glTF e PLY (e .rfa/.skp pelos conectores gratuitos).</p>
           </li>
           <li>
             <span class="passos__icone" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 6 40 15v18L24 42 8 33V15z" fill="#e7f8fa" stroke="#0e8fa1" stroke-width="2.5" stroke-linejoin="round"/><path d="M8 15l16 9 16-9M24 24v18" fill="none" stroke="#0e8fa1" stroke-width="2.5" stroke-linejoin="round"/><path d="M34 30l8 4" stroke="#f2a03d" stroke-width="3" stroke-linecap="round"/></svg></span>
@@ -231,8 +292,10 @@
               <tr><td>Revit (sem instalar nada)</td><td>IFC 4</td><td>Objetos com dados e portas de conexão (Inserir → Vincular/Abrir IFC)</td></tr>
               <tr><td><b>ArchiCAD</b>, Tekla, Vectorworks, Allplan, BricsCAD BIM</td><td>IFC 4</td><td>Objetos BIM com propriedades e conectores</td></tr>
               <tr><td><b>AutoCAD</b>, BricsCAD, ZWCAD, DraftSight, QCAD</td><td>DXF com blocos</td><td>Um bloco 3D por peça, com atributos do fabricante (em mm)</td></tr>
-              <tr><td><b>SketchUp</b>, Rhino, Blender, 3ds Max</td><td>OBJ</td><td>Um objeto por peça (em mm)</td></tr>
-              <tr><td>SolidWorks, Inventor, impressão 3D</td><td>STL</td><td>Malha única (em mm)</td></tr>
+              <tr><td><b>SketchUp</b> (todas as versões)</td><td>Pacote neutro + extensão gratuita, ou DAE</td><td>Um componente por peça; com a extensão, também os dados do fabricante e os conectores</td></tr>
+              <tr><td><b>SolidWorks</b>, Inventor, Fusion, CATIA, NX, Creo, FreeCAD</td><td>STEP</td><td>Um sólido por peça (faces planas), com o nome do produto</td></tr>
+              <tr><td>Rhino, Blender, 3ds Max, Cinema 4D</td><td>OBJ ou DAE</td><td>Um objeto por peça (em mm)</td></tr>
+              <tr><td>Impressão 3D</td><td>STL</td><td>Malha única (em mm)</td></tr>
               <tr><td>Twinmotion, Unreal, Enscape, visualizadores web</td><td>glTF/GLB</td><td>Modelo leve com dados das peças</td></tr>
             </tbody>
           </table>
@@ -253,6 +316,9 @@
             <li>As famílias (.rfa) são criadas numa pasta ao lado do .zip e carregadas no projeto, já com
               <b>conectores de tubo</b>, categoria certa (conexão, acessório, equipamento) e dados do fabricante.</li>
             <li>Para o traçado automático, adicione as famílias de conexão em <b>Preferências de roteamento</b> do tipo de tubo.</li>
+            <li><b>O caminho inverso também funciona:</b> em <b>Conversor BIM → Exportar famílias</b>, escolha uma pasta com
+              arquivos .rfa do fabricante. Sai um pacote neutro que você converte aqui para IFC, DWG/DXF, STEP ou SketchUp,
+              para entregar a quem não usa Revit.</li>
           </ol>
           <a class="botao" href="/p/6p7jxgb6zkxt3yav/downloads/ConversorBIM-Revit.zip" download>Baixar conector para Revit</a>
         </div>
@@ -269,8 +335,38 @@
       </div>
     </section>
 
+    <!-- ===================================================== SKETCHUP -->
+    <section class="secao secao--alt" id="sketchup">
+      <div class="container revit__grade">
+        <div>
+          <h2 class="secao__titulo">SketchUp: passo a passo</h2>
+          <p class="secao__sub" style="margin-bottom:0">Sem instalar nada: baixe em <b>DAE</b> e use Arquivo → Importar (todas as versões).
+            Com a extensão gratuita, vêm também os dados do fabricante e os conectores.</p>
+          <ol class="passo-a-passo">
+            <li><b>Instale a extensão</b> (uma vez só): baixe o arquivo .rbz abaixo e, no SketchUp, abra
+              <b>Extensões → Gerenciador de extensões → Instalar extensão</b>. Funciona no SketchUp 2019 ou mais novo.</li>
+            <li><b>Converta aqui</b> a biblioteca escolhendo o formato <b>Pacote neutro</b> e baixe o .zip.</li>
+            <li>No SketchUp: <b>Extensões → Conversor BIM → Importar biblioteca</b>. Cada peça vira um componente com
+              os dados do fabricante (Informações da entidade) e as bocas marcadas com pontos e linhas-guia.</li>
+            <li><b>Tem um .skp do fabricante?</b> Abra no SketchUp e use <b>Extensões → Conversor BIM → Exportar para
+              pacote neutro</b>. Depois converta o arquivo aqui para IFC, Revit, DWG/DXF ou STEP.</li>
+          </ol>
+          <a class="botao" href="/p/6p7jxgb6zkxt3yav/downloads/ConversorBIM-SketchUp.rbz" download>Baixar extensão para SketchUp</a>
+        </div>
+        <aside class="revit__quadro">
+          <h3>O que o SketchUp recebe</h3>
+          <ul class="lista-check">
+            <li>Um componente por peça, na posição original</li>
+            <li>Fabricante, código, material e diâmetro como atributos</li>
+            <li>Bocas de conexão marcadas para encaixar os tubos</li>
+            <li>Tudo numa etiqueta (tag) com o nome da biblioteca</li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+
     <!-- ===================================================== DÚVIDAS -->
-    <section class="secao secao--alt" id="duvidas">
+    <section class="secao" id="duvidas">
       <div class="container container--estreito">
         <h2 class="secao__titulo">Dúvidas frequentes</h2>
         <details open>
@@ -280,6 +376,13 @@
           <p>Os <b>conectores de tubulação</b> são encontrados automaticamente nas bocas com encaixe ou flange (conexões,
             registros, válvulas). Em equipamentos complexos (bombas, aquecedores), confira as setas na prévia; se o
             arquivo do fabricante for IFC com portas de conexão, elas são usadas como vieram.</p>
+        </details>
+        <details>
+          <summary>Funciona com todos os formatos, de qualquer um para qualquer outro?</summary>
+          <p>Quase todos, nos dois sentidos: veja o <a href="#quadro-formatos">quadro “O que o conversor lê e grava”</a>
+            no início da página. Revit e SketchUp usam formatos fechados; por isso a leitura e a gravação nativas são
+            feitas pelos <b>conectores gratuitos</b>, que rodam no programa que você já tem. Parasolid (.x_t) ainda não é
+            lido: converta em STEP no Solid Edge Community Edition (gratuito) ou peça o STEP ao fabricante.</p>
         </details>
         <details>
           <summary>Preciso converter item por item ou posso mandar a biblioteca inteira?</summary>
@@ -309,14 +412,91 @@
         </details>
       </div>
     </section>
+    <!-- ===================================================== AJUDE A MELHORAR -->
+    <section class="secao secao--escura" id="ajude">
+      <div class="container ajude__grade">
+        <div>
+          <span class="selo">🚧 Em construção</span>
+          <h2 class="secao__titulo">Ajude a melhorar o conversor</h2>
+          <p>Encontrou um erro, um arquivo que não abriu direito ou tem uma ideia? Conte para a gente: cada relato vira
+            melhoria. Se puder, anexe um print da tela.</p>
+        </div>
+        <div class="ajude__cartoes">
+          <button type="button" class="ajude__cartao" data-abrir-retorno data-tipo="Erro">
+            <span aria-hidden="true">🐞</span><b>Relatar um erro</b><small>algo não funcionou como esperado</small>
+          </button>
+          <button type="button" class="ajude__cartao" data-abrir-retorno data-tipo="Sugestão">
+            <span aria-hidden="true">💡</span><b>Sugerir melhoria</b><small>um formato, um recurso, um ajuste</small>
+          </button>
+          <button type="button" class="ajude__cartao" data-compartilhar>
+            <span aria-hidden="true">🔗</span><b>Compartilhar o link</b><small>com colegas que trabalham com BIM/CAD</small>
+          </button>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="rodape">
     <div class="container">
-      <p><b>Conversor BIM/CAD PipeSystem</b> · versão de testes. Arquivos processados no seu navegador, sem envio nem armazenamento.</p>
-      <p><a href="/">Voltar ao portal PipeSystem</a></p>
+      <p><b>Conversor BIM/CAD PipeSystem</b> · em construção. Arquivos processados no seu navegador, sem envio nem armazenamento.</p>
+      <p><a href="/">Voltar ao portal PipeSystem</a> · <a href="/privacidade">Política de Privacidade</a></p>
     </div>
   </footer>
+
+  <!-- botão fixo: sempre à mão -->
+  <button type="button" class="botao-flutuante" data-abrir-retorno aria-label="Relatar erro ou sugerir melhoria">💬 Erro ou sugestão?</button>
+
+  <!-- ===================================================== JANELA: ERRO OU SUGESTÃO -->
+  <dialog class="janela" id="janela-retorno" aria-labelledby="titulo-retorno">
+    <form id="form-retorno" method="dialog" novalidate>
+      <button type="button" class="janela__fechar" data-fechar aria-label="Fechar">×</button>
+      <h2 id="titulo-retorno">Relatar erro ou sugerir melhoria</h2>
+      <p class="janela__sub">Sua mensagem chega direto na equipe da PipeSystem. Respondemos por e-mail.</p>
+      <input type="hidden" name="form-name" value="contato">
+      <input type="hidden" name="assunto" value="Conversor BIM">
+      <input type="hidden" name="origem" value="Conversor BIM/CAD (página em construção)">
+      <input type="hidden" name="contexto" value="">
+      <p class="campo-robo" aria-hidden="true"><label>Não preencha <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+      <fieldset class="janela__tipo">
+        <legend>É sobre</legend>
+        <label><input type="radio" name="tipo" value="Erro" checked> 🐞 Um erro</label>
+        <label><input type="radio" name="tipo" value="Sugestão"> 💡 Uma sugestão</label>
+      </fieldset>
+      <label>Conte o que aconteceu ou o que você sugere *
+        <textarea name="mensagem" rows="5" required maxlength="4000"
+          placeholder="Ex.: o arquivo DWG do fabricante X não mostrou as peças; ou: seria ótimo converter para o formato Y"></textarea></label>
+      <div class="janela__duas">
+        <label>Seu nome *<input name="nome" required maxlength="200" autocomplete="name"></label>
+        <label>Seu e-mail *<input name="email" type="email" required maxlength="200" autocomplete="email"></label>
+      </div>
+      <label>Print da tela ou arquivo <small>(opcional, até 4 MB: imagem, PDF ou texto)</small>
+        <input name="arquivo" type="file" accept=".png,.jpg,.jpeg,.webp,.pdf,.txt,.csv"></label>
+      <label class="janela__aceite"><input type="checkbox" name="privacidade" value="sim" required>
+        Li e aceito a <a href="/privacidade" target="_blank" rel="noopener">Política de Privacidade</a>.</label>
+      <p class="estado" id="estado-retorno" role="status"></p>
+      <div class="janela__acoes">
+        <button type="submit" class="botao">Enviar</button>
+        <button type="button" class="botao botao--contorno" data-fechar>Cancelar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ===================================================== JANELA: COMPARTILHAR -->
+  <dialog class="janela janela--pequena" id="janela-compartilhar" aria-labelledby="titulo-compartilhar">
+    <button type="button" class="janela__fechar" data-fechar aria-label="Fechar">×</button>
+    <h2 id="titulo-compartilhar">Compartilhar o conversor</h2>
+    <p class="janela__sub">A página não aparece no Google: só entra quem tem o link.</p>
+    <div class="compartilhar__link">
+      <input id="link-pagina" readonly aria-label="Link da página">
+      <button type="button" class="botao botao--pequeno" id="copiar-link">Copiar</button>
+    </div>
+    <div class="compartilhar__redes">
+      <a class="botao botao--contorno" id="compartilhar-whatsapp" target="_blank" rel="noopener">WhatsApp</a>
+      <a class="botao botao--contorno" id="compartilhar-email">E-mail</a>
+      <a class="botao botao--contorno" id="compartilhar-linkedin" target="_blank" rel="noopener">LinkedIn</a>
+    </div>
+    <p class="estado" id="estado-compartilhar" role="status"></p>
+  </dialog>
 
   <script type="module" src="/p/6p7jxgb6zkxt3yav/app.js"></script>
 </body>

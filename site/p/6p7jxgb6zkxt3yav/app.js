@@ -48,11 +48,24 @@ function estado(el, texto, tipo = '') {
 
 const espera = () => new Promise((r) => setTimeout(r, 30)); // deixa a tela atualizar antes do trabalho pesado
 
+// formatos fechados: em vez de "não suportado", explica o caminho que funciona
+const ORIENTACAO = {
+  rfa: 'Arquivos do Revit (.rfa) são lidos pelo conector gratuito: no Revit, use Conversor BIM → Exportar famílias e envie aqui o pacote gerado (.json). Veja a seção Revit nesta página.',
+  rvt: 'Projetos do Revit (.rvt) não são bibliotecas. Abra as famílias (.rfa) e use Conversor BIM → Exportar famílias no Revit.',
+  skp: 'Arquivos do SketchUp (.skp) são lidos pela extensão gratuita: abra o arquivo no SketchUp e use Extensões → Conversor BIM → Exportar para pacote neutro. Veja a seção SketchUp nesta página.',
+  x_t: 'Parasolid (.x_t) ainda não é lido. Peça o STEP ao fabricante (quase todos oferecem) ou abra o .x_t no Solid Edge Community Edition (gratuito) e salve em STEP.',
+  x_b: 'Parasolid (.x_b) ainda não é lido. Peça o STEP ao fabricante ou abra o arquivo no Solid Edge Community Edition (gratuito) e salve em STEP.',
+  sat: 'ACIS (.sat) ainda não é lido. Peça o STEP ou o IFC ao fabricante.',
+};
+
 async function abrir(arquivos) {
   const total = arquivos.reduce((s, a) => s + a.size, 0);
   if (total > TAMANHO_MAXIMO) return estado($('estado-envio'), 'Arquivos somam mais de 300 MB.', 'erro');
   const validos = arquivos.filter((a) => ACEITOS.includes(a.name.split('.').pop().toLowerCase()));
-  if (!validos.length) return estado($('estado-envio'), `Nenhum arquivo de formato aceito. Aceitos: ${ACEITOS.join(', ')}`, 'erro');
+  const orientacoes = [...new Set(arquivos.map((a) => ORIENTACAO[a.name.split('.').pop().toLowerCase()]).filter(Boolean))];
+  if (!validos.length) {
+    return estado($('estado-envio'), orientacoes.length ? orientacoes.join(' ') : `Nenhum arquivo de formato aceito. Aceitos: ${ACEITOS.join(', ')}`, 'erro');
+  }
   const titulo = validos.length === 1 ? validos[0].name : `${validos.length} arquivos`;
   estado($('estado-envio'), `Lendo ${titulo}… (na primeira leitura de IFC ou STEP o navegador baixa o leitor do formato)`);
   $('passo-previa').classList.add('oculto');
@@ -63,6 +76,7 @@ async function abrir(arquivos) {
     atual = await lerVarios(dados, { unidade: $('unidade').value, qualidade: $('qualidade').value },
       (texto) => estado($('estado-envio'), texto));
     if (validos.length > 1 && atual.nome === 'biblioteca') atual.nome = 'biblioteca_convertida';
+    atual.avisos.push(...orientacoes);
     estado($('estado-envio'), `${titulo}: ${atual.pecas.length} peça(s) lida(s).`, 'ok');
     const r = atual.resumo();
     mostrarResumo(r);
@@ -214,7 +228,8 @@ $('baixar').addEventListener('click', async () => {
       'propriedades.json traz todos os dados de cada peça (fabricante, código, material, conectores...).',
       'OBJ, STL e PLY não guardam esses dados dentro do arquivo. Unidade de OBJ/STL/PLY/DXF: milímetros.',
       ...(atual.avisos.length ? ['', 'Avisos da conversão:', ...atual.avisos.map((a) => `- ${a}`)] : []),
-      '', 'Convertido no navegador pelo Conversor BIM PipeSystem (versão de testes).',
+      '', 'Convertido no navegador pelo Conversor BIM PipeSystem (em construção).',
+      'Encontrou um erro ou tem uma sugestão? Use o botão "Relatar erro ou sugerir melhoria" na página do conversor.',
     ].join('\r\n'));
     const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
     const nomeZip = `${base}_${formato}.zip`;
@@ -228,4 +243,68 @@ $('baixar').addEventListener('click', async () => {
   } finally {
     $('baixar').disabled = false;
   }
+});
+
+// ---------------------------------------------------------------- erro ou sugestão
+const janelaRetorno = $('janela-retorno'), formRetorno = $('form-retorno');
+document.querySelectorAll('[data-abrir-retorno]').forEach((b) => b.addEventListener('click', () => {
+  if (b.dataset.tipo) formRetorno.querySelector(`input[name=tipo][value="${b.dataset.tipo}"]`).checked = true;
+  estado($('estado-retorno'), '');
+  janelaRetorno.showModal();
+  formRetorno.querySelector('textarea').focus();
+}));
+document.querySelectorAll('dialog [data-fechar]').forEach((b) => b.addEventListener('click', () => b.closest('dialog').close()));
+document.querySelectorAll('dialog').forEach((d) => d.addEventListener('click', (e) => { if (e.target === d) d.close(); }));
+
+formRetorno.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const aviso = $('estado-retorno');
+  if (!formRetorno.mensagem.value.trim()) return estado(aviso, 'Escreva o que aconteceu ou a sua sugestão.', 'erro');
+  if (!formRetorno.nome.value.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formRetorno.email.value)) return estado(aviso, 'Informe seu nome e um e-mail válido.', 'erro');
+  if (!formRetorno.privacidade.checked) return estado(aviso, 'É preciso aceitar a Política de Privacidade.', 'erro');
+  const arq = formRetorno.arquivo.files[0];
+  if (arq && arq.size > 4 * 1024 * 1024) return estado(aviso, 'O arquivo passa de 4 MB.', 'erro');
+  const tipo = formRetorno.tipo.value;
+  formRetorno.assunto.value = `Conversor BIM: ${tipo}`;
+  // contexto técnico ajuda a reproduzir o problema (sem o arquivo convertido, que não sai do computador)
+  formRetorno.contexto.value = [
+    atual ? `Biblioteca aberta: ${atual.nome} (${atual.formatoOrigem}, ${atual.pecas.length} peças)` : 'Nenhuma biblioteca aberta',
+    `Navegador: ${navigator.userAgent}`, `Tela: ${innerWidth}x${innerHeight}`,
+  ].join(' | ');
+  const botao = formRetorno.querySelector('button[type=submit]');
+  botao.disabled = true;
+  estado(aviso, 'Enviando…');
+  try {
+    const r = await fetch('/api/enviar', { method: 'POST', body: new FormData(formRetorno) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.ok) throw new Error(j.erro || 'Não foi possível enviar agora.');
+    estado(aviso, 'Recebido, obrigado! Vamos analisar e responder por e-mail.', 'ok');
+    formRetorno.mensagem.value = '';
+    formRetorno.arquivo.value = '';
+    setTimeout(() => janelaRetorno.close(), 2500);
+  } catch (erro) {
+    estado(aviso, `${erro.message} Se preferir, escreva para info@pipesystem.com.br.`, 'erro');
+  } finally {
+    botao.disabled = false;
+  }
+});
+
+// ---------------------------------------------------------------- compartilhar o link
+const linkPagina = location.origin + location.pathname.replace(/\/$/, '');
+const textoConvite = 'Conversor gratuito de bibliotecas BIM/CAD de fabricantes (IFC, STEP, DWG/DXF, Revit, SketchUp), da PipeSystem:';
+$('link-pagina').value = linkPagina;
+$('compartilhar-whatsapp').href = `https://wa.me/?text=${encodeURIComponent(`${textoConvite} ${linkPagina}`)}`;
+$('compartilhar-email').href = `mailto:?subject=${encodeURIComponent('Conversor de bibliotecas BIM/CAD')}&body=${encodeURIComponent(`${textoConvite}\n${linkPagina}`)}`;
+$('compartilhar-linkedin').href = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(linkPagina)}`;
+document.querySelectorAll('[data-compartilhar]').forEach((b) => b.addEventListener('click', async () => {
+  // no celular, usa a janela de compartilhar do próprio aparelho
+  if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+    try { await navigator.share({ title: 'Conversor BIM/CAD PipeSystem', text: textoConvite, url: linkPagina }); return; } catch { /* cancelado */ }
+  }
+  estado($('estado-compartilhar'), '');
+  $('janela-compartilhar').showModal();
+}));
+$('copiar-link').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(linkPagina); } catch { $('link-pagina').select(); document.execCommand('copy'); }
+  estado($('estado-compartilhar'), 'Link copiado.', 'ok');
 });

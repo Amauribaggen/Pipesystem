@@ -117,7 +117,7 @@ export function lerDxf(bytes, nome, { unidade = 'mm' } = {}) {
         const r = malha(b.ents, t2, profundidade + 1), base = v.length / 3;
         v.push(...r.v);
         for (const k of r.f) f.push(base + k);
-      } else if (!['ATTDEF', 'ATTRIB', 'SEQEND', 'VERTEX'].includes(e.tipo)) {
+      } else if (!['ATTDEF', 'ATTRIB', 'SEQEND', 'VERTEX', 'ENDBLK', 'BLOCK'].includes(e.tipo)) {
         ignorados.set(e.tipo, (ignorados.get(e.tipo) || 0) + 1);
       }
     }
