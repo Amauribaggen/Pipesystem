@@ -169,12 +169,16 @@ const fotos = [...new Set([
   ...D.PRODUCTS.flatMap(p => (p.fotos || []).map(f => f.src)),
   ...Object.values(D.SYSTEM_PHOTOS).flatMap(a => a.map(f => f.src)),
 ])].map(s => `${BASE}/${s}`);
-// Links que só preenchem o formulário de contato: o Google não precisa segui-los (ver também o robots.txt)
+// Links internos com parâmetro (?assunto=, ?de=, ?m=...) só repetem uma página que tem endereço próprio:
+// o Google não precisa segui-los (evita centenas de "página alternativa com tag canônica"; ver também o robots.txt)
+const NOFOLLOW_A = /<a\b[^>]*\bhref="\/[^"#]*\?[^"]*"[^>]*>/g;
+const comNofollow = tag => /\brel="[^"]*\bnofollow\b/.test(tag) ? tag
+  : /\brel="/.test(tag) ? tag.replace(/\brel="/, 'rel="nofollow ') : tag.replace(/^<a\b/, '<a rel="nofollow"');
 const marcarNofollow = dir => readdirSync(dir, { withFileTypes: true }).forEach(e => {
   const p = join(dir, e.name);
   if (e.isDirectory()) return marcarNofollow(p);
   if (!e.name.endsWith('.html')) return;
-  const h = readFileSync(p, 'utf8'), novo = h.replace(/<a (?![^>]*\brel=)([^>]*\bhref="[^"]*\?assunto=)/g, '<a rel="nofollow" $1');
+  const h = readFileSync(p, 'utf8'), novo = h.replace(NOFOLLOW_A, comNofollow);
   if (novo !== h) writeFileSync(p, novo);
 });
 marcarNofollow(out);

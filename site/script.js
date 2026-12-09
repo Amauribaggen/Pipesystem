@@ -1907,6 +1907,18 @@ function ligaBuscaTopo(input) {
   if (!seen && !location.hash && !location.search && location.pathname === '/') open();
 })();
 
+// ===== Links internos com parâmetro: nofollow também nos que o JavaScript monta (o build marca os do HTML) =====
+(() => {
+  const SEL = 'a[href^="/"][href*="?"]:not([rel~="nofollow"])';
+  const marca = raiz => {
+    if (raiz.matches && raiz.matches(SEL)) raiz.rel = ((raiz.getAttribute('rel') || '') + ' nofollow').trim();
+    if (raiz.querySelectorAll) raiz.querySelectorAll(SEL).forEach(a => { a.rel = ((a.getAttribute('rel') || '') + ' nofollow').trim(); });
+  };
+  marca(document);
+  new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) marca(n); })))
+    .observe(document.body, { childList: true, subtree: true });
+})();
+
 // ===== Ferramentas de dimensionamento sob demanda =====
 // Lista de materiais, preços SINAPI, calculadoras, esquema e validador (~175 KB) só carregam quando o visitante chega
 // perto de Dimensionamento ou de Guias práticos (os comparativos usam os preços SINAPI), ou vai a uma seção abaixo delas.
