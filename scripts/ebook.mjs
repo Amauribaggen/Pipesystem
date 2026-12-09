@@ -8,7 +8,10 @@ import { existsSync, readFileSync } from 'node:fs';
 const PIX = 'site/img/ebook/pix.json';
 export const EBOOK = {
   titulo: 'Hidráulica Predial na Prática',
-  preco: 'R$ 75,00',
+  preco: 'R$ 56,25',
+  // promoção: preço original riscado e tarja de desconto (tirar estas duas linhas encerra a promoção; o PIX é gerado com scripts/ebook-pix.py)
+  precoDe: 'R$ 75,00',
+  desconto: 25,
   paginas: 53,
   modulos: [
     ['A profissão, a segurança e as ferramentas', 'Frentes de trabalho, NRs 6, 10, 12, 17, 18, 33 e 35, EPIs, ferramentas e kit de urgência.'],
@@ -36,7 +39,10 @@ export function ebookPagina() {
   .eb{--eb-t:#0e7f8f;--eb-l:#e4e7ec}
   .eb__hero{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:40px;align-items:start;margin:8px 0 40px}
   .eb__capa{width:100%;height:auto;border-radius:6px;box-shadow:0 18px 40px -18px rgba(11,18,32,.45)}
-  .eb__preco{font-size:2.4rem;font-weight:800;color:#0b1220;letter-spacing:-.03em;margin:18px 0 2px}
+  .eb__preco{font-size:2.4rem;font-weight:800;color:#0b1220;letter-spacing:-.03em;margin:18px 0 2px;display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+  .eb__de{margin:18px 0 -14px;color:#8a94a3;font-size:1.15rem;font-weight:600}
+  .eb__de s{text-decoration-thickness:2px}
+  .eb__off{background:#14a44d;color:#fff;font-size:1.05rem;font-weight:800;letter-spacing:0;border-radius:6px;padding:4px 10px;line-height:1.2}
   .eb__fatos{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 22px;padding:0;list-style:none}
   .eb__fatos li{background:#e8f8fa;color:#0b1220;border-radius:999px;padding:5px 12px;font-size:.88rem;font-weight:600}
   .eb__mods{counter-reset:m;list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin:0 0 36px}
@@ -70,7 +76,8 @@ export function ebookPagina() {
       <h1 class="page__title">${esc(E.titulo)}</h1>
       <p class="sheet__desc page__lead">Guia prático para <b>encanadores</b> e <b>técnicos hidráulicos</b>: 12 módulos, normas ABNT e NRs, exemplos de obra e 50 questões com gabarito comentado.</p>
       <ul class="eb__fatos"><li>${E.paginas} páginas em PDF</li><li>12 módulos</li><li>50 questões + gabarito comentado</li><li>32 h de estudo</li><li>Certificado para quem acerta 38+</li></ul>
-      <p class="eb__preco">${esc(E.preco)}</p>
+      ${E.precoDe ? `<p class="eb__de">de <s>${esc(E.precoDe)}</s></p>` : ''}
+      <p class="eb__preco">${E.precoDe ? 'por ' : ''}${esc(E.preco)}${E.desconto ? `<span class="eb__off">${E.desconto}% OFF</span>` : ''}</p>
       <p style="margin:0 0 18px;color:#5f6b7a">Pagamento único por PIX. PDF enviado por e-mail em até 1 dia útil.</p>
       <a class="btn" href="#comprar">Comprar com PIX</a>
     </div>
@@ -193,7 +200,7 @@ export function ebookBanner(tag, titulo, sub, origem) {
   return `<a class="ebk" href="/ebook?de=${origem}" data-ebk="${origem}">
         <img class="ebk__capa" src="/img/ebook/capa.jpg" alt="" width="72" height="102" loading="lazy">
         <span class="ebk__txt"><span class="ebk__tag">${tag}</span><b class="ebk__tit">${titulo}</b><span class="ebk__sub">${sub}</span></span>
-        <span class="ebk__cta">Conheça o e-book<small>53 páginas · R$ 75,00 no PIX</small></span></a>`;
+        <span class="ebk__cta">Conheça o e-book<small>53 páginas · <s>R$ 75</s> R$ 56,25 no PIX (25% OFF)</small></span></a>`;
 }
 export const ebookBannerSistema = id => CONTEXTO_SISTEMA[id]
   ? ebookBanner('E-book · ' + CONTEXTO_SISTEMA[id][0], 'Aprenda a instalar e manter este sistema', CONTEXTO_SISTEMA[id][1], 'sistema-' + id.replace(/^sis-/, '')) : '';

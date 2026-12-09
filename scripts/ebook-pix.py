@@ -9,7 +9,7 @@ O código segue o padrão BR Code do Banco Central (EMV, PIX estático com valor
 """
 import json, sys, unicodedata, pathlib
 
-PRECO = '75.00'
+PRECO = '56.25'
 TXID = 'EBOOKHIDRAULICA'
 DESTINO = pathlib.Path(__file__).resolve().parent.parent / 'site' / 'img' / 'ebook'
 
