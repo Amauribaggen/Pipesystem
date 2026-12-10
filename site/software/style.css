@@ -236,6 +236,11 @@ details p { margin-top: .6rem; color: var(--muted); }
 .janela__duas { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
 .janela__acoes { display: flex; gap: .6rem; }
 .janela__nota { font-size: .85rem; color: var(--muted); }
+.confianca { margin-top: 1rem; border: 1px solid rgba(10, 34, 64, .12); border-radius: 12px; padding: .8rem 1rem; background: rgba(31, 182, 201, .06); font-size: .9rem; }
+.confianca summary { cursor: pointer; font-weight: 600; }
+.confianca ul { margin: .7rem 0 .5rem 1.1rem; display: grid; gap: .45rem; }
+.confianca p { color: var(--muted); font-size: .85rem; }
+.confianca .hash { word-break: break-all; font-size: .78rem; }
 .janela__nota a, .sessao a { color: var(--teal-dark, #0f7f8d); font-weight: 600; }
 .sessao { font-size: .85rem; color: var(--muted); margin-top: .5rem; }
 .campo-robo { position: absolute; left: -9999px; }

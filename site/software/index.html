@@ -42,7 +42,7 @@
   <div class="aviso-construcao" role="region" aria-label="Página em construção">
     <div class="container aviso-construcao__linha">
       <p><span class="aviso-construcao__selo">🚧 Em construção</span>
-        Encontrou um erro ou tem uma ideia para melhorar? Conte para a gente. E se for útil para alguém, compartilhe o link.</p>
+        Qualquer pessoa pode colaborar: encontrou um erro ou tem uma ideia? Conte para a gente. Para testar a conversão, peça login e senha temporários a <a href="mailto:info@pipesystem.com.br?subject=Acesso%20ao%20Conversor%20BIM">info@pipesystem.com.br</a>.</p>
       <div class="aviso-construcao__acoes">
         <button type="button" class="botao botao--pequeno" data-abrir-retorno>Relatar erro ou sugerir melhoria</button>
         <button type="button" class="botao botao--pequeno botao--claro" data-compartilhar>Compartilhar o link</button>
@@ -310,8 +310,9 @@
         <div>
           <h2 class="secao__titulo">Revit: passo a passo</h2>
           <ol class="passo-a-passo">
-            <li><b>Instale o conector gratuito</b> (uma vez só): baixe o .zip abaixo, extraia, clique com o botão direito em
-              <code>instalar.ps1</code> e escolha “Executar com o PowerShell”. Funciona no Revit 2023, 2024, 2025 e 2026.</li>
+            <li><b>Instale o conector gratuito</b> (uma vez só, sem instalador): baixe o .zip abaixo, extraia e copie os 2 itens
+              da pasta da sua versão para <code>%APPDATA%\Autodesk\Revit\Addins\&lt;versão&gt;</code>. O LEIA-ME explica em 6 passos.
+              Funciona no Revit 2023, 2024, 2025 e 2026.</li>
             <li><b>Converta aqui</b> a biblioteca do fabricante escolhendo o formato <b>Pacote neutro</b> e baixe o .zip.</li>
             <li>No Revit, abra seu projeto e clique em <b>Conversor BIM → Importar biblioteca</b>. Escolha o .zip baixado.</li>
             <li>As famílias (.rfa) são criadas numa pasta ao lado do .zip e carregadas no projeto, já com
@@ -322,6 +323,18 @@
               para entregar a quem não usa Revit.</li>
           </ol>
           <a class="botao" href="/software/downloads/ConversorBIM-Revit.zip" download>Baixar conector para Revit</a>
+          <details class="confianca">
+            <summary>🔒 O que tem no arquivo e como conferir</summary>
+            <ul>
+              <li><b>.zip de 97 KB, sem instalador e sem script:</b> uma pasta por versão do Revit, cada uma com o plugin
+                (<code>ConversorBIM.Revit.dll</code>) e um arquivo de texto <code>.addin</code>, mais o LEIA-ME.</li>
+              <li>Não pede administrador. O plugin não envia nada pela internet: só lê e grava os arquivos que você escolher.</li>
+              <li><b>Análise de cerca de 70 antivírus:</b> <a href="https://www.virustotal.com/gui/file/7962cf8f0e636dd53459b95cbe876fb7370803086e165df16fa313b4e863748c" target="_blank" rel="noopener">ver no VirusTotal</a>.</li>
+              <li><b>Impressão digital (SHA-256)</b>, para conferir que o arquivo é o original:<br><code class="hash">7962cf8f0e636dd53459b95cbe876fb7370803086e165df16fa313b4e863748c</code><br>
+                <small>No Windows: abra o PowerShell e digite <code>Get-FileHash</code> seguido do arquivo baixado.</small></li>
+            </ul>
+            <p>Na primeira vez, o Revit avisa que o plugin não tem assinatura digital (um certificado pago). Escolha “Sempre carregar”.</p>
+          </details>
         </div>
         <aside class="revit__quadro">
           <h3>O que o Revit recebe</h3>
@@ -353,6 +366,17 @@
               pacote neutro</b>. Depois converta o arquivo aqui para IFC, Revit, DWG/DXF ou STEP.</li>
           </ol>
           <a class="botao" href="/software/downloads/ConversorBIM-SketchUp.rbz" download>Baixar extensão para SketchUp</a>
+          <details class="confianca">
+            <summary>🔒 O que tem no arquivo e como conferir</summary>
+            <ul>
+              <li><b>.rbz de 5 KB</b> (um .zip com outro nome) com 2 arquivos de texto em Ruby, a linguagem das extensões do
+                SketchUp. Para ler o código, troque a extensão para .zip e abra.</li>
+              <li>A extensão não envia nada pela internet: só lê e grava os arquivos que você escolher.</li>
+              <li><b>Análise de cerca de 70 antivírus:</b> <a href="https://www.virustotal.com/gui/file/4aa8da2ba3177cf59f79ab00d5575fe3fbaf0f149b4a17ca93db4927b6b7bfc0" target="_blank" rel="noopener">ver no VirusTotal</a>.</li>
+              <li><b>Impressão digital (SHA-256):</b><br><code class="hash">4aa8da2ba3177cf59f79ab00d5575fe3fbaf0f149b4a17ca93db4927b6b7bfc0</code></li>
+            </ul>
+            <p>O SketchUp pode avisar que a extensão não é assinada. Ela ainda não passou pela loja oficial do SketchUp.</p>
+          </details>
         </div>
         <aside class="revit__quadro">
           <h3>O que o SketchUp recebe</h3>
@@ -394,6 +418,13 @@
           <summary>Meus arquivos são enviados para algum servidor?</summary>
           <p>Não. A conversão roda no seu navegador; o arquivo não sai do seu computador. Por isso a primeira leitura
             de um IFC ou STEP leva alguns segundos: o navegador baixa o leitor do formato uma vez.</p>
+        </details>
+        <details>
+          <summary>É seguro baixar os conectores do Revit e do SketchUp?</summary>
+          <p>Para converter, você não precisa baixar nada: tudo roda na página. Os conectores servem só para quem usa Revit
+            ou SketchUp. Eles não têm instalador nem script: são o plugin e arquivos de texto, que você mesmo copia. Junto de
+            cada botão de download, em “O que tem no arquivo e como conferir”, está a análise de cerca de 70 antivírus no
+            VirusTotal e a impressão digital (SHA-256) para conferir que o arquivo é o original.</p>
         </details>
         <details>
           <summary>E arquivos do Revit (.rfa)?</summary>
@@ -512,7 +543,7 @@
         <button type="submit" class="botao">Entrar</button>
         <button type="button" class="botao botao--contorno" data-fechar>Cancelar</button>
       </div>
-      <p class="janela__nota">Ainda não tem acesso? <a href="#" id="pedir-acesso">Peça o seu</a>.</p>
+      <p class="janela__nota">Ainda não tem acesso? <a href="#" id="pedir-acesso">Peça o seu</a> ou escreva para <a href="mailto:info@pipesystem.com.br?subject=Acesso%20ao%20Conversor%20BIM">info@pipesystem.com.br</a>.</p>
     </form>
   </dialog>
 
