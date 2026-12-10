@@ -18,7 +18,9 @@
   const mesLongo = ym => `${MESES[+ym.slice(5) - 1]}/${ym.slice(0, 4)}`;
   const fmtN = n => n.replace(/(\d{4})(\d{2})(\d{2})/, '$1.$2.$3');
 
-  let D, I, porId = {};
+  let D, I, ANOS = null, porId = {}, atual = '', relista = () => {};
+  const RADAR = window.RADAR || { k: '12m', janela: u => ({ meses: meses(u, 12), ant: meses(meses(u, 13)[0], 12), curto: '12 meses', rot: 'nos últimos 12 meses', antRot: 'os 12 meses anteriores', txt: '', antTxt: '' }), anos: () => Promise.resolve(null) };
+  const fonte = () => (RADAR.k !== '12m' && ANOS && ANOS.anos[RADAR.k]) || D;   // países, estados e portos do período
   const meses = (fim, n) => { const out = []; let [a, m] = fim.split('-').map(Number); for (let i = 0; i < n; i++) { out.unshift(`${a}-${String(m).padStart(2, '0')}`); if (--m === 0) { m = 12; a--; } } return out; };
   const mesesEntre = (a, b) => (+b.slice(0, 4) - +a.slice(0, 4)) * 12 + (+b.slice(5) - +a.slice(5)) + 1;
 
@@ -26,9 +28,9 @@
   function agrega(ncms) {
     const s = {};
     for (const n of ncms) for (const [ym, f, kg] of D.serie[n] || []) { const x = (s[ym] ||= [0, 0]); x[0] += f; x[1] += kg; }
-    const soma = campo => { const acc = {}; for (const n of ncms) for (const [nome, f, kg] of (D[campo][n] || [])) { const x = (acc[nome] ||= [0, 0]); x[0] += f; x[1] += kg; } return Object.entries(acc).map(([nome, [f, kg]]) => ({ nome, f, kg })).sort((a, b) => b.f - a.f); };
+    const Q = fonte(), soma = campo => { const acc = {}; for (const n of ncms) for (const [nome, f, kg] of (Q[campo][n] || [])) { const x = (acc[nome] ||= [0, 0]); x[0] += f; x[1] += kg; } return Object.entries(acc).map(([nome, [f, kg]]) => ({ nome, f, kg })).sort((a, b) => b.f - a.f); };
     const todos = Object.keys(s).sort();
-    const ult = meses(D.ultimoMes, 12), ant = meses(meses(D.ultimoMes, 13)[0], 12);
+    const J = RADAR.janela(D.ultimoMes), ult = J.meses, ant = J.ant;
     const tot = lista => lista.reduce((t, ym) => { const x = s[ym]; if (x) { t.f += x[0]; t.kg += x[1]; } return t; }, { f: 0, kg: 0 });
     const a12 = tot(ult), p12 = tot(ant);
     // importação dos mesmos NCMs (Radar de Importações), mesma janela
@@ -36,7 +38,7 @@
     if (I) for (const n of ncms) for (const [ym, f, kg] of I.serie[n] || []) { const x = (si[ym] ||= [0, 0]); x[0] += f; x[1] += kg; }
     const ti = lista => lista.reduce((t, ym) => { const x = si[ym]; if (x) { t.f += x[0]; t.kg += x[1]; } return t; }, { f: 0, kg: 0 });
     const i12 = ti(ult);
-    return { s, si, todos, a12, p12, i12, saldo: a12.f - i12.f, var: p12.f ? a12.f / p12.f - 1 : null, pais: soma('pais'), uf: soma('uf'), urf: soma('urf'), via: soma('via') };
+    return { J, s, si, todos, a12, p12, i12, saldo: a12.f - i12.f, var: p12.f ? a12.f / p12.f - 1 : null, pais: soma('pais'), uf: soma('uf'), urf: soma('urf'), via: soma('via') };
   }
 
   // ---------- gráfico de colunas ou de linha (uma ou duas séries) com dica ao passar o mouse ----------
@@ -101,21 +103,21 @@
     const maiores = [...G].sort((a, b) => b.a.a12.f - a.a.a12.f).slice(0, 8);
     const superavit = G.filter(x => x.a.saldo > 0 && x.a.a12.f >= 1e6).sort((a, b) => b.a.saldo - a.a.saldo).slice(0, 8);
     const covTxt = x => { const c = cobertura(x.a); return `<span class="imp__var imp__var--sobe">exporta ${c == null ? 'sem importar' : `${nf(c, c < 10 ? 1 : 0)} × o que importa`}</span>`; };
-    const unicos = [...new Set(G.flatMap(x => x.ncm))], tot = agrega(unicos), cov = cobertura(tot);
+    const unicos = [...new Set(G.flatMap(x => x.ncm))], tot = agrega(unicos), cov = cobertura(tot), J = tot.J;
     $('expResumo').innerHTML = `<div class="imp__kpis">
-        <div><small>Soma dos ${unicos.length} NCMs acompanhados</small><b>${usd(tot.a12.f)}</b><span>FOB exportado em 12 meses</span></div>
-        <div><small>Contra os 12 meses anteriores</small><b class="imp__var--${(tot.var || 0) >= 0 ? 'sobe' : 'desce'}">${tot.var == null ? '—' : pct(tot.var)}</b><span>${usd(tot.p12.f)} antes</span></div>
+        <div><small>Soma dos ${unicos.length} NCMs acompanhados</small><b>${usd(tot.a12.f)}</b><span>FOB exportado de ${J.txt}</span></div>
+        <div><small>Contra ${J.antRot}</small><b class="imp__var--${(tot.var || 0) >= 0 ? 'sobe' : 'desce'}">${tot.var == null ? '—' : pct(tot.var)}</b><span>${tot.var == null ? 'sem dados do período anterior' : `${usd(tot.p12.f)} de ${J.antTxt}`}</span></div>
         <div><small>Importado nos mesmos NCMs</small><b>${usd(tot.i12.f)}</b><span>saldo comercial ${saldoTxt(tot)}</span></div>
         <div><small>Cobertura das importações</small><b>${cov == null ? '—' : pct(cov, false)}</b><span>para cada US$ 1 importado, US$ ${cov == null ? '—' : nf(cov, 2)} exportado</span></div>
         <div><small>Principal destino</small><b>${esc(tot.pais[0]?.nome || '—')}</b><span>${tot.pais[0] ? `${pct(tot.pais[0].f / tot.a12.f, false)} do valor exportado` : ''}</span></div>
       </div>
       <p class="imp__nota">Esta soma <b>não é o tamanho da indústria brasileira de hidráulica</b>. Muitos NCMs abrangem também produtos de outros setores, como juntas automotivas, tubos para petróleo e gás e equipamentos industriais. Use o total como tendência; para cada material, veja o quadro próprio e o aviso sobre o NCM.</p>
-      <section class="imp__bloco"><h3>Para onde o Brasil mais exporta</h3><p class="imp__mini">Países de destino nos últimos 12 meses, somando todos os NCMs acompanhados.</p>${barras(tot.pais.slice(0, 10), tot.a12.f)}</section>`;
+      <section class="imp__bloco"><h3>Para onde o Brasil mais exporta</h3><p class="imp__mini">Países de destino ${J.rot}, somando todos os NCMs acompanhados.</p>${barras(tot.pais.slice(0, 10), tot.a12.f)}</section>`;
     $('expDestaques').innerHTML = `<div class="imp__ranks">
         <section><h3>Mais exportados</h3><ol class="imp__cards">${maiores.map(x => cartao(x)).join('')}</ol></section>
-        <section><h3>Onde o Brasil é superavitário</h3><p class="imp__mini">Exporta mais do que importa (saldo em 12 meses, acima de US$ 1 milhão exportado)</p><ol class="imp__cards">${superavit.map(x => cartao(x, x => saldoTxt(x.a).replace(/<\/?b[^>]*>/g, ''), covTxt)).join('') || '<li class="imp__vazio">Nenhum material com saldo positivo.</li>'}</ol></section>
-        <section><h3>Em alta</h3><p class="imp__mini">Maior crescimento contra os 12 meses anteriores (acima de US$ 1 milhão)</p><ol class="imp__cards">${altos.map(x => cartao(x)).join('')}</ol></section>
-        <section><h3>Em queda</h3><p class="imp__mini">Maior queda contra os 12 meses anteriores (acima de US$ 1 milhão)</p><ol class="imp__cards">${quedas.map(x => cartao(x)).join('')}</ol></section>
+        <section><h3>Onde o Brasil é superavitário</h3><p class="imp__mini">Exporta mais do que importa (saldo ${J.rot}, acima de US$ 1 milhão exportado)</p><ol class="imp__cards">${superavit.map(x => cartao(x, x => saldoTxt(x.a).replace(/<\/?b[^>]*>/g, ''), covTxt)).join('') || '<li class="imp__vazio">Nenhum material com saldo positivo.</li>'}</ol></section>
+        <section><h3>Em alta</h3><p class="imp__mini">Maior crescimento contra ${J.antRot} (acima de US$ 1 milhão)</p><ol class="imp__cards">${altos.map(x => cartao(x)).join('')}</ol></section>
+        <section><h3>Em queda</h3><p class="imp__mini">Maior queda contra ${J.antRot} (acima de US$ 1 milhão)</p><ol class="imp__cards">${quedas.map(x => cartao(x)).join('')}</ol></section>
       </div>`;
   }
 
@@ -124,7 +126,7 @@
     const cats = [...new Set(MAT.filter(m => D.materiais[m.id]).map(m => m.cat))];
     $('expCats').innerHTML = `<button type="button" class="nt__chip" aria-pressed="true" data-c="">Todas</button>` + cats.map(c => `<button type="button" class="nt__chip" aria-pressed="false" data-c="${esc(c)}">${esc(c)}</button>`).join('');
     let cat = '';
-    const cache = {}, valor = id => (cache[id] ??= agrega(D.materiais[id].ncm).a12.f);
+    let cache = {}; const valor = id => (cache[id] ??= agrega(D.materiais[id].ncm).a12.f);
     const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
     const lista = () => {
       const q = norm($('expBusca').value.trim());
@@ -133,14 +135,15 @@
     };
     $('expCats').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return; cat = b.dataset.c; $('expCats').querySelectorAll('.nt__chip').forEach(x => x.setAttribute('aria-pressed', x === b)); lista(); });
     $('expBusca').addEventListener('input', lista);
+    relista = () => { cache = {}; lista(); };
     lista();
   }
 
   // ---------- painel de um material ----------
   function detalhe(id, rolar) {
     const m = porId[id], c = D.materiais[id];
-    if (!m || !c) { $('expDetalhe').hidden = true; $('expInicio').hidden = false; return; }
-    const A = agrega(c.ncm), cov = cobertura(A);
+    if (!m || !c) { $('expDetalhe').hidden = true; $('expInicio').hidden = false; atual = ''; return; }
+    const A = agrega(c.ncm), cov = cobertura(A), J = A.J; atual = id;
     $('expInicio').hidden = true; const box = $('expDetalhe'); box.hidden = false;
     const preco = A.a12.kg ? A.a12.f / A.a12.kg : 0, precoI = A.i12.kg ? A.i12.f / A.i12.kg : 0;
     const top = A.pais.filter(p => p.kg > 0 && p.f / A.a12.f >= .01).slice(0, 10);
@@ -151,26 +154,26 @@
       <h2 class="imp__h2">${esc(m.name)}</h2>
       ${c.nota ? `<p class="imp__nota">${esc(c.nota)}</p>` : ''}
       ${A.a12.f ? `<div class="imp__kpis">
-        <div><small>Exportado em 12 meses</small><b>${usd(A.a12.f)}</b><span>FOB, ${mesLongo(meses(D.ultimoMes, 12)[0])} a ${mesLongo(D.ultimoMes)}</span></div>
-        <div><small>Contra os 12 meses anteriores</small><b class="imp__var--${(A.var || 0) >= 0 ? 'sobe' : 'desce'}">${A.var == null ? '—' : pct(A.var)}</b><span>${usd(A.p12.f)} antes</span></div>
+        <div><small>Exportado em ${J.curto}</small><b>${usd(A.a12.f)}</b><span>FOB, ${J.txt}</span></div>
+        <div><small>Contra ${J.antRot}</small><b class="imp__var--${(A.var || 0) >= 0 ? 'sobe' : 'desce'}">${A.var == null ? '—' : pct(A.var)}</b><span>${A.var == null ? 'sem dados do período anterior' : `${usd(A.p12.f)} de ${J.antTxt}`}</span></div>
         <div><small>Peso</small><b>${ton(A.a12.kg)}</b><span>preço médio ${pkg(preco)}</span></div>
         <div><small>Saldo comercial</small>${saldoTxt(A)}<span>importado ${usd(A.i12.f)}${cov != null ? ` · cobertura ${pct(cov, false)}` : ''}</span></div>
-      </div>` : '<p class="imp__nota">Sem exportação registrada nos últimos 12 meses.</p>'}
+      </div>` : `<p class="imp__nota">Sem exportação registrada ${J.rot}.</p>`}
       <section class="imp__bloco"><h3>Exportações por mês</h3><p class="imp__mini">Valor FOB em dólares, desde ${A.todos[0] ? mesLongo(A.todos[0]) : '—'}. O mês mais recente fica em laranja.</p><div id="expG1" class="imp__graf"></div></section>
       <section class="imp__bloco"><h3>Exportação contra importação</h3><p class="imp__mini">Valor FOB por mês dos mesmos NCMs. Quando a linha das exportações passa por cima, o Brasil vendeu mais do que comprou naquele mês.</p><div id="expG4" class="imp__graf"></div></section>
       <div class="imp__duas">
         <section class="imp__bloco"><h3>Preço médio por kg</h3><p class="imp__mini">Exportado contra importado, mês a mês. Mostra se o Brasil vende produtos de maior ou menor valor agregado do que compra.</p><div id="expG2" class="imp__graf"></div></section>
         <section class="imp__bloco"><h3>Sazonalidade</h3><p class="imp__mini">Média de cada mês do ano, em percentual do total anual exportado.</p><div id="expG3" class="imp__graf"></div></section>
       </div>
-      <section class="imp__bloco"><h3>Para onde vai</h3><p class="imp__mini">Países de destino nos últimos 12 meses, com o preço médio de cada um (acima de 1% do total).</p>
+      <section class="imp__bloco"><h3>Para onde vai</h3><p class="imp__mini">Países de destino ${J.rot}, com o preço médio de cada um (acima de 1% do total).</p>
         ${top.length ? barras(top, A.a12.f, p => ` <em class="imp__pk${p.f / p.kg < preco * .8 ? ' imp__pk--baixo' : p.f / p.kg > preco * 1.25 ? ' imp__pk--alto' : ''}">${pkg(p.f / p.kg)}</em>`) : '<p class="imp__mini">Sem destinos no período.</p>'}
         <p class="imp__mini">Preço em verde: pelo menos 20% abaixo da média. Em laranja: pelo menos 25% acima. O preço por kg varia com o mix de diâmetros, ligas e acabamentos vendidos a cada país.</p></section>
       <div class="imp__duas">
-        <section class="imp__bloco"><h3>De onde sai</h3><p class="imp__mini">Estado da empresa exportadora</p>${ufs.length ? barras(ufs, A.a12.f) : ''}</section>
-        <section class="imp__bloco"><h3>Por onde sai</h3><p class="imp__mini">Porto, aeroporto ou fronteira de despacho</p>${urfs.length ? barras(urfs, A.a12.f) : ''}
+        <section class="imp__bloco"><h3>De onde sai</h3><p class="imp__mini">Estado da empresa exportadora, ${J.rot}</p>${ufs.length ? barras(ufs, A.a12.f) : ''}</section>
+        <section class="imp__bloco"><h3>Por onde sai</h3><p class="imp__mini">Porto, aeroporto ou fronteira de despacho, ${J.rot}</p>${urfs.length ? barras(urfs, A.a12.f) : ''}
           <p class="imp__vias">${A.via.slice(0, 4).map(v => `<span><b>${esc(v.nome)}</b> ${pct(v.f / A.a12.f, false)}</span>`).join('')}</p></section>
       </div>
-      <section class="imp__bloco"><h3>Balança comercial em 12 meses</h3>
+      <section class="imp__bloco"><h3>Balança comercial: ${J.txt}</h3>
         <div class="ptable__wrap" tabindex="0" role="region" aria-label="Exportação contra importação"><table class="imp__simt"><thead><tr><th scope="col"></th><th scope="col">Exportação</th><th scope="col">Importação</th><th scope="col">Saldo</th></tr></thead><tbody>
           <tr><th scope="row">Valor FOB</th><td>${usd(A.a12.f)}</td><td>${usd(A.i12.f)}</td><td>${saldoTxt(A)}</td></tr>
           <tr><th scope="row">Peso</th><td>${ton(A.a12.kg)}</td><td>${ton(A.i12.kg)}</td><td>${A.a12.kg >= A.i12.kg ? '+' : '−'}${ton(Math.abs(A.a12.kg - A.i12.kg))}</td></tr>
@@ -208,13 +211,19 @@
       if (window.va) window.va('event', { name: 'exp_csv', data: { material: m.slug } });
     });
     $('expShare').addEventListener('click', async () => {
-      const url = location.origin + '/importacoes/' + m.slug + '#exportacoes', texto = `Exportações brasileiras de ${m.name}: ${usd(A.a12.f)} em 12 meses (${A.var == null ? '' : pct(A.var)}). Radar de Importações e Exportações PipeSystem`;
+      const url = location.origin + '/importacoes/' + m.slug + '#exportacoes', texto = `Exportações brasileiras de ${m.name}: ${usd(A.a12.f)} em ${J.curto} (${A.var == null ? '' : pct(A.var)}). Radar de Importações e Exportações PipeSystem`;
       try { if (navigator.share) await navigator.share({ title: document.title, text: texto, url }); else { await navigator.clipboard.writeText(`${texto} ${url}`); $('expShare').textContent = 'Link copiado'; } } catch (e) { /* compartilhamento cancelado */ }
     });
     if (!raiz.hidden) document.title = `Exportação de ${/^[A-ZÀ-Ú][a-zà-ú]/.test(m.name) ? m.name[0].toLowerCase() + m.name.slice(1) : m.name} do Brasil | PipeSystem`;
     if (window.va) window.va('event', { name: 'exp_material', data: { material: m.slug } });
     if (rolar) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
+
+  addEventListener('radar:periodo', async () => {
+    if (!D) return;
+    if (RADAR.k !== '12m' && !ANOS) { raiz.classList.add('imp--carregando'); ANOS = await RADAR.anos('/exportacoes-anos.json'); raiz.classList.remove('imp--carregando'); }
+    destaques(); relista(); if (atual) detalhe(atual, false);
+  });
 
   // ---------- navegação (/importacoes/<slug>#exportacoes), sem recarregar a página; a mesma URL do Radar de Importações ----------
   const slugUrl = () => (location.pathname.match(/^\/importacoes\/([^/?#]+)/) || [])[1] || new URLSearchParams(location.search).get('m') || '';

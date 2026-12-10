@@ -2507,6 +2507,11 @@ a.gl:hover { color: var(--teal-d); }
 .radar__modo button[aria-pressed="true"] { background: var(--navy); color: #fff; box-shadow: 0 6px 16px -10px rgba(11, 18, 32, .8); }
 .radar__modo button[aria-pressed="true"] small { color: #c9d3df; }
 .radar__modo button:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+.radar__per { align-items: center; margin: 12px 0 0; }
+.radar__perrot { font-size: .78rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-right: 4px; }
+.radar__pertxt { margin: 8px 0 0; font-size: .86rem; color: var(--muted); }
+.radar__pertxt b { color: var(--navy); }
+.imp--carregando { opacity: .55; transition: opacity .2s; }
 .exp__linha2 { stroke: #f2a03d; stroke-dasharray: 5 4; }
 .exp__legenda { display: flex; gap: 16px; margin: 6px 0 0; font-size: .8rem; color: var(--muted); }
 .exp__legenda span::before { content: ''; display: inline-block; width: 18px; height: 0; margin-right: 6px; vertical-align: middle; border-top: 2px solid var(--teal-d); }

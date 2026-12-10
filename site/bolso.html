@@ -1224,6 +1224,7 @@
       const brlI = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2, maximumFractionDigits: 2 });
       const MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'], mesI = ym => MES[+ym.slice(5) - 1] + '/' + ym.slice(0, 4);
       const MERC = new Set(['Argentina', 'Paraguai', 'Uruguai']), porSlug = Object.fromEntries(d.im.itens.map(x => [x.slug, x]));
+      const ini12I = (([y, m]) => m === 12 ? y + '-01' : (y - 1) + '-' + String(m + 1).padStart(2, '0'))(d.im.ultimoMes.split('-').map(Number));   // 1º mês dos 12 meses móveis
       const ncmI = n => n.replace(/(\d{4})(\d{2})(\d{2})/, '$1.$2.$3');
       const barrasI = (x, serie = x.s, rot = 'Importações') => { const m = Math.max(...serie, 1); return `<svg viewBox="0 0 240 56" class="impspark" role="img" aria-label="${rot} mês a mês, 24 meses">${serie.map((v, i) => `<rect x="${i * 10 + 1}" y="${(54 - v / m * 52).toFixed(1)}" width="8" height="${(v / m * 52).toFixed(1)}" rx="1.5"${i === 23 ? ' class="hoje"' : ''}/>`).join('')}</svg>`; };
       const campoI = (rot, attrs) => `<div class="campo"><label>${rot}</label>${attrs}</div>`;
@@ -1235,7 +1236,7 @@
         ${x.ed.length ? `<p class="nota">Para onde vai: ${x.ed.map(([p, f]) => `<b>${esc(p)}</b> ${pctI(f / x.ef, false)}`).join(' · ')}. Preço médio exportado US$ ${nfI(x.ek ? x.ef / x.ek : 0, 2)}/kg.</p>` : ''}` : '<h4>Exportações</h4><p class="nota">Sem exportação registrada nos últimos 12 meses.</p>';
       const htmlImp = x => `<details data-imp="${x.slug}"><summary>${esc(x.n)}<small>importa ${usdI(x.f)} em 12 meses${x.v != null ? ' · ' + pctI(x.v) : ''}${x.ef ? ' · exporta ' + usdI(x.ef) : ''}</small></summary>
         <p class="nota">NCM ${x.ncm.map(ncmI).join(', ')}${x.nota ? '. ' + esc(x.nota) : ''}</p>
-        <div class="impkpi"><div><b>${usdI(x.f)}</b><small>FOB, 12 meses</small></div><div><b>${x.v == null ? '—' : pctI(x.v)}</b><small>contra 12 meses antes</small></div><div><b>US$ ${nfI(x.kg ? x.f / x.kg : 0, 2)}/kg</b><small>preço médio</small></div></div>
+        <div class="impkpi"><div><b>${usdI(x.f)}</b><small>importado (FOB), 12 meses</small></div><div><b>${x.v == null ? '—' : pctI(x.v)}</b><small>contra 12 meses antes</small></div><div><b>US$ ${nfI(x.kg ? x.f / x.kg : 0, 2)}/kg</b><small>preço médio</small></div></div>
         <h4>Mês a mês (24 meses, até ${mesI(d.im.ultimoMes)})</h4>${barrasI(x)}
         <h4>De onde vem</h4><ul>${x.pa.map(([p, f, kg]) => `<li><b>${esc(p)}</b> · ${usdI(f)} (${pctI(f / x.f, false)}) · US$ ${nfI(f / kg, 2)}/kg</li>`).join('')}</ul>
         ${x.pa.length ? `<h4>Quanto custa importar</h4><div class="duas">${campoI('Peso (kg)', '<input type="number" inputmode="numeric" min="1" value="1000" data-ik="kg">')}${campoI('Origem', `<select data-ik="or">${x.pa.map(p => `<option>${esc(p[0])}</option>`).join('')}</select>`)}${campoI('Dólar (R$)', `<input type="number" inputmode="decimal" step="0.01" value="${d.im.ptax ? d.im.ptax.valor.toFixed(2) : '5.50'}" data-ik="dol">`)}${campoI('ICMS (%)', '<input type="number" inputmode="decimal" step="0.5" value="18" data-ik="icms">')}</div><div class="impres" data-ires></div>` : ''}
@@ -1252,7 +1253,7 @@
       };
       $('l_importacoes').addEventListener('toggle', e => { const det = e.target; if (det.open && det.dataset.imp && det.querySelector('[data-ires]')) contaI(det); }, true);
       $('l_importacoes').addEventListener('input', e => { const det = e.target.closest('[data-imp]'); if (det && e.target.dataset.ik) contaI(det); });
-      ligaSecao('importacoes', d.im.itens, htmlImp, d.im.itens.length + ' materiais do catálogo. Dados oficiais do Comex Stat (MDIC) até ' + mesI(d.im.ultimoMes) + ', disponíveis também sem internet.', x => [x.n, x.cat, x.ch, ...x.ncm].join(' '));
+      ligaSecao('importacoes', d.im.itens, htmlImp, d.im.itens.length + ' materiais do catálogo. Valores dos últimos 12 meses (' + mesI(ini12I) + ' a ' + mesI(d.im.ultimoMes) + '), comparados com os 12 anteriores. Dados oficiais do Comex Stat (MDIC), disponíveis também sem internet. Outros períodos: no portal.', x => [x.n, x.cat, x.ch, ...x.ncm].join(' '));
     }
     // Radar de Compras Públicas: o que o governo federal compra de cada material (NF-e do Portal da Transparência), disponível sem internet
     if (d.cp) {

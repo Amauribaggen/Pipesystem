@@ -371,7 +371,7 @@ function impBoxHTML(m) {
   return `<aside class="impbox">
         <p class="eyebrow">Radar de Importações e Exportações</p>
         <h2 class="page__h">${e ? 'Comércio exterior' : 'Importações'} no Brasil</h2>
-        <div class="impbox__kpis"><div><b>${usd(r.f)}</b><small>${e ? 'importados (FOB) em 12 meses' : 'FOB nos últimos 12 meses'}</small></div>
+        <div class="impbox__kpis"><div><b>${usd(r.f)}</b><small>${e ? 'importados (FOB)' : 'FOB'}, ${mesLongo(ultimosMeses(IMP.ultimoMes, 12)[0])} a ${mesLongo(IMP.ultimoMes)}</small></div>
           ${r.var != null ? `<div><b>${pctBR(r.var)}</b><small>contra os 12 meses anteriores</small></div>` : ''}
           <div><b>${ton(r.kg)}</b><small>${r.kg ? `US$ ${nfBR(r.f / r.kg, 2)}/kg em média` : 'importadas'}</small></div></div>
         <p class="impbox__txt">Principais origens: ${r.top.map(([p, v]) => `${esc(p)} (${pctBR(v / r.f, false)})`).join(', ')}. Dados do Comex Stat (MDIC) até ${mesLongo(IMP.ultimoMes)}, NCM ${r.c.ncm.map(n => n.replace(/(\d{4})(\d{2})(\d{2})/, '$1.$2.$3')).join(', ')}.</p>
@@ -665,6 +665,10 @@ ${extraGlossario(GLOSSARIO_EXTRA[x.id])}
         <button type="button" data-modo="imp" aria-pressed="true"><b>Importações</b><small>o que o Brasil compra</small></button>
         <button type="button" data-modo="exp" aria-pressed="false"><b>Exportações</b><small>o que o Brasil vende</small></button>
       </div>` : '';
+    // Seletor de período (site/importacoes.js preenche os anos); o texto já sai com o padrão, para quem não roda JavaScript
+    const j12 = ultimosMeses(IMP.ultimoMes, 24);
+    const RADAR_PER = `<div class="radar__per nt__chips" id="radarPer" role="group" aria-label="Escolha o período"><span class="radar__perrot">Período</span><button type="button" class="nt__chip" aria-pressed="true">Últimos 12 meses</button></div>
+      <p class="radar__pertxt" id="radarPerTxt">Mostrando <b>${mesLongo(j12[12])} a ${mesLongo(IMP.ultimoMes)}</b> (12 meses móveis), comparado com ${mesLongo(j12[0])} a ${mesLongo(j12[11])}.</p>`;
     const EXP_HTML = EXP ? `<div class="imp" id="exp" hidden>
         <p class="imp__data" id="expData">Dados até ${mesLongo(EXP.ultimoMes)}</p>
         <div id="expInicio">
@@ -683,6 +687,7 @@ ${extraGlossario(GLOSSARIO_EXTRA[x.id])}
       <p class="sheet__desc page__lead">Quanto o Brasil importa e exporta de cada material, mês a mês: países de origem e de destino, preço por kg, estados, portos e o saldo da balança comercial. Dados oficiais do Comex Stat.</p>
       ${adEstatHTML(D, 'Estatísticas — Radar de Importações')}
       ${RADAR_MODO}
+      ${RADAR_PER}
       <div class="imp" id="imp">
         <p class="imp__data" id="impData">Dados até ${mesLongo(IMP.ultimoMes)}</p>
         <div id="impInicio">
@@ -703,6 +708,7 @@ ${extraGlossario(GLOSSARIO_EXTRA[x.id])}
         <ul>
           <li><b>Fonte:</b> <a href="https://comexstat.mdic.gov.br/" target="_blank" rel="noopener noreferrer">Comex Stat</a>, estatística oficial do comércio exterior brasileiro (Ministério do Desenvolvimento, Indústria, Comércio e Serviços), por NCM de 8 dígitos.</li>
           <li><b>Licença:</b> os dados organizados pela PipeSystem nesta página podem ser reutilizados sob a licença <a href="https://creativecommons.org/licenses/by/4.0/deed.pt-br" target="_blank" rel="license noopener noreferrer">Creative Commons Atribuição 4.0 (CC BY 4.0)</a>, citando a PipeSystem e o link desta página.</li>
+          <li><b>Período:</b> o padrão são os últimos 12 meses publicados pelo MDIC (12 meses móveis), comparados com os 12 meses anteriores. No seletor de período dá para ver cada ano desde 2022; o ano corrente vai de janeiro ao último mês publicado e é comparado com os mesmos meses do ano anterior. Os gráficos mês a mês mostram sempre todo o histórico.</li>
           <li><b>FOB:</b> valor da mercadoria no porto de embarque, em dólares. <b>CIF:</b> FOB mais frete e seguro internacional, sem impostos de importação.</li>
           <li><b>NCM:</b> cada ficha usa o NCM mais próximo do material. Quando o NCM é mais amplo que a ficha, um aviso explica o que mais entra no número.</li>
           <li><b>Preço por kg:</b> média de tudo o que foi importado, com diâmetros, ligas e acabamentos misturados. Serve para comparar origens e tendências, não como cotação.</li>
