@@ -4,7 +4,7 @@ import { cpSync, existsSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { BASE, SIZES, loadData, generate, sitemap, ultimasNoticiasHTML, impResumoMateriais, cpResumoMateriais } from './pages.mjs';
+import { BASE, SIZES, loadData, generate, sitemap, ultimasNoticiasHTML, impResumoMateriais, cpResumoMateriais, radarPrivadoHTML } from './pages.mjs';
 import { imageSizes, minify } from './optimize.mjs';
 import { acabamento } from './acabamento.mjs';
 import { llms } from './llms.mjs';
@@ -169,6 +169,14 @@ const fotos = [...new Set([
   ...D.PRODUCTS.flatMap(p => (p.fotos || []).map(f => f.src)),
   ...Object.values(D.SYSTEM_PHOTOS).flatMap(a => a.map(f => f.src)),
 ])].map(s => `${BASE}/${s}`);
+// Radares privados de uma NCM só (site/docs/i-…/radar.json): página fora do Google e do sitemap, só para quem tem o link
+if (existsSync(join(src, 'docs'))) for (const d of readdirSync(join(src, 'docs'))) {
+  const cfgArq = join(src, 'docs', d, 'radar.json'), dadosArq = join(src, 'docs', d, 'importacoes-dados.json');
+  if (!d.startsWith('i-') || !existsSync(cfgArq) || !existsSync(dadosArq)) continue;
+  writeFileSync(join(out, 'docs', d, 'index.html'), radarPrivadoHTML(`/docs/${d}/`, JSON.parse(readFileSync(cfgArq, 'utf8')), JSON.parse(readFileSync(dadosArq, 'utf8'))));
+  rmSync(join(out, 'docs', d, 'radar.json'));
+  console.log(`Radar privado: /docs/${d}/`);
+}
 // Links internos com parâmetro (?assunto=, ?de=, ?m=...) só repetem uma página que tem endereço próprio:
 // o Google não precisa segui-los (evita centenas de "página alternativa com tag canônica"; ver também o robots.txt)
 const NOFOLLOW_A = /<a\b[^>]*\bhref="\/[^"#]*\?[^"]*"[^>]*>/g;

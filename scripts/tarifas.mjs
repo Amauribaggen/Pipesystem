@@ -6,7 +6,11 @@
 // Uso: node scripts/tarifas.mjs   (rode junto com scripts/comex.mjs, ou quando a Camex/Receita mudarem alíquotas)
 import { writeFileSync } from 'node:fs';
 import { inflateRawSync } from 'node:zlib';
-import { COMEX_NCM } from './comex-ncm.mjs';
+import { COMEX_NCM as NCM_FICHAS } from './comex-ncm.mjs';
+
+// Radar de uma NCM só (página privada em site/docs/i-…): RADAR_NCM=72072000 RADAR_SAIDA=site/docs/i-xxxx node scripts/tarifas.mjs
+const NCM_UNICO = process.env.RADAR_NCM, SAIDA = process.env.RADAR_SAIDA || 'site';
+const COMEX_NCM = NCM_UNICO ? { ['mat-ncm-' + NCM_UNICO]: { ncm: [NCM_UNICO] } } : NCM_FICHAS;
 
 const PAGINA_TEC = 'https://www.gov.br/mdic/pt-br/assuntos/camex/se-camex/strat/tarifas/vigentes';
 const TIPI = 'https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/legislacao/documentos-e-arquivos/tipi.xlsx/@@download/file';
@@ -112,8 +116,8 @@ for (const n of ncms) {
   if (!t || ipi[f] === undefined) faltam.push(f);
   saida.ncm[n] = { ii: t?.aplicada ?? null, tec: t?.tec ?? null, base: t?.base ?? null, ipi: ipi[f] ?? null };
 }
-writeFileSync('site/importacoes-tarifas.json', JSON.stringify(saida));
+writeFileSync(`${SAIDA}/importacoes-tarifas.json`, JSON.stringify(saida));
 const dif = ncms.filter(n => saida.ncm[n].ii != null && saida.ncm[n].ii !== saida.ncm[n].tec);
-console.log(`Gravado site/importacoes-tarifas.json · PTAX R$ ${cot.cotacaoVenda} (${saida.ptax.data}) · ${ncms.length} NCMs`);
+console.log(`Gravado ${SAIDA}/importacoes-tarifas.json · PTAX R$ ${cot.cotacaoVenda} (${saida.ptax.data}) · ${ncms.length} NCMs`);
 console.log(`Alíquota aplicada diferente da TEC: ${dif.map(n => `${fmt(n)} ${saida.ncm[n].tec}→${saida.ncm[n].ii}% (${saida.ncm[n].base})`).join('; ') || 'nenhuma'}`);
 if (faltam.length) console.log(`Sem alíquota encontrada (II ou IPI): ${faltam.join(', ')}`);

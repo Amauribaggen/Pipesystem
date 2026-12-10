@@ -6,6 +6,7 @@
   const raiz = document.getElementById('exp');
   if (!raiz) return;
   const MAT = window.IMP_MAT || [];
+  const CFG = window.RADAR_CFG || {}, DIR = CFG.dados || '', FIXO = CFG.fixo || '';   // radar de uma NCM só (página privada)
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const nf = (v, d = 0) => v.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -149,7 +150,7 @@
     const top = A.pais.filter(p => p.kg > 0 && p.f / A.a12.f >= .01).slice(0, 10);
     const ufs = A.uf.slice(0, 10), urfs = A.urf.slice(0, 8);
     box.innerHTML = `
-      <p class="imp__voltar"><a href="/importacoes#exportacoes" data-m="">← Todos os materiais</a></p>
+      ${FIXO ? '' : '<p class="imp__voltar"><a href="/importacoes#exportacoes" data-m="">← Todos os materiais</a></p>'}
       <p class="eyebrow">${esc(m.cat)} · NCM ${c.ncm.map(fmtN).join(', ')}</p>
       <h2 class="imp__h2">${esc(m.name)}</h2>
       ${c.nota ? `<p class="imp__nota">${esc(c.nota)}</p>` : ''}
@@ -187,7 +188,7 @@
         <p><button type="button" class="btn btn--sm btn--ghost" id="expCsv">Baixar planilha (CSV)</button></p>
       </details>
       <div class="sheet__actions">
-        <a class="btn" href="${'/materiais/' + m.slug}">Ficha técnica</a>
+        ${FIXO ? '' : `<a class="btn" href="${'/materiais/' + m.slug}">Ficha técnica</a>`}
         <a class="btn btn--ghost" href="#importacoes" data-modo="imp">Ver as importações</a>
         <button type="button" class="btn btn--ghost" id="expShare">Compartilhar</button>
       </div>`;
@@ -211,7 +212,7 @@
       if (window.va) window.va('event', { name: 'exp_csv', data: { material: m.slug } });
     });
     $('expShare').addEventListener('click', async () => {
-      const url = location.origin + '/importacoes/' + m.slug + '#exportacoes', texto = `Exportações brasileiras de ${m.name}: ${usd(A.a12.f)} em ${J.curto} (${A.var == null ? '' : pct(A.var)}). Radar de Importações e Exportações PipeSystem`;
+      const url = (FIXO ? location.origin + location.pathname : location.origin + '/importacoes/' + m.slug) + '#exportacoes', texto = `Exportações brasileiras de ${m.name}: ${usd(A.a12.f)} em ${J.curto} (${A.var == null ? '' : pct(A.var)}). Radar de Importações e Exportações PipeSystem`;
       try { if (navigator.share) await navigator.share({ title: document.title, text: texto, url }); else { await navigator.clipboard.writeText(`${texto} ${url}`); $('expShare').textContent = 'Link copiado'; } } catch (e) { /* compartilhamento cancelado */ }
     });
     if (!raiz.hidden) document.title = `Exportação de ${/^[A-ZÀ-Ú][a-zà-ú]/.test(m.name) ? m.name[0].toLowerCase() + m.name.slice(1) : m.name} do Brasil | PipeSystem`;
@@ -221,23 +222,23 @@
 
   addEventListener('radar:periodo', async () => {
     if (!D) return;
-    if (RADAR.k !== '12m' && !ANOS) { raiz.classList.add('imp--carregando'); ANOS = await RADAR.anos('/exportacoes-anos.json'); raiz.classList.remove('imp--carregando'); }
+    if (RADAR.k !== '12m' && !ANOS) { raiz.classList.add('imp--carregando'); ANOS = await RADAR.anos(DIR + '/exportacoes-anos.json'); raiz.classList.remove('imp--carregando'); }
     destaques(); relista(); if (atual) detalhe(atual, false);
   });
 
   // ---------- navegação (/importacoes/<slug>#exportacoes), sem recarregar a página; a mesma URL do Radar de Importações ----------
-  const slugUrl = () => (location.pathname.match(/^\/importacoes\/([^/?#]+)/) || [])[1] || new URLSearchParams(location.search).get('m') || '';
+  const slugUrl = () => FIXO ? (porId[FIXO] || {}).slug || '' : (location.pathname.match(/^\/importacoes\/([^/?#]+)/) || [])[1] || new URLSearchParams(location.search).get('m') || '';
   const tituloOriginal = document.title;
   const vai = (slug, rolar) => { const m = MAT.find(x => x.slug === slug); if (m) detalhe(m.id, rolar); else { $('expDetalhe').hidden = true; $('expInicio').hidden = false; document.title = tituloOriginal; } };
   raiz.addEventListener('click', e => {
-    const a = e.target.closest('a[data-m]'); if (!a || e.ctrlKey || e.metaKey || /^\/importacoes\/./.test(location.pathname)) return;
+    const a = e.target.closest('a[data-m]'); if (!a || FIXO || e.ctrlKey || e.metaKey || /^\/importacoes\/./.test(location.pathname)) return;
     e.preventDefault(); const m = porId[a.dataset.m];
     history.pushState(null, '', (m ? '/importacoes/' + m.slug : '/importacoes') + '#exportacoes'); vai(m ? m.slug : '', true); dispatchEvent(new CustomEvent('radar:slug', { detail: 'exp' }));
   });
   addEventListener('popstate', () => vai(slugUrl()));
   addEventListener('radar:slug', e => { if (e.detail !== 'exp') vai(slugUrl()); });
 
-  Promise.all([fetch('/exportacoes-dados.json').then(r => r.json()), fetch('/importacoes-dados.json').then(r => r.ok ? r.json() : null).catch(() => null)]).then(([j, i]) => {
+  Promise.all([fetch(DIR + '/exportacoes-dados.json').then(r => r.json()), fetch(DIR + '/importacoes-dados.json').then(r => r.ok ? r.json() : null).catch(() => null)]).then(([j, i]) => {
     D = j; I = i; porId = Object.fromEntries(MAT.map(m => [m.id, m]));
     $('expData').textContent = `Dados até ${mesLongo(D.ultimoMes)} · atualizado pelo MDIC em ${D.atualizado.split('-').reverse().join('/')}`;
     destaques(); busca();

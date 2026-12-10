@@ -381,6 +381,49 @@ function impBoxHTML(m) {
       </aside>`;
 }
 
+// ---------- Radar privado de uma NCM só (site/docs/i-…/radar.json + dados do scripts/comex.mjs com RADAR_NCM) ----------
+// Página fora do Google (noindex, fora do sitemap, X-Robots-Tag do vercel.json em /docs/i-…), sem anúncios; só abre quem tem o link.
+export function radarPrivadoHTML(url, cfg, imp) {
+  const n = cfg.ncm, ncmF = n.replace(/(\d{4})(\d{2})(\d{2})/, '$1.$2.$3'), mat = [{ id: 'mat-ncm-' + n, slug: 'ncm-' + n, name: cfg.nome, cat: cfg.setor || 'Comércio exterior', chaves: '' }];
+  const j12 = ultimosMeses(imp.ultimoMes, 24);
+  const body = `      <div class="sheet__head"><div><p class="eyebrow">Radar de Importações e Exportações · acesso pelo link</p><h1 id="sheetTitle" class="page__title">NCM ${ncmF}</h1></div></div>
+      <p class="sheet__desc page__lead">${esc(cfg.resumo)} Quanto o Brasil importa e exporta, mês a mês: países, preço por kg, estados, portos, saldo comercial e custo de importação com impostos. Dados oficiais do Comex Stat (MDIC).</p>
+      <div class="radar__modo" role="group" aria-label="Escolha a visão do radar">
+        <button type="button" data-modo="imp" aria-pressed="true"><b>Importações</b><small>o que o Brasil compra</small></button>
+        <button type="button" data-modo="exp" aria-pressed="false"><b>Exportações</b><small>o que o Brasil vende</small></button>
+      </div>
+      <div class="radar__per nt__chips" id="radarPer" role="group" aria-label="Escolha o período"><span class="radar__perrot">Período</span><button type="button" class="nt__chip" aria-pressed="true">Últimos 12 meses</button></div>
+      <p class="radar__pertxt" id="radarPerTxt">Mostrando <b>${mesLongo(j12[12])} a ${mesLongo(imp.ultimoMes)}</b> (12 meses móveis), comparado com ${mesLongo(j12[0])} a ${mesLongo(j12[11])}.</p>
+      <div class="imp" id="imp">
+        <p class="imp__data" id="impData">Dados até ${mesLongo(imp.ultimoMes)}</p>
+        <div id="impInicio" hidden><div id="impResumo"></div><div class="imp__busca"><input id="impBusca" type="search" hidden><div class="nt__chips" id="impCats"></div><ol class="imp__lista" id="impLista"></ol></div><div id="impDestaques"></div></div>
+        <div id="impDetalhe"></div>
+      </div>
+      <div class="imp" id="exp" hidden>
+        <p class="imp__data" id="expData">Dados até ${mesLongo(imp.ultimoMes)}</p>
+        <div id="expInicio" hidden><div id="expResumo"></div><div class="imp__busca"><input id="expBusca" type="search" hidden><div class="nt__chips" id="expCats"></div><ol class="imp__lista" id="expLista"></ol></div><div id="expDestaques"></div></div>
+        <div id="expDetalhe"></div>
+      </div>
+      <section class="imp__sobre">
+        <h2 class="page__h">Sobre os dados</h2>
+        <ul>
+          <li><b>Fonte:</b> <a href="https://comexstat.mdic.gov.br/" target="_blank" rel="noopener noreferrer">Comex Stat</a> (MDIC), NCM ${ncmF}, desde janeiro de 2022. Atualizado pelo MDIC em ${imp.atualizado.split('-').reverse().join('/')}.</li>
+          <li><b>Período:</b> o padrão são os últimos 12 meses publicados, comparados com os 12 anteriores. No seletor dá para ver cada ano desde 2022; o ano corrente vai de janeiro ao último mês publicado e é comparado com os mesmos meses do ano anterior.</li>
+          <li><b>FOB:</b> valor no porto de embarque, em dólares. <b>CIF:</b> FOB mais frete e seguro internacional, sem impostos.</li>
+          <li><b>Custo de importação:</b> o simulador usa o Imposto de Importação (Resolução Gecex 272/2021), o IPI (TIPI), PIS e COFINS-Importação, AFRMM, taxa Siscomex e ICMS "por dentro", com o dólar PTAX. É uma estimativa.</li>
+          <li><b>Sigilo:</b> o Comex Stat não divulga o nome de importadores e exportadores; o estado é o da empresa.</li>
+        </ul>
+      </section>
+      <script>window.IMP_MAT = ${JSON.stringify(mat).replace(/</g, '\\u003c')}; window.RADAR_CFG = { dados: '${url.replace(/\/$/, '')}', fixo: 'mat-ncm-${n}' };</script>
+      <script src="/importacoes.js" defer></script>
+      <script src="/exportacoes.js" defer></script>`;
+  return page({ url, body, wide: true, glossSkip: '-', title: `Radar NCM ${ncmF}: importações e exportações | PipeSystem`,
+    description: `Importações e exportações brasileiras da NCM ${ncmF} (Comex Stat).`, crumbs: [{ name: 'Início', url: '/' }, { name: `Radar NCM ${ncmF}`, url }] })
+    .replace('<meta name="robots" content="index, follow, max-image-preview:large">', '<meta name="robots" content="noindex, nofollow, noarchive">')
+    .replace(/\s*<link rel="canonical"[^>]*>/, '')
+    .replace(/<link rel="stylesheet" href="\/styles\.css">(?!\s*<link rel="stylesheet" href="\/tema-claro)/, '<link rel="stylesheet" href="/styles.css">\n  <link rel="stylesheet" href="/tema-claro.css">');
+}
+
 // ---------- geração ----------
 export function generate(D, outDir) {
   const pages = [];

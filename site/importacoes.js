@@ -25,6 +25,8 @@ window.RADAR = window.RADAR || (() => {
   const raiz = document.getElementById('imp');
   if (!raiz) return;
   const MAT = window.IMP_MAT || [];
+  // Radar de uma NCM só (página privada em /docs/i-…): window.RADAR_CFG = { dados: '/docs/i-…', fixo: '<id do material>' }
+  const CFG = window.RADAR_CFG || {}, DIR = CFG.dados || '', FIXO = CFG.fixo || '';
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const nf = (v, d = 0) => v.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -164,7 +166,7 @@ window.RADAR = window.RADAR || (() => {
     const ufs = A.uf.slice(0, 10), urfs = A.urf.slice(0, 8);
     const tx = aliquotas(c.ncm);
     box.innerHTML = `
-      <p class="imp__voltar"><a href="/importacoes" data-m="">← Todos os materiais</a></p>
+      ${FIXO ? '' : '<p class="imp__voltar"><a href="/importacoes" data-m="">← Todos os materiais</a></p>'}
       <p class="eyebrow">${esc(m.cat)} · NCM ${c.ncm.map(n => n.replace(/(\d{4})(\d{2})(\d{2})/, '$1.$2.$3')).join(', ')}</p>
       <h2 class="imp__h2">${esc(m.name)}</h2>
       ${c.nota ? `<p class="imp__nota">${esc(c.nota)}</p>` : ''}
@@ -213,8 +215,8 @@ window.RADAR = window.RADAR || (() => {
         <p><button type="button" class="btn btn--sm btn--ghost" id="impCsv">Baixar planilha (CSV)</button></p>
       </details>
       <div class="sheet__actions">
-        <a class="btn" href="${'/materiais/' + m.slug}">Ficha técnica</a>
-        <a class="btn btn--ghost" href="/?assunto=${encodeURIComponent('Cotação de materiais')}&msg=${encodeURIComponent(`Cotação de ${m.name} (vi no Radar de Importações): `)}#contato">Solicitar cotação</a>
+        ${FIXO ? '' : `<a class="btn" href="${'/materiais/' + m.slug}">Ficha técnica</a>`}
+        ${FIXO ? '' : `<a class="btn btn--ghost" href="/?assunto=${encodeURIComponent('Cotação de materiais')}&msg=${encodeURIComponent(`Cotação de ${m.name} (vi no Radar de Importações): `)}#contato">Solicitar cotação</a>`}
         <button type="button" class="btn btn--ghost" id="impShare">Compartilhar</button>
       </div>`;
 
@@ -279,7 +281,7 @@ window.RADAR = window.RADAR || (() => {
       if (window.va) window.va('event', { name: 'imp_csv', data: { material: m.slug } });
     });
     $('impShare').addEventListener('click', async () => {
-      const url = location.origin + '/importacoes/' + m.slug, texto = `Importações de ${m.name} no Brasil: ${usd(A.a12.f)} em ${J.curto} (${A.var == null ? '' : pct(A.var)}). Radar de Importações PipeSystem`;
+      const url = FIXO ? location.origin + location.pathname : location.origin + '/importacoes/' + m.slug, texto = `Importações de ${m.name} no Brasil: ${usd(A.a12.f)} em ${J.curto} (${A.var == null ? '' : pct(A.var)}). Radar de Importações PipeSystem`;
       try { if (navigator.share) await navigator.share({ title: document.title, text: texto, url }); else { await navigator.clipboard.writeText(`${texto} ${url}`); $('impShare').textContent = 'Link copiado'; } } catch (e) { /* compartilhamento cancelado */ }
     });
     document.title = `Importação de ${/^[A-ZÀ-Ú][a-zà-ú]/.test(m.name) ? m.name[0].toLowerCase() + m.name.slice(1) : m.name} no Brasil | PipeSystem`;
@@ -304,18 +306,18 @@ window.RADAR = window.RADAR || (() => {
   }
   addEventListener('radar:periodo', async () => {
     if (!D) return;
-    if (window.RADAR.k !== '12m' && !ANOS) { raiz.classList.add('imp--carregando'); ANOS = await window.RADAR.anos('/importacoes-anos.json'); raiz.classList.remove('imp--carregando'); }
+    if (window.RADAR.k !== '12m' && !ANOS) { raiz.classList.add('imp--carregando'); ANOS = await window.RADAR.anos(DIR + '/importacoes-anos.json'); raiz.classList.remove('imp--carregando'); }
     destaques(); relista(); if (atual) detalhe(atual, false);
   });
   const mesesEntre = (a, b) => (+b.slice(0, 4) - +a.slice(0, 4)) * 12 + (+b.slice(5) - +a.slice(5)) + 1;
 
   // ---------- navegação (/importacoes/<slug>; o antigo ?m=slug também vale), sem recarregar a página ----------
-  const slugUrl = () => (location.pathname.match(/^\/importacoes\/([^/?#]+)/) || [])[1] || new URLSearchParams(location.search).get('m') || '';
+  const slugUrl = () => FIXO ? (porId[FIXO] || {}).slug || '' : (location.pathname.match(/^\/importacoes\/([^/?#]+)/) || [])[1] || new URLSearchParams(location.search).get('m') || '';
   const tituloOriginal = document.title;
   const vai = (slug, rolar) => { const m = MAT.find(x => x.slug === slug); if (m) detalhe(m.id, rolar); else { $('impDetalhe').hidden = true; $('impInicio').hidden = false; document.title = tituloOriginal; } };
   raiz.addEventListener('click', e => {
     // na página própria de um material (/importacoes/<slug>), os links carregam a página nova (título e texto certos)
-    const a = e.target.closest('a[data-m]'); if (!a || e.ctrlKey || e.metaKey || /^\/importacoes\/./.test(location.pathname)) return;
+    const a = e.target.closest('a[data-m]'); if (!a || FIXO || e.ctrlKey || e.metaKey || /^\/importacoes\/./.test(location.pathname)) return;
     e.preventDefault(); const m = porId[a.dataset.m];
     history.pushState(null, '', m ? '/importacoes/' + m.slug : '/importacoes'); vai(m ? m.slug : '', true); dispatchEvent(new CustomEvent('radar:slug', { detail: 'imp' }));
   });
@@ -341,7 +343,7 @@ window.RADAR = window.RADAR || (() => {
   addEventListener('hashchange', aplicaModo);
   aplicaModo();
 
-  Promise.all([fetch('/importacoes-dados.json').then(r => r.json()), fetch('/importacoes-tarifas.json').then(r => r.ok ? r.json() : null).catch(() => null)]).then(([j, t]) => {
+  Promise.all([fetch(DIR + '/importacoes-dados.json').then(r => r.json()), fetch(DIR + '/importacoes-tarifas.json').then(r => r.ok ? r.json() : null).catch(() => null)]).then(([j, t]) => {
     D = j; T = t; porId = Object.fromEntries(MAT.map(m => [m.id, m]));
     $('impData').textContent = `Dados até ${mesLongo(D.ultimoMes)} · atualizado pelo MDIC em ${D.atualizado.split('-').reverse().join('/')}`;
     destaques(); busca();

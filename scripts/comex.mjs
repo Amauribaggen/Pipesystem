@@ -5,7 +5,11 @@
 // Atualizar todo mês (o MDIC publica no início do mês seguinte):  node scripts/comex.mjs
 // Só um dos fluxos:  node scripts/comex.mjs import   |   node scripts/comex.mjs export
 import { writeFileSync } from 'node:fs';
-import { COMEX_NCM } from './comex-ncm.mjs';
+import { COMEX_NCM as NCM_FICHAS } from './comex-ncm.mjs';
+
+// Radar de uma NCM só (página privada em site/docs/i-…): RADAR_NCM=72072000 RADAR_SAIDA=site/docs/i-xxxx node scripts/comex.mjs
+const NCM_UNICO = process.env.RADAR_NCM, SAIDA = process.env.RADAR_SAIDA || 'site';
+const COMEX_NCM = NCM_UNICO ? { ['mat-ncm-' + NCM_UNICO]: { ncm: [NCM_UNICO] } } : NCM_FICHAS;
 
 const API = 'https://api-comexstat.mdic.gov.br';
 const ANO_INICIAL = 2022;
@@ -37,7 +41,7 @@ const limpaUrf = n => titulo(n.replace(/^\d+\s*-\s*/, '').replace(/^(IRF|ALF|DRF
 const VIAS = { MARITIMA: 'Marítima', AEREA: 'Aérea', RODOVIARIA: 'Rodoviária', FERROVIARIA: 'Ferroviária', FLUVIAL: 'Fluvial', LACUSTRE: 'Lacustre', POSTAL: 'Postal' };
 
 async function baixa(flow) {
-  const IMP = flow === 'import', arquivo = IMP ? 'site/importacoes-dados.json' : 'site/exportacoes-dados.json';
+  const IMP = flow === 'import', arquivo = IMP ? `${SAIDA}/importacoes-dados.json` : `${SAIDA}/exportacoes-dados.json`;
   const metricas = IMP ? ['metricFOB', 'metricKG', 'metricCIF'] : ['metricFOB', 'metricKG'];
   console.log(`== ${IMP ? 'Importações' : 'Exportações'}`);
 
