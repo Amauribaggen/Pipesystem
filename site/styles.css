@@ -1620,11 +1620,13 @@ html.pg-collapse .pg-top__nav .btn { margin-top: 8px; text-align: center; }
 .bimcard__mats a { font-size: .78rem; text-decoration: none; border: 1.5px solid var(--box-line); border-radius: 999px; padding: 2px 9px; color: var(--teal-d); }
 .bimcard__mats a:hover { border-color: var(--teal); }
 .bimcard__links { display: grid; gap: 6px; margin-top: auto; padding-top: 4px; }
-.bimcard__btn { display: flex; justify-content: space-between; align-items: center; gap: 8px; text-decoration: none; font-weight: 600; font-size: .9rem; padding: 9px 12px; border-radius: 10px; background: var(--teal); color: #04202a; }
+.bimcard__links { container-type: inline-size; }
+@container (max-width: 330px) { .bimcard__links .bimcard__btn { min-height: 4.2em; } }
+.bimcard__btn { display: flex; justify-content: space-between; align-items: center; gap: 8px; text-decoration: none; font-weight: 600; font-size: .9rem; padding: 9px 12px; border-radius: 10px; background: var(--teal); color: #04202a; min-height: 3.6em; box-sizing: border-box; line-height: 1.35; }
 .bimcard__btn:hover { background: #3cc6d7; }
 .bimcard__btn--ghost { background: #fff; color: var(--navy); border: 1.5px solid var(--box-line); }
 .bimcard__btn--ghost:hover { background: #f3f7fb; border-color: var(--teal); }
-.bimcard__btn small { font-weight: 500; font-size: .75rem; opacity: .8; }
+.bimcard__btn small { font-weight: 500; font-size: .75rem; opacity: .8; flex: none; white-space: nowrap; }
 .bim__fmts { display: flex; flex-wrap: wrap; gap: 5px; }
 .bim__fmt { font-size: .72rem; font-weight: 700; padding: .2em .55em; border-radius: 6px; background: #eef3f8; color: var(--navy-2); }
 .bim__fmt--Plugin, .bim__fmt--Dynamo { background: #fff1de; color: #8a4b00; }

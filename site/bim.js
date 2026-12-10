@@ -35,7 +35,7 @@ const BIM_LIBS = [
     desc: 'Arquivos CAD e BIM de caixas d\'água, tanques, caixas de inspeção, fossas e linha de esgoto, enviados ao projetista por solicitação pelo site.',
     fmts: ['DWG', 'Revit'], acesso: 'Gratuito, sob solicitação', varia: true,
     mats: ['mat-reservatorios', 'mat-caixas-inspecao', 'mat-fossa', 'mat-agua-chuva', 'mat-pvc-esgoto'],
-    links: [['Downloads Fortlev (solicitar CAD/BIM)', 'https://www.fortlev.com.br/downloads/', 'site oficial']] },
+    links: [['Downloads Fortlev (CAD/BIM)', 'https://www.fortlev.com.br/downloads/', 'site oficial']] },
   { nome: 'Rinnai', orig: 'N', cat: ['Aquecimento', 'Gás'],
     desc: 'Conteúdos BIM de aquecedores a gás de passagem, aquecedores elétricos de acumulação e sistemas de recirculação, com download por modelo.',
     fmts: ['Revit'], acesso: 'Gratuito', varia: true,
