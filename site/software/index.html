@@ -33,7 +33,7 @@
         <a href="#revit">Revit</a>
         <a href="#sketchup">SketchUp</a>
         <a href="#duvidas">Dúvidas</a>
-        <a class="menu__cta" href="#converter">Converter</a>
+        <a class="menu__cta" href="#converter" data-pedir-login>Converter</a>
       </nav>
     </div>
   </header>
@@ -60,7 +60,7 @@
           tubos, válvulas e equipamentos entre IFC, STEP, DWG/DXF, Revit, SketchUp, OBJ, STL e glTF, com geometria,
           dados do fabricante e conectores de tubulação.</p>
         <div class="hero__acoes">
-          <a class="botao" href="#converter">Converter agora</a>
+          <a class="botao" href="#converter" data-pedir-login>Converter agora</a>
           <a class="botao botao--claro" href="#video">▶ Ver como funciona</a>
         </div>
         <ul class="hero__garantias">
@@ -504,12 +504,12 @@
     <form id="form-login" novalidate>
       <button type="button" class="janela__fechar" data-fechar aria-label="Fechar">×</button>
       <h2 id="titulo-login">Entrar para converter</h2>
-      <p class="janela__sub">A prévia é livre. Para converter e baixar, entre com o seu acesso de testes.</p>
+      <p class="janela__sub">O resto da página é livre. Para converter, entre com o seu acesso de testes.</p>
       <label>Usuário<input name="usuario" required maxlength="100" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
       <label>Senha<input name="senha" type="password" required maxlength="200" autocomplete="current-password"></label>
       <p class="estado" id="estado-login" role="status"></p>
       <div class="janela__acoes">
-        <button type="submit" class="botao">Entrar e converter</button>
+        <button type="submit" class="botao">Entrar</button>
         <button type="button" class="botao botao--contorno" data-fechar>Cancelar</button>
       </div>
       <p class="janela__nota">Ainda não tem acesso? <a href="#" id="pedir-acesso">Peça o seu</a>.</p>

@@ -251,7 +251,8 @@ formLogin.addEventListener('submit', async (e) => {
     estado(aviso, '');
     janelaLogin.close();
     mostrarSessao();
-    converterEBaixar();
+    if (depoisDoLogin === 'converter') converterEBaixar();
+    else $('converter').scrollIntoView({ behavior: 'smooth' });
   } catch (erro) {
     estado(aviso, erro.message, 'erro');
     formLogin.senha.select();
@@ -272,12 +273,25 @@ $('pedir-acesso').addEventListener('click', (e) => {
 
 mostrarSessao();
 
-$('baixar').addEventListener('click', () => {
-  if (!document.querySelector('input[name=formato]:checked') || !atual) return;
-  if (sessao()) return converterEBaixar();
+// O que fazer depois de entrar: converter (botão "Converter e baixar") ou ir para a área de conversão (menu e topo)
+let depoisDoLogin = 'rolar';
+function pedirLogin(depois) {
+  depoisDoLogin = depois;
   estado($('estado-login'), '');
   janelaLogin.showModal();
   (formLogin.usuario.value ? formLogin.senha : formLogin.usuario).focus();
+}
+
+document.querySelectorAll('[data-pedir-login]').forEach((a) => a.addEventListener('click', (e) => {
+  if (sessao()) return; // já entrou: o link só leva até a área de conversão
+  e.preventDefault();
+  pedirLogin('rolar');
+}));
+
+$('baixar').addEventListener('click', () => {
+  if (!document.querySelector('input[name=formato]:checked') || !atual) return;
+  if (sessao()) return converterEBaixar();
+  pedirLogin('converter');
 });
 
 async function converterEBaixar() {
