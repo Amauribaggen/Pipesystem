@@ -293,6 +293,20 @@ function expResumo(id) {
   if (!f) return null;
   return { f, kg, var: fa ? f / fa - 1 : null, top: Object.entries(pais).sort((a, b) => b[1] - a[1]).slice(0, 3), saldo: f - fi };
 }
+// Exportações da ficha para o PipeSystem Pro: FOB e peso em 12 meses (ef, ek), variação (ev), destinos (ed) e série de 24 meses (es)
+function expPro(ncms, ult, ult12) {
+  if (!EXP) return {};
+  const ant = new Set(ultimosMeses(ultimosMeses(EXP.ultimoMes, 13)[0], 12)), s = {}, pais = {};
+  let f = 0, kg = 0, fa = 0;
+  for (const n of ncms) {
+    for (const [ym, v, k] of EXP.serie[n] || []) { s[ym] = (s[ym] || 0) + v; if (ult12.has(ym)) { f += v; kg += k; } else if (ant.has(ym)) fa += v; }
+    for (const [p, v, k] of EXP.pais[n] || []) { const x = (pais[p] ||= [0, 0]); x[0] += v; x[1] += k; }
+  }
+  if (!f) return {};
+  return { ef: Math.round(f), ek: Math.round(kg), ev: fa ? Math.round((f / fa - 1) * 1000) / 1000 : null,
+    ed: Object.entries(pais).map(([p, [v, k]]) => [p, Math.round(v), Math.round(k)]).filter(x => x[2] > 0 && x[1] / f >= .01).sort((a, b) => b[1] - a[1]).slice(0, 6),
+    es: ult.map(ym => Math.round(s[ym] || 0)) };
+}
 // Resumo compacto de cada ficha do Radar, para a busca do site (busca.json) e o PipeSystem Pro (bolso-dados.json)
 const TARIFAS = existsSync('site/importacoes-tarifas.json') ? JSON.parse(readFileSync('site/importacoes-tarifas.json', 'utf8')) : null;
 export function impResumoMateriais(D) {
@@ -313,7 +327,7 @@ export function impResumoMateriais(D) {
     itens.push({ id: m.id, slug: m.id.replace(/^mat-/, ''), n: m.name, cat: m.cat, ch: (m.chaves || []).join(' '), ncm: r.c.ncm, nota: r.c.nota || '',
       f: Math.round(r.f), kg: Math.round(r.kg), v: r.var == null ? null : Math.round(r.var * 1000) / 1000, fr: r.f ? Math.round((cif / r.f - 1) * 1000) / 1000 : 0,
       pa: Object.entries(pais).map(([p, [f, kg]]) => [p, Math.round(f), Math.round(kg)]).filter(x => x[2] > 0 && x[1] / r.f >= .01).sort((a, b) => b[1] - a[1]).slice(0, 8),
-      s: ult.map(ym => Math.round(s[ym] || 0)), ii: media('ii'), ipi: media('ipi') });
+      s: ult.map(ym => Math.round(s[ym] || 0)), ii: media('ii'), ipi: media('ipi'), ...expPro(r.c.ncm, ult, ult12) });
   }
   return { ultimoMes: IMP.ultimoMes, inicio: ult[0], ptax: TARIFAS?.ptax || null, itens };
 }
