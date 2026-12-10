@@ -1573,16 +1573,16 @@ function ligaBuscaTopo(input) {
       // órgãos e entidades: grupo próprio e, quando o nome coincide, no topo dos resultados
       add('Associações e entidades', pick(PAG_IDX.filter(x => x.s === 'Associações e entidades'), x => x.t + ' ' + x.x, x => ({ href: x.p + '#' + x.id, title: x.t, sub: snippet(x.x, terms, '') })).map(it => ({ ...it, score: it.score === 2 ? 3 : it.score })));
       // Radar de Importações: quanto o Brasil importa do material buscado (vira um banner no topo dos resultados)
-      add('Radar de Importações', pick(PAG_IDX.filter(x => x.s === 'Radar de Importações'), x => x.t + ' ' + x.x,
+      add('Radar de Importações e Exportações', pick(PAG_IDX.filter(x => x.s === 'Radar de Importações e Exportações'), x => x.t + ' ' + x.x,
         x => ({ href: x.p, title: 'Importações de ' + x.t, sub: x.r, radar: true })).filter((it, i, a) => a.findIndex(o => o.sub === it.sub) === i).slice(0, 3));   // fichas com o mesmo NCM: uma só
-      add('No texto das páginas', pick(PAG_IDX.filter(x => x.s !== 'Associações e entidades' && x.s !== 'Radar de Importações'), x => x.t + ' ' + x.x, x => ({ href: x.p + (x.id ? '#' + x.id : ''), title: x.t, sub: x.s + ' · ' + snippet(x.x, terms, '') }))
+      add('No texto das páginas', pick(PAG_IDX.filter(x => x.s !== 'Associações e entidades' && x.s !== 'Radar de Importações e Exportações'), x => x.t + ' ' + x.x, x => ({ href: x.p + (x.id ? '#' + x.id : ''), title: x.t, sub: x.s + ' · ' + snippet(x.x, terms, '') }))
         .filter(i => !ja2.has(i.href) && ja2.add(i.href)));
     }
     // Grupos com o termo no título dos itens vêm primeiro (ex.: "perda de carga" → calculadora)
     groups.forEach((g, i) => { g.i = g.name === 'Calculadoras on-line' ? -1 : i; g.items.forEach(it => { it.score ??= matchText(it.title, terms) ? 2 : 0; }); g.items.sort((a, b) => b.score - a.score); g.best = g.items[0].score; });
     groups.sort((a, b) => b.best - a.best || a.i - b.i);
     // o banner do Radar de Importações vai logo depois do primeiro grupo (o mais relevante para o termo)
-    const ri = groups.findIndex(g => g.name === 'Radar de Importações');
+    const ri = groups.findIndex(g => g.name === 'Radar de Importações e Exportações');
     if (ri > 1) groups.splice(1, 0, ...groups.splice(ri, 1));
     return { terms, groups };
   }
@@ -1625,7 +1625,7 @@ function ligaBuscaTopo(input) {
     box.innerHTML = `<div class="sresults__head"><span><b>${total}</b> resultado${total === 1 ? '' : 's'} para “${esc(q)}”</span><button type="button" class="sresults__close" aria-label="Fechar resultados">Fechar ✕</button></div>` +
       (total ? groups.map(g => {
         const shown = g.items.slice(0, 8);
-        if (g.name === 'Radar de Importações') return `<div class="sresults__group sresults__radar"><p class="sresults__gtitle">Radar de Importações <span>quanto o Brasil importa</span></p>${shown.map(it =>
+        if (g.name === 'Radar de Importações e Exportações') return `<div class="sresults__group sresults__radar"><p class="sresults__gtitle">Radar de Importações e Exportações <span>quanto o Brasil importa e exporta</span></p>${shown.map(it =>
           `<a class="sresults__item sresults__radaritem" href="${esc(it.href)}"><strong>${mark(it.title, terms)}</strong><span>${esc(it.sub)}</span><em>Ver países, preço por kg e custo com impostos →</em></a>`).join('')}</div>`;
         let more = '';
         if (g.more && g.items.length > shown.length) { actions.push(g.more.run); more = `<button type="button" class="sresults__item" data-act="${actions.length - 1}"><strong>${g.more.label} (${g.items.length}) →</strong></button>`; }
@@ -1733,7 +1733,7 @@ function ligaBuscaTopo(input) {
     anuncie: () => group('Planos de banner', tag('#anuncie .plan', 'plano', 'anuncie'), '#planos-banner') +
       group('', [{ href: '#adMap', label: 'Onde os banners aparecem' }]),
     estatisticas: () => group('Estatísticas do mercado', [
-      { href: '/importacoes', label: 'Radar de Importações: o que o Brasil importa' },
+      { href: '/importacoes', label: 'Radar de Importações e Exportações: o que o Brasil compra e vende' },
       { href: '/compras-publicas', label: 'Radar de Compras Públicas: o que o governo compra', attrs: ' data-novo' },
       { href: '/investimentos', label: 'Monitor de Investimentos: obras e projetos anunciados', attrs: ' data-novo' }], '/estatisticas'),
     sobre: () => group('Diretoria', tag('#sobre .person__row', 'diretor', 'sobre'), '#diretoria') +

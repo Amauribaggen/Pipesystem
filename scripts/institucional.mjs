@@ -83,7 +83,7 @@ export function institutionalPages() {
       sec('6. Propriedade intelectual', ul([
         'Os textos, esquemas, ilustrações, ferramentas e a marca PipeSystem pertencem à PipeSystem. Você pode citá-los indicando a fonte e o link; outras reproduções dependem de autorização.',
         'As fotos de terceiros são usadas sob licenças livres (Creative Commons ou domínio público), com os créditos indicados junto a cada imagem.',
-        'Exceção: os dados do <a href="/importacoes">Radar de Importações</a> e do <a href="/compras-publicas">Radar de Compras Públicas</a> podem ser reutilizados sob a licença <a href="https://creativecommons.org/licenses/by/4.0/deed.pt-br" target="_blank" rel="license noopener noreferrer">Creative Commons Atribuição 4.0 (CC BY 4.0)</a>, citando a PipeSystem e o link da página.',
+        'Exceção: os dados do <a href="/importacoes">Radar de Importações e Exportações</a> e do <a href="/compras-publicas">Radar de Compras Públicas</a> podem ser reutilizados sob a licença <a href="https://creativecommons.org/licenses/by/4.0/deed.pt-br" target="_blank" rel="license noopener noreferrer">Creative Commons Atribuição 4.0 (CC BY 4.0)</a>, citando a PipeSystem e o link da página.',
         'Os textos das normas técnicas pertencem às entidades que as publicam.',
       ])),
       sec('7. Links para outros sites', `<p>O portal tem links para sites de fabricantes, entidades e ferramentas. Não controlamos esses sites e não respondemos pelo conteúdo nem pelas práticas de privacidade deles.</p>`),

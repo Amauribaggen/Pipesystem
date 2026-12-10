@@ -273,9 +273,29 @@
     // na página própria de um material (/importacoes/<slug>), os links carregam a página nova (título e texto certos)
     const a = e.target.closest('a[data-m]'); if (!a || e.ctrlKey || e.metaKey || /^\/importacoes\/./.test(location.pathname)) return;
     e.preventDefault(); const m = porId[a.dataset.m];
-    history.pushState(null, '', m ? '/importacoes/' + m.slug : '/importacoes'); vai(m ? m.slug : '', true);
+    history.pushState(null, '', m ? '/importacoes/' + m.slug : '/importacoes'); vai(m ? m.slug : '', true); dispatchEvent(new CustomEvent('radar:slug', { detail: 'imp' }));
   });
   addEventListener('popstate', () => vai(slugUrl()));
+  addEventListener('radar:slug', e => { if (e.detail !== 'imp') vai(slugUrl()); });
+
+  // ---------- visões Importações e Exportações na mesma página (#exportacoes na URL escolhe a segunda) ----------
+  const expRaiz = document.getElementById('exp'), botoes = [...document.querySelectorAll('.radar__modo [data-modo]')];
+  const aplicaModo = () => {
+    const exp = !!expRaiz && location.hash === '#exportacoes';
+    raiz.hidden = exp; if (expRaiz) expRaiz.hidden = !exp;
+    botoes.forEach(b => b.setAttribute('aria-pressed', String((b.dataset.modo === 'exp') === exp)));
+    document.documentElement.dataset.radar = exp ? 'exp' : 'imp';
+  };
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-modo]'); if (!b || !expRaiz) return;
+    e.preventDefault();
+    history.replaceState(history.state, '', location.pathname + location.search + (b.dataset.modo === 'exp' ? '#exportacoes' : ''));
+    aplicaModo();
+    if (!b.closest('.radar__modo')) document.querySelector('.radar__modo').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (window.va) window.va('event', { name: 'radar_modo', data: { modo: b.dataset.modo } });
+  });
+  addEventListener('hashchange', aplicaModo);
+  aplicaModo();
 
   Promise.all([fetch('/importacoes-dados.json').then(r => r.json()), fetch('/importacoes-tarifas.json').then(r => r.ok ? r.json() : null).catch(() => null)]).then(([j, t]) => {
     D = j; T = t; porId = Object.fromEntries(MAT.map(m => [m.id, m]));

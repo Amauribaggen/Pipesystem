@@ -2498,6 +2498,21 @@ a.gl:hover { color: var(--teal-d); }
 .imp__col { fill: var(--teal-d); }
 .imp__col--hoje { fill: var(--accent); }
 .imp__linha { fill: none; stroke: var(--teal-d); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+/* Radar de Importações e Exportações: botão das visões e elementos da visão Exportações */
+.radar__modo { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; max-width: 520px; margin: 18px 0 4px; padding: 5px; border-radius: 14px; background: #eef3f8; border: 1px solid var(--box-line); scroll-margin-top: 90px; }
+.radar__modo button { display: grid; gap: 1px; padding: 10px 14px; border: 0; border-radius: 10px; background: transparent; color: var(--navy); font: inherit; text-align: center; cursor: pointer; transition: background .15s, box-shadow .15s; }
+.radar__modo button b { font-size: 1rem; }
+.radar__modo button small { font-size: .76rem; color: var(--muted); }
+.radar__modo button:hover { background: #fff; }
+.radar__modo button[aria-pressed="true"] { background: var(--navy); color: #fff; box-shadow: 0 6px 16px -10px rgba(11, 18, 32, .8); }
+.radar__modo button[aria-pressed="true"] small { color: #c9d3df; }
+.radar__modo button:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+.exp__linha2 { stroke: #f2a03d; stroke-dasharray: 5 4; }
+.exp__legenda { display: flex; gap: 16px; margin: 6px 0 0; font-size: .8rem; color: var(--muted); }
+.exp__legenda span::before { content: ''; display: inline-block; width: 18px; height: 0; margin-right: 6px; vertical-align: middle; border-top: 2px solid var(--teal-d); }
+.exp__legenda .exp__leg2::before { border-top: 2px dashed #f2a03d; }
+.exp__saldo--pos { color: #12745f; }
+.exp__saldo--neg { color: #b3402a; }
 .imp__mira { stroke: var(--navy); stroke-width: 1; stroke-dasharray: 3 3; opacity: .5; }
 .imp__ponto { fill: var(--teal-d); stroke: #fff; stroke-width: 2; }
 .imp__alvo { fill: transparent; cursor: crosshair; }

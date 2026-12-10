@@ -251,6 +251,8 @@ ${body}
 
 // ---------- Radar de Importações (site/importacoes-dados.json, gerado por scripts/comex.mjs) ----------
 const IMP = existsSync('site/importacoes-dados.json') ? JSON.parse(readFileSync('site/importacoes-dados.json', 'utf8')) : null;
+// Exportações dos mesmos NCMs (site/exportacoes-dados.json, também do scripts/comex.mjs): visão Exportações do mesmo radar
+const EXP = existsSync('site/exportacoes-dados.json') ? JSON.parse(readFileSync('site/exportacoes-dados.json', 'utf8')) : null;
 // Radar de Compras Públicas (site/compras-dados.json, gerado por scripts/compras.py com as NF-e do Portal da Transparência)
 // "Como funciona" animado das válvulas (site/como-funciona.json, gerado por scripts/animacoes_valvulas.py)
 const COMO = existsSync('site/como-funciona.json') ? JSON.parse(readFileSync('site/como-funciona.json', 'utf8')) : {};
@@ -276,6 +278,20 @@ function impResumo(id) {
   if (!f) return null;
   const top = Object.entries(pais).sort((a, b) => b[1] - a[1]).slice(0, 3);
   return { f, kg, var: fa ? f / fa - 1 : null, top, c };
+}
+// Exportação de 12 meses de uma ficha (mesmos NCMs), com o saldo contra a importação
+function expResumo(id) {
+  const c = EXP && EXP.materiais[id];
+  if (!c) return null;
+  const ult = new Set(ultimosMeses(EXP.ultimoMes, 12)), ant = new Set(ultimosMeses(ultimosMeses(EXP.ultimoMes, 13)[0], 12));
+  let f = 0, kg = 0, fa = 0, fi = 0; const pais = {};
+  for (const n of c.ncm) {
+    for (const [ym, v, k] of EXP.serie[n] || []) { if (ult.has(ym)) { f += v; kg += k; } else if (ant.has(ym)) fa += v; }
+    for (const [p, v] of EXP.pais[n] || []) pais[p] = (pais[p] || 0) + v;
+    if (IMP) for (const [ym, v] of IMP.serie[n] || []) if (ult.has(ym)) fi += v;
+  }
+  if (!f) return null;
+  return { f, kg, var: fa ? f / fa - 1 : null, top: Object.entries(pais).sort((a, b) => b[1] - a[1]).slice(0, 3), saldo: f - fi };
 }
 // Resumo compacto de cada ficha do Radar, para a busca do site (busca.json) e o PipeSystem Pro (bolso-dados.json)
 const TARIFAS = existsSync('site/importacoes-tarifas.json') ? JSON.parse(readFileSync('site/importacoes-tarifas.json', 'utf8')) : null;
@@ -330,22 +346,24 @@ export function cpResumoMateriais(D) {
 export function impItensBusca(D) {
   const R = impResumoMateriais(D);
   if (!R) return [];
-  return R.itens.map(x => ({ p: `/importacoes/${x.slug}`, s: 'Radar de Importações', id: '', t: x.n,
-    x: `${x.n} ${x.cat} ${x.ch} importação importações importado NCM ${x.ncm.map(n => n + ' ' + n.replace(/(\d{4})(\d{2})(\d{2})/, '$1.$2.$3')).join(' ')}`,
-    r: `${usd(x.f)} importados em 12 meses${x.v != null ? ` (${pctBR(x.v)})` : ''}${x.pa[0] ? ` · principal origem: ${x.pa[0][0]} (${pctBR(x.pa[0][1] / x.f, false)})` : ''}` }));
+  return R.itens.map(x => ({ p: `/importacoes/${x.slug}`, s: 'Radar de Importações e Exportações', id: '', t: x.n,
+    x: `${x.n} ${x.cat} ${x.ch} importação importações importado exportação exportações exportado balança comercial NCM ${x.ncm.map(n => n + ' ' + n.replace(/(\d{4})(\d{2})(\d{2})/, '$1.$2.$3')).join(' ')}`,
+    r: `${usd(x.f)} importados em 12 meses${x.v != null ? ` (${pctBR(x.v)})` : ''}${x.pa[0] ? ` · principal origem: ${x.pa[0][0]} (${pctBR(x.pa[0][1] / x.f, false)})` : ''}${(e => e ? ` · ${usd(e.f)} exportados` : '')(expResumo(x.id))}` }));
 }
 function impBoxHTML(m) {
   const r = impResumo(m.id);
   if (!r) return '';
-  const slug = m.id.replace(/^mat-/, '');
+  const slug = m.id.replace(/^mat-/, ''), e = expResumo(m.id);
   return `<aside class="impbox">
-        <p class="eyebrow">Radar de Importações</p>
-        <h2 class="page__h">Importações no Brasil</h2>
-        <div class="impbox__kpis"><div><b>${usd(r.f)}</b><small>FOB nos últimos 12 meses</small></div>
+        <p class="eyebrow">Radar de Importações e Exportações</p>
+        <h2 class="page__h">${e ? 'Comércio exterior' : 'Importações'} no Brasil</h2>
+        <div class="impbox__kpis"><div><b>${usd(r.f)}</b><small>${e ? 'importados (FOB) em 12 meses' : 'FOB nos últimos 12 meses'}</small></div>
           ${r.var != null ? `<div><b>${pctBR(r.var)}</b><small>contra os 12 meses anteriores</small></div>` : ''}
           <div><b>${ton(r.kg)}</b><small>${r.kg ? `US$ ${nfBR(r.f / r.kg, 2)}/kg em média` : 'importadas'}</small></div></div>
         <p class="impbox__txt">Principais origens: ${r.top.map(([p, v]) => `${esc(p)} (${pctBR(v / r.f, false)})`).join(', ')}. Dados do Comex Stat (MDIC) até ${mesLongo(IMP.ultimoMes)}, NCM ${r.c.ncm.map(n => n.replace(/(\d{4})(\d{2})(\d{2})/, '$1.$2.$3')).join(', ')}.</p>
-        <a class="btn btn--sm" href="/importacoes/${slug}">Ver evolução, países, estados e preço por kg →</a>
+        ${e ? `<p class="impbox__txt"><b>Exportações:</b> ${usd(e.f)} em 12 meses${e.var != null ? ` (${pctBR(e.var)})` : ''}${e.top[0] ? `, sobretudo para ${e.top.slice(0, 2).map(([p]) => esc(p)).join(' e ')}` : ''}. Saldo comercial: ${e.saldo >= 0 ? '+' : '−'}${usd(Math.abs(e.saldo))}.</p>` : ''}
+        <a class="btn btn--sm" href="/importacoes/${slug}">Ver evolução, países, estados e preço por kg →</a>${e ? `
+        <a class="btn btn--sm btn--ghost" href="/importacoes/${slug}#exportacoes">Ver as exportações →</a>` : ''}
       </aside>`;
 }
 
@@ -628,9 +646,29 @@ ${extraGlossario(GLOSSARIO_EXTRA[x.id])}
     const url = '/importacoes';
     const mats = D.CATALOG.filter(m => IMP.materiais[m.id]).map(m => ({ id: m.id, slug: m.id.replace(/^mat-/, ''), name: m.name, cat: m.cat, chaves: (m.chaves || []).join(' ') }));
     const com = mats.map(m => ({ m, r: impResumo(m.id) })).filter(x => x.r);
-    const body = `      <div class="sheet__head"><div><p class="eyebrow">Ferramenta gratuita · Novo</p><h1 id="sheetTitle" class="page__title">Radar de Importações</h1></div></div>
-      <p class="sheet__desc page__lead">Quanto o Brasil importa de cada material, mês a mês: países de origem, preço por kg, estados e portos. Dados oficiais do Comex Stat.</p>
+    // Botão para escolher a visão (Importações ou Exportações) e o contêiner da visão Exportações (site/exportacoes.js)
+    const RADAR_MODO = EXP ? `<div class="radar__modo" role="group" aria-label="Escolha a visão do radar">
+        <button type="button" data-modo="imp" aria-pressed="true"><b>Importações</b><small>o que o Brasil compra</small></button>
+        <button type="button" data-modo="exp" aria-pressed="false"><b>Exportações</b><small>o que o Brasil vende</small></button>
+      </div>` : '';
+    const EXP_HTML = EXP ? `<div class="imp" id="exp" hidden>
+        <p class="imp__data" id="expData">Dados até ${mesLongo(EXP.ultimoMes)}</p>
+        <div id="expInicio">
+          <div id="expResumo"></div>
+          <div class="imp__busca">
+            <label for="expBusca">Procure um material ou NCM</label>
+            <input id="expBusca" type="search" placeholder="Ex.: torneira, bomba centrífuga, 8481.80" autocomplete="off">
+            <div class="nt__chips" id="expCats" role="group" aria-label="Filtrar por categoria"></div>
+            <ol class="imp__lista" id="expLista"></ol>
+          </div>
+          <div id="expDestaques"></div>
+        </div>
+        <div id="expDetalhe" hidden></div>
+      </div>` : '';
+    const body = `      <div class="sheet__head"><div><p class="eyebrow">Ferramenta gratuita · Novo</p><h1 id="sheetTitle" class="page__title">Radar de Importações e Exportações</h1></div></div>
+      <p class="sheet__desc page__lead">Quanto o Brasil importa e exporta de cada material, mês a mês: países de origem e de destino, preço por kg, estados, portos e o saldo da balança comercial. Dados oficiais do Comex Stat.</p>
       ${adEstatHTML(D, 'Estatísticas — Radar de Importações')}
+      ${RADAR_MODO}
       <div class="imp" id="imp">
         <p class="imp__data" id="impData">Dados até ${mesLongo(IMP.ultimoMes)}</p>
         <div id="impInicio">
@@ -645,6 +683,7 @@ ${extraGlossario(GLOSSARIO_EXTRA[x.id])}
         </div>
         <div id="impDetalhe" hidden></div>
       </div>
+      ${EXP_HTML}
       <section class="imp__sobre">
         <h2 class="page__h">Sobre os dados</h2>
         <ul>
@@ -654,36 +693,40 @@ ${extraGlossario(GLOSSARIO_EXTRA[x.id])}
           <li><b>NCM:</b> cada ficha usa o NCM mais próximo do material. Quando o NCM é mais amplo que a ficha, um aviso explica o que mais entra no número.</li>
           <li><b>Preço por kg:</b> média de tudo o que foi importado, com diâmetros, ligas e acabamentos misturados. Serve para comparar origens e tendências, não como cotação.</li>
           <li><b>Custo nacionalizado:</b> o simulador soma ao valor CIF o Imposto de Importação (alíquota aplicada no Brasil, pelos anexos da Resolução Gecex 272/2021), o IPI (TIPI), PIS e COFINS-Importação, AFRMM, taxa Siscomex e ICMS calculado "por dentro", com o dólar PTAX do Banco Central. É uma estimativa: créditos tributários, ex-tarifários, acordos comerciais e regimes especiais mudam a conta.</li>
-          <li><b>Sigilo:</b> o Comex Stat não divulga o nome de importadores e exportadores. O estado é o da empresa importadora.</li>
+          <li><b>Exportações:</b> os mesmos NCMs, pelo valor FOB de embarque. O país é o de destino, o estado é o da empresa exportadora e o local é o de despacho. O <b>saldo comercial</b> é a exportação menos a importação em 12 meses; a <b>cobertura</b> é quanto da importação a exportação paga.</li>
+          <li><b>Sigilo:</b> o Comex Stat não divulga o nome de importadores e exportadores. O estado é o da empresa importadora ou exportadora.</li>
         </ul>
         <p class="tags__note">Importa ou fabrica algum destes materiais e quer aparecer para quem compra? <a href="/anuncie">Anuncie no PipeSystem</a>.</p>
       </section>
       <script>window.IMP_MAT = ${JSON.stringify(mats).replace(/</g, '\\u003c')};</script>
-      <script src="/importacoes.js" defer></script>`;
+      <script src="/importacoes.js" defer></script>${EXP ? `
+      <script src="/exportacoes.js" defer></script>` : ''}`;
     pages.push({ url, images: [], html: page({ url, body, wide: true, glossSkip: '-',
-      title: 'Radar de Importações: tubos, válvulas e bombas no Brasil | PipeSystem',
-      description: cut(`Quanto o Brasil importa de tubos, conexões, válvulas, bombas e ferramentas hidráulicas: evolução mensal, países de origem, preço por kg e estados. Dados Comex Stat até ${mesLongo(IMP.ultimoMes)}.`, 158),
-      keywords: ['importação', 'Comex Stat', 'NCM', 'valor FOB', 'preço por kg', 'importação de válvulas', 'importação de tubos', 'importação de bombas', 'China', 'inteligência de mercado'].join(', '),
-      crumbs: [{ name: 'Início', url: '/' }, { name: 'Catálogo de produtos e materiais', url: '/materiais' }, { name: 'Radar de Importações', url }],
-      ld: [{ '@type': 'Dataset', '@id': BASE + url + '#dados', name: 'Importações brasileiras de materiais hidráulicos por NCM', description: 'Importações mensais (FOB, peso e CIF), por país, estado, local de entrada e via, dos NCMs dos materiais do catálogo PipeSystem.',
+      title: 'Radar de Importações e Exportações: tubos, válvulas e bombas | PipeSystem',
+      description: cut(`Quanto o Brasil importa e exporta de tubos, conexões, válvulas e bombas: evolução mensal, países, preço por kg, estados e balança comercial. Dados Comex Stat até ${mesLongo(IMP.ultimoMes)}.`, 158),
+      keywords: ['importação', 'exportação', 'balança comercial', 'exportação de válvulas', 'exportação de bombas', 'Comex Stat', 'NCM', 'valor FOB', 'preço por kg', 'importação de válvulas', 'importação de tubos', 'importação de bombas', 'China', 'inteligência de mercado'].join(', '),
+      crumbs: [{ name: 'Início', url: '/' }, { name: 'Catálogo de produtos e materiais', url: '/materiais' }, { name: 'Radar de Importações e Exportações', url }],
+      ld: [{ '@type': 'Dataset', '@id': BASE + url + '#dados', name: 'Importações e exportações brasileiras de materiais hidráulicos por NCM', description: 'Importações (FOB, peso e CIF) e exportações (FOB e peso) mensais, por país, estado, local de despacho e via, dos NCMs dos materiais do catálogo PipeSystem.',
         creator: { '@type': 'Organization', '@id': BASE + '/#organizacao', name: 'PipeSystem', url: BASE + '/' }, license: 'https://creativecommons.org/licenses/by/4.0/', isBasedOn: 'https://comexstat.mdic.gov.br/', temporalCoverage: `${Object.values(IMP.serie)[0][0][0]}/${IMP.ultimoMes}`, spatialCoverage: 'Brasil' }],
     }) });
 
     // Uma página por material (/importacoes/<slug>): o Google indexa cada uma; o mesmo app abre já no material
     const resto = body.slice(body.indexOf('</p>', body.indexOf('page__lead')) + 4);   // depois do parágrafo de abertura do radar
     for (const { m, r } of com) {
-      const u = `/importacoes/${m.slug}`, nome = lcPrimeira(m.name);
+      const u = `/importacoes/${m.slug}`, nome = lcPrimeira(m.name), e = expResumo(m.id);
       const ncm = r.c.ncm.map(n => n.replace(/(\d{4})(\d{2})(\d{2})/, '$1.$2.$3')).join(', ');
       const lead = `Nos 12 meses até ${mesLongo(IMP.ultimoMes)}, o Brasil importou <b>${usd(r.f)}</b> em ${esc(nome)} (NCM ${ncm})`
         + `${r.var != null ? `, ${pctBR(r.var)} em relação aos 12 meses anteriores` : ''}, cerca de ${ton(r.kg)}${r.kg ? `, a US$ ${nfBR(r.f / r.kg, 2)} por kg em média` : ''}.`
-        + `${r.top.length ? ` Principais origens: ${r.top.map(([p]) => esc(p)).join(', ')}.` : ''} Abaixo, a evolução mês a mês, os países, os estados compradores, os portos de entrada e o custo com impostos.`;
-      const cab = `      <div class="sheet__head"><div><p class="eyebrow">Radar de Importações · ${esc(m.cat)}</p><h1 id="sheetTitle" class="page__title">Importação de ${esc(nome)} no Brasil</h1></div></div>
+        + `${r.top.length ? ` Principais origens: ${r.top.map(([p]) => esc(p)).join(', ')}.` : ''}`
+        + `${e ? ` No mesmo período, exportou <b>${usd(e.f)}</b>${e.top[0] ? `, sobretudo para ${e.top.slice(0, 2).map(([p]) => esc(p)).join(' e ')}` : ''}: saldo comercial de ${e.saldo >= 0 ? '+' : '−'}${usd(Math.abs(e.saldo))}.` : ''}`
+        + ` Abaixo, a evolução mês a mês, os países, os estados, os portos e o custo com impostos${e ? '; no botão Exportações, o lado das vendas' : ''}.`;
+      const cab = `      <div class="sheet__head"><div><p class="eyebrow">Radar de Importações e Exportações · ${esc(m.cat)}</p><h1 id="sheetTitle" class="page__title">${e ? `Importação e exportação de ${esc(nome)}` : `Importação de ${esc(nome)} no Brasil`}</h1></div></div>
       <p class="sheet__desc page__lead">${lead}</p>`;
       pages.push({ url: u, images: [], html: page({ url: u, body: cab + resto, wide: true, glossSkip: '-',
         title: nome.length > 34 ? `Importação de ${nome} no Brasil | PipeSystem` : `Importação de ${nome} no Brasil: países e preço por kg | PipeSystem`,
         description: cut(`${m.name}: o Brasil importou ${usd(r.f)} em 12 meses${r.var != null ? ` (${pctBR(r.var)})` : ''}${r.top[0] ? `, sobretudo de ${r.top.map(([p]) => p).slice(0, 2).join(' e ')}` : ''}. Países, preço por kg, estados e custo com impostos (Comex Stat).`, 158),
-        keywords: [`importação de ${nome}`, `${nome} importado`, `NCM ${ncm}`, 'Comex Stat', 'preço por kg', 'país de origem'].join(', '),
-        crumbs: [{ name: 'Início', url: '/' }, { name: 'Estatísticas', url: '/estatisticas' }, { name: 'Radar de Importações', url: '/importacoes' }, { name: m.name, url: u }] }) });
+        keywords: [`importação de ${nome}`, `${nome} importado`, ...(e ? [`exportação de ${nome}`, 'balança comercial'] : []), `NCM ${ncm}`, 'Comex Stat', 'preço por kg', 'país de origem'].join(', '),
+        crumbs: [{ name: 'Início', url: '/' }, { name: 'Estatísticas', url: '/estatisticas' }, { name: 'Radar de Importações e Exportações', url: '/importacoes' }, { name: m.name, url: u }] }) });
     }
   }
 
@@ -722,7 +765,7 @@ ${extraGlossario(GLOSSARIO_EXTRA[x.id])}
         <ul>
           <li><b>Fonte:</b> <a href="https://portaldatransparencia.gov.br/download-de-dados/notas-fiscais" target="_blank" rel="noopener noreferrer">Portal da Transparência</a> (Controladoria-Geral da União), base de notas fiscais eletrônicas emitidas para órgãos do governo federal. Estados e municípios não entram.</li>
           <li><b>Licença:</b> os dados organizados pela PipeSystem nesta página podem ser reutilizados sob a licença <a href="https://creativecommons.org/licenses/by/4.0/deed.pt-br" target="_blank" rel="license noopener noreferrer">Creative Commons Atribuição 4.0 (CC BY 4.0)</a>, citando a PipeSystem e o link desta página.</li>
-          <li><b>Material:</b> cada ficha usa os mesmos NCMs do <a href="/importacoes">Radar de Importações</a>. Quando o NCM é mais amplo que a ficha, entram também produtos parecidos.</li>
+          <li><b>Material:</b> cada ficha usa os mesmos NCMs do <a href="/importacoes">Radar de Importações e Exportações</a>. Quando o NCM é mais amplo que a ficha, entram também produtos parecidos.</li>
           <li><b>Valor:</b> soma do valor dos itens do NCM em cada nota, só em vendas (devoluções, remessas e faturamentos de entrega futura ficam de fora).</li>
           <li><b>Preço por unidade:</b> mistura medidas e modelos diferentes. Serve como ordem de grandeza, não como cotação.</li>
           <li><b>Privacidade:</b> quando quem vendeu é pessoa física, o nome não aparece.</li>
@@ -768,7 +811,7 @@ ${extraGlossario(GLOSSARIO_EXTRA[x.id])}
     const body = `      <div class="sheet__head"><div><p class="eyebrow">Estatísticas do mercado · Gratuito</p><h1 class="page__title">Estatísticas</h1></div></div>
       <p class="sheet__desc page__lead">Três painéis com dados oficiais e públicos para quem fabrica, importa, distribui ou instala materiais hidráulicos: o que entra no país, o que o governo compra e quais obras e investimentos foram anunciados.</p>
       <div class="est">
-        ${card('/importacoes', 'Comex Stat · MDIC', 'Radar de Importações', 'Quanto o Brasil importa de cada material do catálogo, mês a mês, de quais países, a que preço por kg e quanto custa com impostos.', ['Ver se a importação cresce ou cai', 'Comparar o preço de cada país de origem', 'Simular o custo de um lote importado'], 'Abrir o Radar de Importações')}
+        ${card('/importacoes', 'Comex Stat · MDIC', 'Radar de Importações e Exportações', 'Quanto o Brasil importa e exporta de cada material do catálogo, mês a mês: países de origem e de destino, preço por kg, custo com impostos e saldo da balança comercial.', ['Ver se a importação e a exportação crescem ou caem', 'Descobrir para onde o Brasil exporta cada produto', 'Simular o custo de um lote importado'], 'Abrir o radar')}
         ${card('/compras-publicas', 'Portal da Transparência · CGU', 'Radar de Compras Públicas', 'O que o governo federal compra de cada material: os órgãos que compram, as empresas que vendem, os estados e o preço pago por unidade.', ['Descobrir órgãos que compram o seu produto', 'Conhecer a concorrência nas vendas ao governo', 'Ter um preço de referência para propostas'], 'Abrir o Radar de Compras Públicas')}
         ${card('/investimentos', 'Boletim do Investimento · Bradesco', 'Monitor de Investimentos', 'Os investimentos anunciados por empresas no Brasil, por setor e estado, com a estimativa de quanto vai para cada elo da cadeia de fornecimento.', ['Antecipar obras e fábricas que vão comprar materiais', 'Ver os setores e estados que mais investem', 'Baixar a planilha completa'], 'Abrir o Monitor de Investimentos')}
       </div>
