@@ -88,7 +88,7 @@ ${attachments.length ? `<p style="font-family:Arial,sans-serif;font-size:14px">�
   const asn = limpa(dados.get('assunto'), 60);
   const conf = !emailOk ? null
     : tipo === 'ebook' ? ['Recebemos seu comprovante do e-book | PipeSystem', CONFIRMA_EBOOK_TXT, CONFIRMA_EBOOK_HTML]
-    : tipo === 'cotar' ? ['Recebemos sua lista: cotação-desafio | PipeSystem', CONFIRMA_DESAFIO_TXT, CONFIRMA_DESAFIO_HTML]
+    : tipo === 'cotar' ? ['Recebi sua lista de materiais', CONFIRMA_DESAFIO_TXT, CONFIRMA_DESAFIO_HTML, 'Amauri Baggenstoss | PipeSystem <site@pipesystem.com.br>']
     : tipo !== 'contato' ? null
     : /^cota[cç][aã]o/i.test(asn) ? ['Recebemos seu pedido de cotação | PipeSystem', CONFIRMA_TXT, CONFIRMA_HTML]
     : /^pedido de modelo bim/i.test(asn) ? ['Recebemos seu pedido de modelo BIM/CAD | PipeSystem', CONFIRMA_BIM_TXT, CONFIRMA_BIM_HTML] : null;
@@ -96,33 +96,36 @@ ${attachments.length ? `<p style="font-family:Arial,sans-serif;font-size:14px">�
     await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: `Bearer ${chave}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: 'PIPESYSTEM <site@pipesystem.com.br>', to: [email], reply_to: DESTINO, subject: conf[0], text: conf[1], html: conf[2] }),
+      body: JSON.stringify({ from: conf[3] || 'PIPESYSTEM <site@pipesystem.com.br>', to: [email], reply_to: DESTINO, subject: conf[0], text: conf[1], html: conf[2] }),
     }).then(x => { if (!x.ok) console.error('Confirmação', x.status); }).catch(e => console.error('Confirmação', e));
   }
   return json(200, { ok: true });
 }
 
+// Confirmação da cotação-desafio em tom de mensagem pessoal (texto simples, sem negrito, imagens ou vários links),
+// para cair na caixa principal do Gmail e não na aba Promoções.
 const CONFIRMA_DESAFIO_TXT = `Olá,
 
-Recebemos sua lista para a cotação-desafio da PipeSystem.
+Recebi sua lista de materiais pelo site, obrigado por mandar.
 
-A primeira proposta chega em até 24 h e, em até 48 h (dias úteis), você recebe o mapa comparativo com 3 ou mais fornecedores e o preço de referência do SINAPI do seu estado.
+Vou conferir os itens e enviar para os fornecedores do segmento. A primeira proposta deve chegar em até 24 horas, e em até 48 horas (dias úteis) te mando o mapa comparativo com pelo menos 3 fornecedores e o preço de referência do SINAPI do seu estado.
 
-Se quiser completar a lista (diâmetros, quantidades, normas, CEP de entrega ou prazo), basta responder este e-mail.
+Se faltar alguma informação, como diâmetro, quantidade, norma, CEP de entrega ou prazo, é só responder este e-mail. Se preferir, me chame no WhatsApp: (47) 98802-7372.
 
-O serviço é sempre gratuito para quem compra.
+Para quem compra, o serviço é sempre gratuito.
 
-Atenciosamente,
-PIPESYSTEM – Portal de hidráulica e condução de fluidos
+Um abraço,
+Amauri Baggenstoss
+PipeSystem
 www.pipesystem.com.br`;
 
-const CONFIRMA_DESAFIO_HTML = `<div style="max-width:600px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#1f2933">
+const CONFIRMA_DESAFIO_HTML = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#222">
 <p>Olá,</p>
-<p>Recebemos sua lista para a <strong>cotação-desafio</strong> da PipeSystem.</p>
-<p>A primeira proposta chega em até <strong>24 h</strong> e, em até <strong>48 h</strong> (dias úteis), você recebe o <strong>mapa comparativo com 3 ou mais fornecedores</strong> e o preço de referência do SINAPI do seu estado.</p>
-<p>Se quiser completar a lista (diâmetros, quantidades, normas, CEP de entrega ou prazo), basta responder este e-mail.</p>
-<p>O serviço é sempre gratuito para quem compra.</p>
-<p>Atenciosamente,<br>PIPESYSTEM – Portal de hidráulica e condução de fluidos<br><a href="https://www.pipesystem.com.br/cotar">www.pipesystem.com.br</a></p></div>`;
+<p>Recebi sua lista de materiais pelo site, obrigado por mandar.</p>
+<p>Vou conferir os itens e enviar para os fornecedores do segmento. A primeira proposta deve chegar em até 24 horas, e em até 48 horas (dias úteis) te mando o mapa comparativo com pelo menos 3 fornecedores e o preço de referência do SINAPI do seu estado.</p>
+<p>Se faltar alguma informação, como diâmetro, quantidade, norma, CEP de entrega ou prazo, é só responder este e-mail. Se preferir, me chame no WhatsApp: (47) 98802-7372.</p>
+<p>Para quem compra, o serviço é sempre gratuito.</p>
+<p>Um abraço,<br>Amauri Baggenstoss<br>PipeSystem<br>www.pipesystem.com.br</p></div>`;
 
 const CONFIRMA_TXT = `Olá,
 
