@@ -100,6 +100,23 @@ const list = (items, linkNorms) => items.map(i => `<li>${linkNorms(i)}</li>`).jo
 const contato = (assunto, msg) => `/?assunto=${encodeURIComponent(assunto)}&msg=${encodeURIComponent(msg)}#contato`;
 // Cotação-desafio (/cotar) já com o item ou o sistema escrito na lista
 const cotar = item => `/cotar?item=${encodeURIComponent(item)}`;
+// Caixa "Cotar este item" das fichas: vai montando a lista de cotação (site/cotacao.js) ou cota só este item
+const DIAMS = ['DN 15 (1/2")', 'DN 20 (3/4")', 'DN 25 (1")', 'DN 32 (1.1/4")', 'DN 40 (1.1/2")', 'DN 50 (2")', 'DN 65 (2.1/2")', 'DN 80 (3")', 'DN 100 (4")', 'DN 150 (6")', 'DN 200 (8")', 'DN 250 (10")', 'DN 300 (12")'];
+const cotBox = (m, slug) => { const un = m.cat === 'Tubos' ? 'm' : m.cat === 'Equipamentos' ? 'un' : 'pç', id = 'cb-' + slug;
+  return `<form class="cotbox" data-item="${esc(m.name)}" data-slug="${esc(slug)}" novalidate>
+        <h2 class="cotbox__t">Cotar este item</h2>
+        <p class="cotbox__ja" hidden></p>
+        <div class="cotbox__campos">
+          <label>Diâmetro / bitola<input name="diam" list="${id}-d" placeholder="Ex.: DN 25 (1&quot;) ou 25 mm"></label>
+          <label>Quantidade<input name="qtd" inputmode="decimal" placeholder="Ex.: 120"></label>
+          <label>Unid.<select name="un">${['m', 'br', 'pç', 'un', 'cj', 'kg', 'rolo'].map(u => `<option${u === un ? ' selected' : ''}>${u}</option>`).join('')}</select></label>
+          <label class="cotbox__spec">Especificação / marca (opcional)<input name="spec" placeholder="Ex.: classe, pressão, norma, marca"></label>
+        </div>
+        <datalist id="${id}-d">${DIAMS.map(d => `<option value="${esc(d)}">`).join('')}</datalist>
+        <button type="submit" class="btn cotbox__add">+ Adicionar à lista de cotação</button>
+        <button type="button" class="btn btn--ghost cotbox__so" data-so>Cotar só este item agora</button>
+        <p class="cotbox__nota">Grátis para quem compra. Propostas de 3 ou mais fornecedores e o preço SINAPI do seu estado em até 48 h.</p>
+      </form>`; };
 const cotarFaixa = (item, txt) => `<a class="cotarcta" href="${cotar(item)}"><span class="cotarcta__tag">Cotação-desafio · grátis</span><span class="cotarcta__txt"><b>${txt}</b> 3 ou mais fornecedores e o preço SINAPI do seu estado em até 48 h.</span><span class="cotarcta__btn">Cotar agora →</span></a>`;
 function materialPhoto(D, m) {
   const ref = D.MATERIAL_PHOTOS[m.id];
@@ -244,6 +261,7 @@ ${body}
 <script src="/idioma.js" defer></script>
 <script src="/lightbox.js" defer></script>
 <script src="/glossario.js" defer></script>
+<script src="/cotacao.js" defer></script>
 <!-- Medição de audiência sem cookies (Vercel Web Analytics): dados agregados e anônimos -->
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -500,7 +518,7 @@ export function generate(D, outDir) {
         <figcaption>${f.legenda} · ${f.autor ? `Foto: <a href="${esc(f.fonte)}" target="_blank" rel="noopener noreferrer" class="notranslate" translate="no">${esc(f.autor)}</a> (imagem de divulgação do fabricante)` : D.IA_CREDITO}</figcaption>
       </figure>`).join('')}
       <p class="sheet__desc page__lead">${linkNorms(m.desc)}</p>
-      ${cotarFaixa(m.name, `Vai comprar ${lcPrimeira(m.name)}?`)}
+      ${cotBox(m, m.id.replace(/^mat-/, ''))}
       ${p ? tabelasHTML(p.tabelas, linkNorms) : ''}
       <h2 class="page__h">Dados técnicos</h2>
       <table class="specs"><tbody>${m.specs.map(([k, v]) => `<tr><th scope="row">${k}</th><td>${linkNorms(v)}</td></tr>`).join('')}</tbody></table>
@@ -836,8 +854,9 @@ ${extraGlossario(GLOSSARIO_EXTRA[x.id])}
           <label>Prazo desejado<select name="prazo">
             <option value="">Escolha</option><option>Urgente: até 3 dias</option><option>Até 1 semana</option><option>Até 15 dias</option><option>30 dias ou mais</option><option>Só orçamento, sem data</option>
           </select></label>
+          <p class="cotar__itens full" id="cotarItens" hidden></p>
           <label class="full">Lista de materiais<textarea name="mensagem" id="cotarLista" rows="6" placeholder="Ex.: 40 barras de tubo aço carbono SCH 40 DN 65; 12 válvulas angulares 45° DN 65... ou anexe o arquivo abaixo"></textarea></label>
-          <label class="full cotar__anexo">Anexo da lista (opcional)<input type="file" name="arquivo" accept=".pdf,.xls,.xlsx,.csv,.doc,.docx,.txt,.jpg,.jpeg,.png,.webp,.dwg,.dxf,.ifc,.rvt,.zip,image/*"><small>PDF, Excel, Word, foto, DWG, IFC ou Revit, até 4 MB</small></label>
+          <label class="full cotar__anexo" id="cotarAnexo">Anexo da lista (opcional)<input type="file" name="arquivo" accept=".pdf,.xls,.xlsx,.csv,.doc,.docx,.txt,.jpg,.jpeg,.png,.webp,.dwg,.dxf,.ifc,.rvt,.zip,image/*"><small>PDF, Excel, Word, foto, DWG, IFC ou Revit, até 4 MB</small></label>
           <label class="full">Já cotou esta lista? Quanto foi a melhor proposta (opcional)<input name="referencia" placeholder="Ex.: R$ 58.900,00 com entrega em 10 dias"></label>
           <label class="full artadd__check"><input type="checkbox" name="privacidade" value="sim" required> Li e concordo com a <a href="/privacidade" target="_blank" rel="noopener">Política de Privacidade</a> e autorizo repassar a lista aos fornecedores do segmento.</label>
           <button class="btn full" type="submit">Enviar a lista</button>
@@ -875,6 +894,17 @@ ${extraGlossario(GLOSSARIO_EXTRA[x.id])}
         const qs = new URLSearchParams(location.search), item = qs.get('item');
         let pronta = ''; try { pronta = sessionStorage.getItem('cotarLista') || ''; sessionStorage.removeItem('cotarLista'); } catch (e) { /* sem armazenamento */ }
         if (pronta) lista.value = pronta; else if (item) lista.value = item + ': (informe diâmetros, quantidades e normas) ';
+        // Lista de cotação montada nas fichas (site/cotacao.js, carregado com defer: fica pronto no DOMContentLoaded)
+        let gerado = '';
+        const daLista = () => {
+          const C = window.CotacaoLista; if (!C) return;
+          const it = C.itens(), box = document.getElementById('cotarItens');
+          box.hidden = !it.length;
+          box.innerHTML = it.length ? it.length + (it.length > 1 ? ' itens' : ' item') + ' da sua lista · ' + it.slice(0, 3).map(x => x.item.replace(/[<>&]/g, '')).join(', ') + (it.length > 3 ? '…' : '') + ' <button type="button" class="cotar__editar">editar</button>' : '';
+          if (!pronta && !item && (lista.value === '' || lista.value === gerado)) lista.value = gerado = it.length ? 'Lista de cotação:\\n' + C.texto() : '';
+        };
+        document.addEventListener('DOMContentLoaded', () => { daLista(); addEventListener('cotacao:mudou', daLista); });
+        document.getElementById('cotarItens').addEventListener('click', e => { if (e.target.closest('.cotar__editar') && window.CotacaoLista) window.CotacaoLista.abre(); });
         document.getElementById('cotarOrigem').value = qs.get('de') || (item ? 'Ficha: ' + item : '') || document.referrer.replace(location.origin, '') || 'direto';
         f.addEventListener('submit', async e => {
           e.preventDefault();
@@ -888,7 +918,7 @@ ${extraGlossario(GLOSSARIO_EXTRA[x.id])}
           try {
             const r = await fetch('/api/enviar', { method: 'POST', body: new FormData(f) }), j = await r.json().catch(() => ({}));
             if (!r.ok || !j.ok) throw new Error(j.erro || 'Não foi possível enviar agora.');
-            f.reset(); msg.innerHTML = '<b>Lista recebida!</b> A primeira proposta chega em até 24 h e o mapa comparativo em até 48 h (dias úteis).' + (email ? ' Mandamos a confirmação para o seu e-mail.' : '');
+            f.reset(); if (window.CotacaoLista) window.CotacaoLista.limpa(); msg.innerHTML = '<b>Lista recebida!</b> A primeira proposta chega em até 24 h e o mapa comparativo em até 48 h (dias úteis).' + (email ? ' Mandamos a confirmação para o seu e-mail.' : '');
             if (window.va) window.va('event', { name: 'cotar_enviado' });
           } catch (err) { msg.textContent = err.message + ' Se preferir, mande pelo WhatsApp.'; }
           b.disabled = false;
