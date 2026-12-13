@@ -5,10 +5,11 @@
 const DESTINO = 'info@pipesystem.com.br';
 const REMETENTE = 'Site PipeSystem <site@pipesystem.com.br>';
 const MAX_ARQUIVO = 4 * 1024 * 1024;   // a Vercel aceita até 4,5 MB por envio
-const TIPOS = /\.(pdf|docx?|xlsx?|csv|txt|jpe?g|png|webp)$/i;
+const TIPOS = /\.(pdf|docx?|xlsx?|csv|txt|jpe?g|png|webp|dwg|dxf|ifc|rvt|zip)$/i;
 const ROTULOS = {
   nome: 'Nome', email: 'E-mail', empresa: 'Empresa', perfil: 'Perfil', telefone: 'Telefone', assunto: 'Assunto', mensagem: 'Mensagem',
   titulo: 'Título do artigo', autores: 'Autor(es)', link: 'Link', resumo: 'Resumo',
+  cep: 'CEP de entrega', prazo: 'Prazo desejado', referencia: 'Melhor proposta que já tem',
   autorizacao: 'Autorização de divulgação', origem: 'Origem (banner ou link de onde veio)', privacidade: 'Aceite da Política de Privacidade',
 };
 
@@ -35,9 +36,11 @@ export async function POST(request) {
   if (limpa(dados.get('bot-field'))) return json(200, { ok: true });
 
   const fn = limpa(dados.get('form-name'), 40);
-  const tipo = fn === 'artigo' ? 'artigo' : fn === 'ebook' ? 'ebook' : 'contato';
+  const tipo = fn === 'artigo' ? 'artigo' : fn === 'ebook' ? 'ebook' : fn === 'cotar' ? 'cotar' : 'contato';
   const nome = limpa(dados.get('nome'), 200), email = limpa(dados.get('email'), 200);
-  if (!nome || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json(400, { ok: false, erro: 'Informe nome e um e-mail válido.' });
+  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email), zap = limpa(dados.get('telefone'), 40).replace(/\D/g, '');
+  // Cotação-desafio (/cotar): basta e-mail OU WhatsApp com DDD; os outros formulários exigem e-mail
+  if (!nome || !(emailOk || (tipo === 'cotar' && zap.length >= 10))) return json(400, { ok: false, erro: tipo === 'cotar' ? 'Informe nome e um e-mail ou WhatsApp com DDD.' : 'Informe nome e um e-mail válido.' });
   if (limpa(dados.get('privacidade')) !== 'sim') return json(400, { ok: false, erro: 'É preciso aceitar a Política de Privacidade.' });
 
   // Campos do texto do e-mail (tudo, menos o arquivo e os campos técnicos)
@@ -59,19 +62,20 @@ export async function POST(request) {
 
   const assunto = (tipo === 'artigo'
     ? `[Site] Artigo técnico: ${limpa(dados.get('titulo'), 150) || 'sem título'}`
-    : tipo === 'ebook' ? `[Site] Compra do e-book (PIX R$ 75,00): conferir e enviar o PDF — ${nome}`
+    : tipo === 'ebook' ? `[Site] Compra do e-book (PIX): conferir o valor e enviar o PDF — ${nome}`
+    : tipo === 'cotar' ? `[Site] Cotação-desafio (48 h) — ${nome}${limpa(dados.get('empresa'), 80) ? ` (${limpa(dados.get('empresa'), 80)})` : ''}`
     : `[Site] ${limpa(dados.get('assunto'), 150) || 'Contato'} — ${nome}${limpa(dados.get('perfil'), 60) ? ` (${limpa(dados.get('perfil'), 60)})` : ''}`).replace(/\s+/g, ' ');
   const texto = campos.map(([k, v]) => `${k}: ${v}`).join('\n') + (attachments.length ? `\n\nArquivo anexado: ${attachments[0].filename}` : '');
   const html = `<h2 style="font-family:Arial,sans-serif;color:#0a2240">${esc(tipo === 'artigo' ? 'Novo artigo enviado pelo site' : tipo === 'ebook' ? 'Compra do e-book: confira o PIX no banco e responda com o PDF anexado' : 'Nova mensagem pelo site')}</h2>
 <table style="font-family:Arial,sans-serif;font-size:14px;border-collapse:collapse">${campos.map(([k, v]) =>
     `<tr><th style="text-align:left;vertical-align:top;padding:6px 12px 6px 0;color:#5b6b80">${esc(k)}</th><td style="padding:6px 0;white-space:pre-wrap">${esc(v)}</td></tr>`).join('')}</table>
 ${attachments.length ? `<p style="font-family:Arial,sans-serif;font-size:14px">📎 Arquivo anexado: <b>${esc(attachments[0].filename)}</b></p>` : ''}
-<p style="font-family:Arial,sans-serif;font-size:12px;color:#8a97a8">Responda este e-mail para falar direto com ${esc(nome)}.</p>`;
+<p style="font-family:Arial,sans-serif;font-size:12px;color:#8a97a8">${emailOk ? `Responda este e-mail para falar direto com ${esc(nome)}.` : `Sem e-mail: responder pelo WhatsApp ${esc(zap)}.`}</p>`;
 
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${chave}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: REMETENTE, to: [DESTINO], reply_to: email, subject: assunto, text: texto, html, attachments }),
+    body: JSON.stringify({ from: REMETENTE, to: [DESTINO], ...(emailOk ? { reply_to: email } : {}), subject: assunto, text: texto, html, attachments }),
   });
   if (!r.ok) {
     console.error('Resend', r.status, await r.text().catch(() => ''));
@@ -82,7 +86,9 @@ ${attachments.length ? `<p style="font-family:Arial,sans-serif;font-size:14px">�
   // para o formulário não servir de meio para mandar mensagens a terceiros). Se falhar, o pedido já chegou.
   // Pedido de modelo BIM/CAD: mesma ideia, com o texto próprio do repasse aos fabricantes.
   const asn = limpa(dados.get('assunto'), 60);
-  const conf = tipo === 'ebook' ? ['Recebemos seu comprovante do e-book | PipeSystem', CONFIRMA_EBOOK_TXT, CONFIRMA_EBOOK_HTML]
+  const conf = !emailOk ? null
+    : tipo === 'ebook' ? ['Recebemos seu comprovante do e-book | PipeSystem', CONFIRMA_EBOOK_TXT, CONFIRMA_EBOOK_HTML]
+    : tipo === 'cotar' ? ['Recebemos sua lista: cotação-desafio | PipeSystem', CONFIRMA_DESAFIO_TXT, CONFIRMA_DESAFIO_HTML]
     : tipo !== 'contato' ? null
     : /^cota[cç][aã]o/i.test(asn) ? ['Recebemos seu pedido de cotação | PipeSystem', CONFIRMA_TXT, CONFIRMA_HTML]
     : /^pedido de modelo bim/i.test(asn) ? ['Recebemos seu pedido de modelo BIM/CAD | PipeSystem', CONFIRMA_BIM_TXT, CONFIRMA_BIM_HTML] : null;
@@ -95,6 +101,28 @@ ${attachments.length ? `<p style="font-family:Arial,sans-serif;font-size:14px">�
   }
   return json(200, { ok: true });
 }
+
+const CONFIRMA_DESAFIO_TXT = `Olá,
+
+Recebemos sua lista para a cotação-desafio da PipeSystem.
+
+A primeira proposta chega em até 24 h e, em até 48 h (dias úteis), você recebe o mapa comparativo com 3 ou mais fornecedores e o preço de referência do SINAPI do seu estado.
+
+Se quiser completar a lista (diâmetros, quantidades, normas, CEP de entrega ou prazo), basta responder este e-mail.
+
+O serviço é sempre gratuito para quem compra.
+
+Atenciosamente,
+PIPESYSTEM – Portal de hidráulica e condução de fluidos
+www.pipesystem.com.br`;
+
+const CONFIRMA_DESAFIO_HTML = `<div style="max-width:600px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#1f2933">
+<p>Olá,</p>
+<p>Recebemos sua lista para a <strong>cotação-desafio</strong> da PipeSystem.</p>
+<p>A primeira proposta chega em até <strong>24 h</strong> e, em até <strong>48 h</strong> (dias úteis), você recebe o <strong>mapa comparativo com 3 ou mais fornecedores</strong> e o preço de referência do SINAPI do seu estado.</p>
+<p>Se quiser completar a lista (diâmetros, quantidades, normas, CEP de entrega ou prazo), basta responder este e-mail.</p>
+<p>O serviço é sempre gratuito para quem compra.</p>
+<p>Atenciosamente,<br>PIPESYSTEM – Portal de hidráulica e condução de fluidos<br><a href="https://www.pipesystem.com.br/cotar">www.pipesystem.com.br</a></p></div>`;
 
 const CONFIRMA_TXT = `Olá,
 

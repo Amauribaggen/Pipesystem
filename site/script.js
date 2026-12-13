@@ -568,6 +568,13 @@ const assunto = document.getElementById('assunto');
 document.addEventListener('click', e => {
   const a = e.target.closest('[data-plan], [data-subject]');
   if (!a) return;
+  // Pedido de cotação de materiais (fichas, sistemas, Dimensionamento): vai para a cotação-desafio (/cotar) com a lista já escrita
+  if (!a.dataset.plan && /^Cotação de materiais/.test(a.dataset.subject || '') && a.tagName === 'A' && !e.ctrlKey && !e.metaKey) {
+    e.preventDefault();
+    try { sessionStorage.setItem('cotarLista', a.dataset.question || ''); } catch (err) { /* sem armazenamento: vai sem a lista */ }
+    location.href = '/cotar?de=' + encodeURIComponent(location.pathname);
+    return;
+  }
   assunto.value = a.dataset.plan || a.dataset.subject;
   if (a.dataset.question) {
     const msg = document.querySelector('#contactForm textarea');

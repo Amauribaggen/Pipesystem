@@ -871,9 +871,9 @@
   $('shareLista').addEventListener('click', () => compartilhar(`Lista de materiais\n${textoLista()}\n\nPipeSystem Pro: https://www.pipesystem.com.br/pro`));
   $('enviarCot').addEventListener('click', () => {
     if (!navigator.onLine) return aviso('Sem internet: a lista fica guardada. Envie quando a conexão voltar.');
-    const url = '/?assunto=' + encodeURIComponent('Cotação de materiais') + '&msg=' + encodeURIComponent('Cotação de materiais:\n' + textoLista() + '\n\nLocal de entrega: ') + '#contato';
-    if (url.length > 6000) return aviso('A lista é longa demais para o formulário. Use Compartilhar lista.');
-    location.href = url;
+    // cotação-desafio (/cotar): a lista vai pronta, sem limite de tamanho da URL
+    try { sessionStorage.setItem('cotarLista', 'Cotação de materiais:\n' + textoLista()); } catch (e) { /* sem armazenamento */ }
+    location.href = '/cotar?de=pro';
   });
 
   // Materiais e preços

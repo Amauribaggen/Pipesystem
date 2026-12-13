@@ -98,6 +98,9 @@ function tabelasHTML(tabelas, linkNorms) {
 }
 const list = (items, linkNorms) => items.map(i => `<li>${linkNorms(i)}</li>`).join('');
 const contato = (assunto, msg) => `/?assunto=${encodeURIComponent(assunto)}&msg=${encodeURIComponent(msg)}#contato`;
+// Cotação-desafio (/cotar) já com o item ou o sistema escrito na lista
+const cotar = item => `/cotar?item=${encodeURIComponent(item)}`;
+const cotarFaixa = (item, txt) => `<a class="cotarcta" href="${cotar(item)}"><span class="cotarcta__tag">Cotação-desafio · grátis</span><span class="cotarcta__txt"><b>${txt}</b> 3 ou mais fornecedores e o preço SINAPI do seu estado em até 48 h.</span><span class="cotarcta__btn">Cotar agora →</span></a>`;
 function materialPhoto(D, m) {
   const ref = D.MATERIAL_PHOTOS[m.id];
   if (Array.isArray(ref)) return (D.PRODUCTS.find(p => p.id === ref[0])?.fotos || [])[ref[1]];
@@ -121,14 +124,14 @@ const MENU = [['/cotacoes', 'Cotações', 'pg-top__hot'], ['/sistemas', 'Sistema
 // Faixa superior (institucional). No menu de três linhas esses itens entram no fim da lista principal.
 const MENU_TOPO = [['/pro', 'App Pro', '', true], ['/ebook?de=menu', 'E-book', '', true], ['/feiras', 'Feiras'], ['/anuncie', 'Anuncie'], ['/quem-somos', 'Quem somos'], ['/#contato', 'Cadastre-se', 'pg-barra__cta']];
 // Item do menu marcado como atual em cada página própria
-const secaoAtual = url => url.startsWith('/sistemas') ? '/sistemas' : ['/estatisticas', '/importacoes', '/compras-publicas', '/investimentos'].includes(url) ? '/estatisticas' : url.startsWith('/materiais') ? '/materiais'
+const secaoAtual = url => url === '/cotar' ? '/cotacoes' : url.startsWith('/sistemas') ? '/sistemas' : ['/estatisticas', '/importacoes', '/compras-publicas', '/investimentos'].includes(url) ? '/estatisticas' : url.startsWith('/materiais') ? '/materiais'
   : /^\/(comparativos|glossario)/.test(url) ? '/guias-praticos' : url === '/noticias' ? '/artigos' : ['/pro', '/feiras', '/anuncie', '/quem-somos'].includes(url) ? url : '';
 
 // Tema claro (site/tema-claro.css), liberado por etapa. Etapa 2 (24/11/2026): fichas de materiais, sistemas,
 // glossário e comparativos. Etapa 4 (24/11/2026): Radar de Importações e Radar de Compras Públicas.
 // Etapa 5 (24/11/2026): Notícias, Estatísticas e páginas legais.
 // As demais páginas deste modelo continuam no tema escuro.
-const TEMA_CLARO_PG = /^\/(materiais|sistemas|glossario|comparativos|importacoes|compras-publicas|noticias|estatisticas|privacidade|termos|politica-editorial|ebook)(\/|$)/;
+const TEMA_CLARO_PG = /^\/(cotar|materiais|sistemas|glossario|comparativos|importacoes|compras-publicas|noticias|estatisticas|privacidade|termos|politica-editorial|ebook)(\/|$)/;
 const temaClaro = url => TEMA_CLARO_PG.test(url);
 function page({ url, title, description, image, imageAlt, crumbs, body, wide, keywords, reviewed, ld: extraLd = [], glossSkip }) {
   const canonical = BASE + url;
@@ -458,11 +461,12 @@ export function generate(D, outDir) {
       <p class="tags tags--links">${normTags(s.normas)}</p>${normNote}
       ${D.adFichaHTML('Sistemas hidráulicos', true)}
       <h2 class="page__h">Produtos e materiais usados</h2>${links([...new Set(s.produtos.map(materialOf).filter(Boolean))].map(m => [pathOf.material(m.id), m.name]))}
+      ${cotarFaixa(`Materiais para ${s.name}`, 'Vai comprar os materiais deste sistema?')}
       ${ebookBannerSistema(s.id)}
       <h2 class="page__h">Outros sistemas</h2>${links(outros.map(x => [pathOf.sistema(x.id), x.name]))}
       <div class="sheet__actions">
         <a href="${contato('Consulta técnica', `Pergunta sobre ${s.name}: `)}" class="btn">Fazer uma pergunta</a>
-        <a href="${contato('Cotação de materiais', `Cotação para ${s.name}: `)}" class="btn btn--ghost">Solicitar cotação</a>
+        <a href="${cotar(`Materiais para ${s.name}`)}" class="btn btn--ghost">Cotar os materiais</a>
       </div>`;
     pages.push({ url, images: fotos.map(f => abs(f.src)), html: page({
       url, body, reviewed: D.revisaoData(s),
@@ -496,6 +500,7 @@ export function generate(D, outDir) {
         <figcaption>${f.legenda} · ${f.autor ? `Foto: <a href="${esc(f.fonte)}" target="_blank" rel="noopener noreferrer" class="notranslate" translate="no">${esc(f.autor)}</a> (imagem de divulgação do fabricante)` : D.IA_CREDITO}</figcaption>
       </figure>`).join('')}
       <p class="sheet__desc page__lead">${linkNorms(m.desc)}</p>
+      ${cotarFaixa(m.name, `Vai comprar ${lcPrimeira(m.name)}?`)}
       ${p ? tabelasHTML(p.tabelas, linkNorms) : ''}
       <h2 class="page__h">Dados técnicos</h2>
       <table class="specs"><tbody>${m.specs.map(([k, v]) => `<tr><th scope="row">${k}</th><td>${linkNorms(v)}</td></tr>`).join('')}</tbody></table>
@@ -523,7 +528,7 @@ export function generate(D, outDir) {
       ${D.rqFichaHTML(m.id, 'h2')}
       ${mesmos.length ? `<h2 class="page__h">Outros itens de ${esc(m.cat)}</h2>${links(mesmos.map(x => [pathOf.material(x.id), x.name]))}` : ''}
       <div class="sheet__actions">
-        <a href="${contato('Cotação de materiais', `Cotação de ${m.name}: (informe diâmetros, quantidades e local de entrega) `)}" class="btn">Solicitar cotação</a>
+        <a href="${cotar(m.name)}" class="btn">Cotar este item</a>
         <a href="${contato('Consulta técnica', `Consulta sobre ${m.name}: `)}" class="btn btn--ghost">Consulta técnica</a>
       </div>`;
     const imgs = fotos ? fotos.map(f => abs(f.src)) : foto ? [abs(foto.src)] : [];
@@ -614,7 +619,7 @@ ${extraGlossario(GLOSSARIO_EXTRA[x.id])}
       const outros = D.CMPS.filter(x => x.id !== c.id);
       const body = `      <div class="sheet__head"><div><p class="eyebrow">Comparativo · ${esc(c.tema)}</p><h1 id="sheetTitle" class="page__title">${esc(c.titulo)}</h1></div></div>
       ${D.revisaoHTML({})}
-      ${D.comparativoHTML(c, { page: true, uf: 'SP', erros: '/guias-praticos', cotacao: contato('Cotação de materiais', `Cotação (comparativo: ${c.titulo}): `) })}
+      ${D.comparativoHTML(c, { page: true, uf: 'SP', erros: '/guias-praticos', cotacao: cotar(`Comparativo: ${c.titulo}`) })}
       <p class="cp-note">Custos em São Paulo. Na <a href="/guias-praticos">página de Guias práticos</a> você escolhe o estado.</p>
       ${ebookBannerComparativo()}
       <h2 class="page__h">Outros comparativos</h2>${links(outros.map(x => ['/comparativos/' + x.id, x.titulo]))}`;
@@ -791,6 +796,110 @@ ${extraGlossario(GLOSSARIO_EXTRA[x.id])}
         keywords: [`importação de ${nome}`, `${nome} importado`, ...(e ? [`exportação de ${nome}`, 'balança comercial'] : []), `NCM ${ncm}`, 'Comex Stat', 'preço por kg', 'país de origem'].join(', '),
         crumbs: [{ name: 'Início', url: '/' }, { name: 'Estatísticas', url: '/estatisticas' }, { name: 'Radar de Importações e Exportações', url: '/importacoes' }, { name: m.name, url: u }] }) });
     }
+  }
+
+  // Cotação-desafio (/cotar): página curta para o comprador mandar a lista (texto, anexo ou WhatsApp).
+  // Os botões de cotação das fichas, sistemas, Dimensionamento e Pro trazem a lista pronta (?item= ou sessionStorage "cotarLista").
+  {
+    const url = '/cotar', WHATS = '5547988027372';
+    // fabricantes do catálogo por segmento (categoria das fichas), cada nome uma vez só
+    const seg = {};
+    for (const m of D.CATALOG) for (const [nome] of (D.MANUFACTURERS[m.id] || [])) (seg[m.cat] ||= new Set()).add(nome);
+    const segs = Object.entries(seg).map(([c, s]) => [c, s.size]).sort((a, b) => b[1] - a[1]);
+    const exemplo = [['Tubo de aço carbono SCH 40 DN 65 (barra 6 m)', 40, 'br', 1128.40, [1015.00, 1089.90, 1062.50]],
+      ['Válvula angular 45° DN 65 para hidrante', 12, 'pç', 318.70, [286.00, 299.00, 309.90]],
+      ['Mangueira de incêndio tipo 2, DN 40, 15 m', 12, 'pç', 402.10, [389.00, 352.00, 371.40]],
+      ['Esguicho regulável DN 40', 12, 'pç', 146.20, [139.90, 129.00, 118.50]]];
+    const brl = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    const tot = i => exemplo.reduce((t, r) => t + r[1] * (i < 0 ? r[3] : r[4][i]), 0);
+    const melhor = exemplo.reduce((t, r) => t + r[1] * Math.min(...r[4]), 0), sin = tot(-1);
+    const msgWhats = encodeURIComponent('Olá! Quero fazer uma cotação-desafio pela PipeSystem. Minha lista:\n\nCEP de entrega:\nPrazo desejado:');
+    const body = `      <div class="sheet__head"><div><p class="eyebrow">Cotação-desafio · grátis para quem compra</p><h1 id="sheetTitle" class="page__title">Mande sua lista. Nós comparamos.</h1></div></div>
+      <p class="sheet__desc page__lead">Mande uma lista que você já cotou. Em até <b>48 h</b> devolvemos um <b>mapa comparativo com 3 ou mais fornecedores</b> e o <b>preço de referência do SINAPI do seu estado</b>. Se não melhorarmos preço ou prazo, você não perdeu nada.</p>
+      <ul class="cotar__promessas">
+        <li><b>1ª proposta em 24 h</b><span>e o mapa completo em até 48 h</span></li>
+        <li><b>3 ou mais fornecedores</b><span>fabricantes e distribuidores do segmento</span></li>
+        <li><b>Referência SINAPI</b><span>preço oficial do seu estado, item a item</span></li>
+        <li><b>Sempre gratuito</b><span>para quem compra; seus dados não viram mala direta</span></li>
+      </ul>
+      <div class="cotar__grade">
+        <form class="form cotar__form" id="cotarForm" method="POST" enctype="multipart/form-data" novalidate>
+          <input type="hidden" name="form-name" value="cotar">
+          <input type="hidden" name="assunto" value="Cotação-desafio">
+          <input type="hidden" name="origem" id="cotarOrigem">
+          <p hidden><label>Não preencha este campo: <input name="bot-field"></label></p>
+          <label>Nome<input name="nome" required autocomplete="name"></label>
+          <label>Empresa<input name="empresa" autocomplete="organization"></label>
+          <label>E-mail<input name="email" type="email" autocomplete="email"></label>
+          <label>ou WhatsApp<input name="telefone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(47) 99999-9999"></label>
+          <label>CEP de entrega<input name="cep" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" maxlength="9"></label>
+          <label>Prazo desejado<select name="prazo">
+            <option value="">Escolha</option><option>Urgente: até 3 dias</option><option>Até 1 semana</option><option>Até 15 dias</option><option>30 dias ou mais</option><option>Só orçamento, sem data</option>
+          </select></label>
+          <label class="full">Lista de materiais<textarea name="mensagem" id="cotarLista" rows="6" placeholder="Ex.: 40 barras de tubo aço carbono SCH 40 DN 65; 12 válvulas angulares 45° DN 65... ou anexe o arquivo abaixo"></textarea></label>
+          <label class="full cotar__anexo">Anexo da lista (opcional)<input type="file" name="arquivo" accept=".pdf,.xls,.xlsx,.csv,.doc,.docx,.txt,.jpg,.jpeg,.png,.webp,.dwg,.dxf,.ifc,.rvt,.zip,image/*"><small>PDF, Excel, Word, foto, DWG, IFC ou Revit, até 4 MB</small></label>
+          <label class="full">Já cotou esta lista? Quanto foi a melhor proposta (opcional)<input name="referencia" placeholder="Ex.: R$ 58.900,00 com entrega em 10 dias"></label>
+          <label class="full artadd__check"><input type="checkbox" name="privacidade" value="sim" required> Li e concordo com a <a href="/privacidade" target="_blank" rel="noopener">Política de Privacidade</a> e autorizo repassar a lista aos fornecedores do segmento.</label>
+          <button class="btn full" type="submit">Enviar a lista</button>
+          <p class="cotar__msg full" id="cotarMsg" role="status" aria-live="polite"></p>
+        </form>
+        <aside class="cotar__lado">
+          <a class="cotar__zap" href="https://wa.me/${WHATS}?text=${msgWhats}" target="_blank" rel="noopener noreferrer"><b>Prefere o WhatsApp?</b><span>Mande a lista ou a foto por lá: +55 (47) 98802-7372</span></a>
+          <div class="cotar__box"><h2>Já tem a lista do Revit ou do CAD?</h2><p>Antes de mandar, confira no <a href="/dimensionamento#lmVal">validador de listas</a>: ele reconhece cada material e já dá o orçamento pelo SINAPI.</p></div>
+          <div class="cotar__box"><h2>Fabricantes no catálogo por segmento</h2><ul class="cotar__segs">${segs.map(([c, n]) => `<li><span>${esc(c)}</span><b>${n}</b></li>`).join('')}</ul></div>
+        </aside>
+      </div>
+      <section class="cotar__exemplo">
+        <h2 class="page__h">Como chega a resposta: o mapa comparativo</h2>
+        <p class="tags__note">Exemplo ilustrativo, com valores fictícios, de uma lista de combate a incêndio. Na resposta real, cada fornecedor aparece com nome, condição de pagamento e frete.</p>
+        <div class="ptable__wrap" tabindex="0" role="region" aria-label="Exemplo de mapa comparativo"><table class="cotar__mapa">
+          <thead><tr><th scope="col">Item</th><th scope="col">Qtde</th><th scope="col">SINAPI (SC)</th><th scope="col">Fornecedor A</th><th scope="col">Fornecedor B</th><th scope="col">Fornecedor C</th></tr></thead>
+          <tbody>${exemplo.map(([n, q, u, s, p]) => { const m = Math.min(...p); return `<tr><th scope="row">${esc(n)}</th><td>${q} ${u}</td><td>${brl(s)}</td>${p.map(v => `<td${v === m ? ' class="cotar__melhor"' : ''}>${brl(v)}</td>`).join('')}</tr>`; }).join('')}
+            <tr class="cotar__prazo"><th scope="row">Prazo de entrega</th><td></td><td>—</td><td>7 dias</td><td>12 dias</td><td>5 dias</td></tr></tbody>
+          <tfoot><tr><th scope="row">Total</th><td></td><td>${brl(sin)}</td><td>${brl(tot(0))}</td><td>${brl(tot(1))}</td><td>${brl(tot(2))}</td></tr></tfoot>
+        </table></div>
+        <p class="cotar__resumo">Comprando o melhor preço de cada item: <b>${brl(melhor)}</b>, <b>${Math.round((1 - melhor / sin) * 100)}% abaixo da referência SINAPI</b>. O mapa também mostra quem entrega antes, para você decidir entre preço e prazo.</p>
+      </section>
+      <section class="imp__sobre">
+        <h2 class="page__h">Como funciona</h2>
+        <ol>
+          <li><b>Você manda a lista</b> pelo formulário, por anexo ou pelo WhatsApp, com o CEP de entrega e o prazo.</li>
+          <li><b>A PipeSystem confere a lista</b> (diâmetros, normas, quantidades) e envia aos fabricantes e distribuidores do segmento.</li>
+          <li><b>Você recebe o mapa comparativo</b> com 3 ou mais propostas e o preço SINAPI do seu estado, e escolhe com quem fechar. A negociação é direta entre você e o fornecedor.</li>
+        </ol>
+        <p class="tags__note">Prazos contados em dias úteis. A PipeSystem não vende os materiais nem cobra de quem compra; quem paga são os fornecedores que assinam o serviço de cotações.</p>
+      </section>
+      <script>
+      (() => {
+        const f = document.getElementById('cotarForm'), lista = document.getElementById('cotarLista'), msg = document.getElementById('cotarMsg');
+        const qs = new URLSearchParams(location.search), item = qs.get('item');
+        let pronta = ''; try { pronta = sessionStorage.getItem('cotarLista') || ''; sessionStorage.removeItem('cotarLista'); } catch (e) { /* sem armazenamento */ }
+        if (pronta) lista.value = pronta; else if (item) lista.value = item + ': (informe diâmetros, quantidades e normas) ';
+        document.getElementById('cotarOrigem').value = qs.get('de') || (item ? 'Ficha: ' + item : '') || document.referrer.replace(location.origin, '') || 'direto';
+        f.addEventListener('submit', async e => {
+          e.preventDefault();
+          const email = f.email.value.trim(), zap = f.telefone.value.replace(/\\D/g, '');
+          if (!f.nome.value.trim()) { msg.textContent = 'Informe seu nome.'; f.nome.focus(); return; }
+          if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) && zap.length < 10) { msg.textContent = 'Informe um e-mail ou um WhatsApp com DDD para receber as propostas.'; f.email.focus(); return; }
+          if (!lista.value.trim() && !(f.arquivo.files[0])) { msg.textContent = 'Escreva a lista ou anexe o arquivo.'; lista.focus(); return; }
+          if (f.arquivo.files[0] && f.arquivo.files[0].size > 4 * 1024 * 1024) { msg.textContent = 'O anexo passa de 4 MB. Mande pelo WhatsApp ou reduza o arquivo.'; return; }
+          if (!f.privacidade.checked) { msg.textContent = 'É preciso aceitar a Política de Privacidade.'; return; }
+          const b = f.querySelector('button[type=submit]'); b.disabled = true; msg.textContent = 'Enviando...';
+          try {
+            const r = await fetch('/api/enviar', { method: 'POST', body: new FormData(f) }), j = await r.json().catch(() => ({}));
+            if (!r.ok || !j.ok) throw new Error(j.erro || 'Não foi possível enviar agora.');
+            f.reset(); msg.innerHTML = '<b>Lista recebida!</b> A primeira proposta chega em até 24 h e o mapa comparativo em até 48 h (dias úteis).' + (email ? ' Mandamos a confirmação para o seu e-mail.' : '');
+            if (window.va) window.va('event', { name: 'cotar_enviado' });
+          } catch (err) { msg.textContent = err.message + ' Se preferir, mande pelo WhatsApp.'; }
+          b.disabled = false;
+        });
+      })();
+      </script>`;
+    pages.push({ url, images: [], html: page({ url, body, wide: true, glossSkip: '-',
+      title: 'Cotação-desafio: compare 3 fornecedores e o SINAPI em 48 h | PipeSystem',
+      description: cut('Mande sua lista de tubos, conexões, válvulas e bombas. Em até 48 h você recebe um mapa comparativo com 3 ou mais fornecedores e o preço SINAPI do seu estado. Grátis para quem compra.', 158),
+      keywords: ['cotação de materiais hidráulicos', 'cotação de tubos', 'cotação de válvulas', 'mapa comparativo', 'SINAPI', 'fornecedores', 'compras de obra', 'suprimentos'].join(', '),
+      crumbs: [{ name: 'Início', url: '/' }, { name: 'Cotações', url: '/cotacoes' }, { name: 'Cotação-desafio', url }] }) });
   }
 
   // Radar de Compras Públicas: o que o governo federal compra dos materiais do catálogo (NF-e do Portal da Transparência)
