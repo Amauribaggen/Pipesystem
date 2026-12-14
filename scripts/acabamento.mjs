@@ -50,8 +50,9 @@ export function acabamento(outDir) {
   // Versão geral (todos os scripts): usada pelos scripts que o script.js carrega depois, sob demanda
   const geral = createHash('sha1');
   walk(outDir).filter(f => f.endsWith('.js')).sort().forEach(f => geral.update(readFileSync(f)));
-  const principal = join(outDir, 'script.js');
-  writeFileSync(principal, readFileSync(principal, 'utf8').split('__VERSAO__').join(geral.digest('hex').slice(0, 8)));
+  const versaoGeral = geral.digest('hex').slice(0, 8);
+  for (const f of ['script.js', 'portal.js'].map(n => join(outDir, n)).filter(f => existsSync(f)))   // portal.js traz o script.js dentro (juntar.mjs)
+    writeFileSync(f, readFileSync(f, 'utf8').split('__VERSAO__').join(versaoGeral));
 
   const dimsCache = new Map(), verCache = new Map();
   const dims = f => { if (!dimsCache.has(f)) { let d = null; try { d = existsSync(f) ? tamanho(f) : null; } catch { /* arquivo fora do padrão: fica sem medida */ } dimsCache.set(f, d); } return dimsCache.get(f); };

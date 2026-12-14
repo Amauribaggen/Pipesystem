@@ -1,6 +1,7 @@
 // Build do site: copia a pasta site/ (HTML, CSS, JS e imagens) para dist/, que é publicada pela Vercel.
 // Não há etapa de compilação: o site é estático. Só usa módulos nativos do Node (sem dependências).
 import { cpSync, existsSync, readdirSync, rmSync, statSync } from 'node:fs';
+import { juntar } from './juntar.mjs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -207,6 +208,10 @@ console.log(`Páginas geradas: ${pages.length} (+ página inicial) · sitemap.xm
 // Scripts e estilos compactados
 const m = minify(out);
 console.log(`JS e CSS compactados: ${(m.before / 1024).toFixed(0)} KB -> ${(m.after / 1024).toFixed(0)} KB`);
+
+// Menos pedidos por visita: scripts e estilos juntos (scripts/juntar.mjs)
+const jt = juntar(out);
+console.log(`Arquivos juntos: ${jt.nPortal} páginas com portal.js, ${jt.nPagina} com pagina.js, ${jt.nCss} com portal.css`);
 
 // Medidas nas imagens e versão no endereço de scripts e estilos (depois de compactar: a versão é do arquivo final)
 const ac = acabamento(out);
