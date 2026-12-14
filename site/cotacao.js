@@ -15,7 +15,7 @@
   const linha = x => `- ${x.qtd || '?'} ${x.un || ''} · ${x.item}${x.diam ? ' · ' + x.diam : ''}${x.classe ? ' · ' + x.classe : ''}${x.spec ? ' · ' + x.spec : ''}`.replace(/ {2,}/g, ' ');
   const API = {
     itens: () => lista.slice(),
-    adiciona(x) { lista.push({ item: String(x.item || 'Item').slice(0, 160), diam: String(x.diam || '').slice(0, 60), classe: String(x.classe || '').slice(0, 60), qtd: String(x.qtd || '').slice(0, 20), un: String(x.un || 'pç').slice(0, 10), spec: String(x.spec || '').slice(0, 200), slug: x.slug || '' }); grava(); },
+    adiciona(x) { sincroniza(); lista.push({ item: String(x.item || 'Item').slice(0, 160), diam: String(x.diam || '').slice(0, 60), classe: String(x.classe || '').slice(0, 60), qtd: String(x.qtd || '').slice(0, 20), un: String(x.un || 'pç').slice(0, 10), spec: String(x.spec || '').slice(0, 200), slug: x.slug || '' }); grava(); },
     texto: () => lista.map(linha).join('\n'),
     linha,
     limpa() { lista = []; grava(); },
@@ -70,7 +70,7 @@
   }
   $i.addEventListener('input', e => { const li = e.target.closest('[data-i]'), c = e.target.dataset.campo; if (!li || !c) return; lista[+li.dataset.i][c] = e.target.value; grava(); });
   $i.addEventListener('click', e => { const b = e.target.closest('[data-rem]'); if (!b) return; lista.splice(+b.closest('[data-i]').dataset.i, 1); grava(); desenha(); });
-  gav.querySelector('#cotgavLivre').addEventListener('click', () => { lista.push({ item: '', diam: '', qtd: '', un: 'pç', spec: '', livre: true }); grava(); desenha(); const ins = $i.querySelectorAll('.cotgav__livre'); if (ins.length) ins[ins.length - 1].focus(); });
+  gav.querySelector('#cotgavLivre').addEventListener('click', () => { sincroniza(); lista.push({ item: '', diam: '', qtd: '', un: 'pç', spec: '', livre: true }); grava(); desenha(); const ins = $i.querySelectorAll('.cotgav__livre'); if (ins.length) ins[ins.length - 1].focus(); });
   gav.querySelector('#cotgavEnviar').addEventListener('click', e => { if (!lista.length) { e.preventDefault(); return; } evento('cot_lista_enviar', { itens: lista.length }); });
 
   // ---------- aviso "item adicionado" ----------
@@ -118,6 +118,14 @@
     dispatchEvent(new CustomEvent('cotacao:mudou', { detail: n }));
   }
   // outra aba mudou a lista
-  addEventListener('storage', e => { if (e.key === CHAVE) { lista = ler(); atualiza(); if (!gav.hidden) desenha(); } });
+  function sincroniza() {
+    const salva = ler();
+    if (JSON.stringify(salva) === JSON.stringify(lista)) return;
+    lista = salva; atualiza(); if (!gav.hidden) desenha();
+  }
+  addEventListener('storage', e => { if (e.key === CHAVE || e.key === null) sincroniza(); });
+  // página reaberta pelo botão "voltar" ou aba que ficou parada: relê a lista salva, para não gravar por cima uma versão antiga
+  addEventListener('pageshow', sincroniza);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) sincroniza(); });
   atualiza();
 })();
