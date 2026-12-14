@@ -22,7 +22,7 @@ const SINAPI_REGRAS = (() => {
     '1/2': ['3455', '6294', '9883'], '3/4': ['3456', '6295', '9885'], '1': ['3472', '6323', '9886'], '1 1/4': ['3457', '6296', '9888'],
     '1 1/2': ['3458', '6297', '9884'], '2': ['3471', '6298', '9887'], '2 1/2': ['3470', '6299', '9889'], '3': ['3459', '6322', '9890'], '4': ['3469', '6300', '9891'],
     '6': ['3461', '6301', '3917'] };   // 6": o SINAPI não tem união; entra a luva
-  const retencao = { // válvula de retenção vertical de bronze; sem preço estadual nas edições 09 e 10/2026 → média nacional de 05/2026
+  const retencao = { // válvula de retenção vertical de bronze; sem preço estadual nas edições 09 a 11/2026 (17 estados) → média nacional de 05/2026
     '1/2': '21092', '3/4': '10413', '1': '10418', '1 1/4': '10419', '1 1/2': '10416', '2': '10417', '2 1/2': '12657', '3': '10414', '4': '10415' };
   const retencaoNac = { '1 1/4': 182.54, '2': 306.42, '2 1/2': 491.01, '1': 121.68, '1 1/2': 210.30 };
   const esgoto = { 40: '9835', 50: '9838', 75: '9837', 100: '9836', 150: '20065', 200: '41930' };
@@ -31,12 +31,12 @@ const SINAPI_REGRAS = (() => {
   const orc = 'https://orcamentor.com/insumo/';
   // Aço preto (sem galvanização): o SINAPI só tem tubo preto NBR 5580 em poucas bitolas e nenhuma conexão preta de ferro maleável.
   // Preço = insumo galvanizado × PRETO, a mediana da razão preto/galvanizado dos 7 pares de tubos NBR 5580 (classes leve e média)
-  // com preço nos mesmos estados no SINAPI 10/2026 (insumos 20999, 21001, 21003, 21006, 21019, 21021, 21024). Recalcular a cada SINAPI novo.
-  const PRETO = 0.685, NOTA_PRETO = 'aço preto ≈ 68,5% do galvanizado (mediana da razão preto/galvanizado dos tubos NBR 5580 no SINAPI 10/2026; o SINAPI não tem conexões pretas)';
+  // com preço nos mesmos estados no SINAPI 11/2026 (insumos 20999, 21001, 21003, 21006, 21019, 21021, 21024). Recalcular a cada SINAPI novo.
+  const PRETO = 0.666, NOTA_PRETO = 'aço preto ≈ 66,6% do galvanizado (mediana da razão preto/galvanizado dos tubos NBR 5580 no SINAPI 11/2026; o SINAPI não tem conexões pretas)';
   const leve = { '1': '21010', '1 1/4': '21011', '1 1/2': '21012', '2': '21013', '2 1/2': '21014', '3': '21015', '4': '21016' };
   const xPreto = tab => Object.fromEntries(Object.entries(tab).map(([k, v]) => [INCH(k), { c: v, f: PRETO }]));
   const map = (tab, conv = INCH) => ({ by: Object.fromEntries(Object.entries(tab).map(([k, v]) => [conv(k), Array.isArray(v) ? { c: v } : v])), key: conv });
-  const ret = { ...map(retencao), fbBy: Object.fromEntries(Object.entries(retencaoNac).map(([k, v]) => [k, { v, fonte: 'SINAPI 05/2026, média nacional (sem preço estadual em 10/2026)', url: orc + retencao[k] + '/' }])) };
+  const ret = { ...map(retencao), fbBy: Object.fromEntries(Object.entries(retencaoNac).map(([k, v]) => [k, { v, fonte: 'SINAPI 05/2026, média nacional (sem preço estadual em 11/2026)', url: orc + retencao[k] + '/' }])) };
   const web = (v, fonte, url) => ({ v, fonte, url });
   // Importados sem preço no Brasil: US$ × PTAX venda × 2,5 (internação, impostos, logística e venda interna). Ao atualizar, troque a cotação e as datas.
   const USD = 5.5013, USD_DATA = '06/11/2026', COLETA = '08/11/2026';

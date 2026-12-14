@@ -247,13 +247,13 @@ const CATALOG = [
       ['Tubo luva (camisa de passagem) com selante', 'Tubo de diâmetro maior concretado na parede (com aba ou anel hidroexpansivo por fora); o tubo da rede passa por dentro e a folga é vedada com selante de poliuretano (PU) sobre tarucel ou com anel hidroexpansivo. Permite trocar o tubo sem quebrar a parede'],
       ['Vedação complementar', 'Anel ou perfil hidroexpansivo em volta do tubo plástico concretado; incha com a água e fecha a fresta do concreto']],
     tabelas: [
-      { titulo: 'Adaptadores para caixa d\'água no SINAPI (preço mediano de São Paulo, outubro de 2026)', colunas: ['Peça', 'Bitola', 'Código SINAPI', 'Preço (R$)'], linhas: [
+      { titulo: 'Adaptadores para caixa d\'água no SINAPI (preço mediano de São Paulo, novembro de 2026)', colunas: ['Peça', 'Bitola', 'Código SINAPI', 'Preço (R$)'], linhas: [
         ['PVC soldável com flange e anel', '20 mm × 1/2"', '95', '14,07'], ['PVC soldável com flange e anel', '25 mm × 3/4"', '96', '15,31'],
         ['PVC soldável com flange e anel', '32 mm × 1"', '97', '23,03'], ['PVC soldável com flange e anel', '40 mm × 1 1/4"', '98', '34,47'],
         ['PVC soldável com flange e anel', '50 mm × 1 1/2"', '99', '32,58'], ['PVC soldável com flanges e anel', '60 mm × 2"', '100', '56,93'],
         ['PVC soldável com flanges livres', '75 mm × 2 1/2"', '83', '265,34'], ['PVC soldável com flanges livres', '85 mm × 3"', '74', '379,36'],
         ['PVC soldável com flanges livres', '110 mm × 4"', '75', '331,89'], ['PVC soldável longo com flange livre', '110 mm × 4"', '106', '479,72'],
-        ['PVC roscável com flanges e anel', '1/2" a 1 1/2"', '67, 73, 71, 72', '20,20 a 62,49'], ['CPVC roscável com flanges e anel (água quente)', '15 a 54 mm', '44254 a 44259', '29,89 a 92,87']] },
+        ['PVC roscável com flanges e anel', '1/2" a 1 1/2"', '67, 73, 71, 72', '20,20 a 62,49'], ['CPVC roscável com flanges e anel (água quente)', '15 a 54 mm', '44254 a 44259', '29,99 a 93,17']] },
       { titulo: 'Adaptador soldável com flanges livres Tigre (PVC, cotas em mm)', colunas: ['Bitola', 'Código Tigre', 'Comprimento (A)', 'Diâmetro da flange (Dn)'], linhas: [['75 × 2 1/2"', '22028081', '250', '175'], ['85 × 3"', '22028138', '255', '193'], ['110 × 4"', '22028189', '275', '220']] },
       { titulo: 'Adaptador para caixa d\'água Tupy (ferro maleável galvanizado, BSP, classe 150 lb)', colunas: ['Código Tupy', 'Comprimento do corpo', 'Bitolas'], linhas: [['250', '150 mm', '2", 2 1/2", 3" e 4"'], ['250A', '200 mm', '2", 2 1/2", 3" e 4"']] },
     ],
