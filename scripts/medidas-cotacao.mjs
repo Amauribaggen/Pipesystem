@@ -1,0 +1,89 @@
+// Opções de medida e de classe da caixa "Cotar este item" das fichas, por família de produto.
+// d = medidas mais comuns · c = classes de pressão (ou linha, série, schedule) · dl / cl = nome do campo, quando diferente.
+// O formulário acrescenta sozinho "Outra (escrever)" em cada lista e "Não sei informar" na classe.
+// Ficha sem entrada aqui (bombas, caldeiras, ferramentas...) fica com um campo livre: "Modelo / capacidade".
+const mm = (...l) => l.map(x => x + ' mm');
+const DN = [[6, '1/8"'], [8, '1/4"'], [10, '3/8"'], [15, '1/2"'], [20, '3/4"'], [25, '1"'], [32, '1.1/4"'], [40, '1.1/2"'], [50, '2"'], [65, '2.1/2"'], [80, '3"'], [100, '4"'], [125, '5"'], [150, '6"'],
+  [200, '8"'], [250, '10"'], [300, '12"'], [350, '14"'], [400, '16"'], [450, '18"'], [500, '20"'], [600, '24"']];
+const dn = (a, b) => DN.filter(([n]) => n >= a && n <= b).map(([n, p]) => `${p} (DN ${n})`);
+const soDn = (...l) => l.map(x => 'DN ' + x);
+
+const PN = ['PN 10', 'PN 16', 'PN 25', 'PN 40'];
+const ASME = ['Classe 150', 'Classe 300', 'Classe 600', 'Classe 900', 'Classe 1500', 'Classe 2500'];
+const SCH = ['SCH 10', 'SCH 40', 'SCH 80', 'SCH 160', 'STD', 'XS', 'XXS'];
+const SCH_INOX = ['SCH 5S', 'SCH 10S', 'SCH 40S', 'SCH 80S', 'Sanitário (OD)'];
+const COBRE = { d: mm(15, 22, 28, 35, 42, 54, 66, 79, 104), c: ['Classe E (leve)', 'Classe A (média)', 'Classe I (pesada)'], cl: 'Classe do tubo' };
+const PPR = { d: mm(20, 25, 32, 40, 50, 63, 75, 90, 110), c: ['PN 12 (água fria)', 'PN 20 (água quente)', 'PN 25 (água quente)'] };
+const CPVC = { d: [...mm(15, 22, 28, 35, 42, 54, 73, 89, 114), ...dn(20, 80)],
+  c: ['Água quente predial', 'Incêndio (sprinkler)', 'Industrial SCH 40', 'Industrial SCH 80'], cl: 'Linha' };
+const RANHURADO = { d: dn(25, 300), c: ['175 psi', '250 psi', '300 psi'] };
+const VAPOR = { d: dn(15, 100), c: ['PN 16', 'PN 25', 'PN 40', 'Classe 150', 'Classe 300', 'Classe 600', 'Classe 800'] };
+const ESFERA = { d: dn(8, 100), c: ['PN 25', 'PN 40', '1000 psi', '1500 psi', '2000 psi', 'Classe 150', 'Classe 300', 'Classe 600', 'Classe 800'] };
+const FLANGEADA = { d: dn(50, 600), c: [...PN, 'Classe 150', 'Classe 300', 'Classe 600'] };
+const BORBOLETA = { d: dn(50, 600), c: ['PN 10', 'PN 16', 'Classe 150', 'Classe 300'] };
+const BORB_ALTA = { d: dn(80, 600), c: ['Classe 150', 'Classe 300', 'Classe 600'] };
+const ROSCA = { d: dn(15, 50), c: ['PN 10', 'PN 16', 'PN 25', 'PN 40'] };
+const PRESS = { d: mm(15, 18, 22, 28, 35, 42, 54, 76.1, 88.9, 108).map(x => x.replace('.', ',')), c: ['Água (EPDM)', 'Gás (HNBR)', 'Solar e óleo (FKM)'], cl: 'Uso / anel de vedação' };
+
+export const MEDIDAS = {
+  // tubos
+  pvc: { d: mm(20, 25, 32, 40, 50, 60, 75, 85, 100, 110, 150), c: ['Água fria soldável (75 mca)', 'Esgoto série normal', 'Esgoto série reforçada'], cl: 'Linha / classe' },
+  'pvc-esgoto': { d: soDn(40, 50, 75, 100, 150), c: ['Série normal', 'Série reforçada'], cl: 'Série' },
+  'pvc-agua': { d: soDn(50, 75, 100, 150, 200, 250, 300, 400, 500), c: ['PBA classe 12', 'PBA classe 15', 'PBA classe 20', 'DEFoFo 1 MPa', 'PVC-O'] },
+  'pvc-roscavel': { d: dn(15, 80), c: ['75 mca (750 kPa)'] },
+  cpvc: CPVC, pex: { d: mm(16, 20, 25, 32), c: ['6 bar', '8 bar', '10 bar'] },
+  cobre: COBRE, ppr: PPR, 'ar-comprimido': { d: [...mm(20, 25, 32, 40, 50, 63), ...dn(15, 100)], c: ['10 bar', '13 bar', '16 bar'] },
+  aco: { d: dn(8, 300), c: ['NBR 5580 leve', 'NBR 5580 média', 'NBR 5580 pesada', 'NBR 5590 SCH 40', 'NBR 5590 SCH 80'], cl: 'Classe / schedule' },
+  'aco-sem-costura': { d: dn(15, 600), c: SCH, cl: 'Schedule' },
+  pe: { d: mm(20, 32, 63, 90, 110, 160, 200, 250, 315, 400, 500, 630), c: ['PN 8', 'PN 10', 'PN 12,5', 'PN 16', 'Gás (PE 80)', 'Gás (PE 100)'] },
+  'industriais-termoplasticos': { d: dn(15, 200), c: ['PVC SCH 40', 'PVC SCH 80', 'CPVC SCH 40', 'CPVC SCH 80'], cl: 'Material / schedule' },
+  multicamada: { d: mm(16, 20, 26, 32, 40, 50, 63), c: ['Água (10 bar)', 'Gás'], cl: 'Uso / classe' },
+  ferro: { d: soDn(80, 100, 150, 200, 250, 300, 350, 400, 500, 600, 800, 1000, 1200), c: ['K7', 'K9', 'Flangeado PN 10', 'Flangeado PN 16'], cl: 'Classe' },
+  smu: { d: soDn(50, 75, 100, 125, 150, 200, 250, 300) },
+  inox: { d: dn(8, 300), c: SCH_INOX, cl: 'Schedule' },
+  corrugados: { d: soDn(100, 150, 200, 250, 300, 400, 500, 600, 800, 1000, 1200, 1500), c: ['SN 4', 'SN 8'], cl: 'Classe de rigidez' },
+  prfv: { d: soDn(300, 400, 500, 600, 800, 1000, 1200, 1500, 2000), c: ['PN 6', 'PN 10', 'PN 16'] },
+  'press-inox': PRESS, 'press-aco': PRESS, 'press-cobre': PRESS,
+  // conexões
+  'conexoes-pvc': { d: mm(20, 25, 32, 40, 50, 60, 75, 85, 100, 110, 150), c: ['Água fria soldável (75 mca)', 'Esgoto série normal', 'Esgoto série reforçada'], cl: 'Linha / classe' },
+  'conexoes-pvc-roscavel': { d: dn(15, 80), c: ['75 mca (750 kPa)'] },
+  'pvc-bucha-latao': { d: ['20 mm x 1/2"', '25 mm x 1/2"', '25 mm x 3/4"', '32 mm x 3/4"', '32 mm x 1"'], c: ['75 mca (750 kPa)'] },
+  'conexoes-ppr': PPR, 'conexoes-cpvc': CPVC, 'conexoes-cobre': COBRE, 'latao-soldaveis': COBRE,
+  'conexoes-pe': { d: mm(20, 25, 32, 40, 50, 63, 90, 110, 160, 200, 250, 315), c: ['PN 10', 'PN 12,5', 'PN 16', 'Gás'] },
+  latao: ROSCA, 'latao-rosca': { ...ROSCA, c: ['Rosca BSP', 'Rosca NPT'], cl: 'Tipo de rosca' },
+  galv: { d: dn(8, 150), c: ['Classe 10 (1,0 MPa)', 'Classe 150', 'Classe 300'] },
+  'conexoes-inox': { d: dn(8, 300), c: ['Rosca classe 150', ...SCH_INOX], cl: 'Classe / schedule' },
+  'conexoes-forjadas': { d: dn(6, 100), c: ['Classe 2000', 'Classe 3000', 'Classe 6000', 'Classe 9000'] },
+  'conexoes-solda': { d: dn(15, 600), c: SCH, cl: 'Schedule' },
+  flanges: { d: dn(15, 600), c: [...ASME, 'PN 10', 'PN 16'] },
+  grooved: RANHURADO, ranhurado: RANHURADO,
+  'uniao-dresser': { d: dn(15, 300), c: ['PN 10', 'PN 16'] }, 'abracadeiras-reparo': { d: dn(15, 600), c: ['PN 10', 'PN 16'] },
+  'colar-tomada': { d: soDn(50, 75, 100, 150, 200, 250, 300), c: ['Saída 1/2"', 'Saída 3/4"', 'Saída 1"', 'Saída 2"'], dl: 'Diâmetro da rede', cl: 'Saída' },
+  'adaptadores-caixa-dagua': { d: ['20 mm x 1/2"', '25 mm x 3/4"', '32 mm x 1"', '40 mm x 1.1/4"', '50 mm x 1.1/2"', '60 mm x 2"', '75 mm x 2.1/2"', '85 mm x 3"', '110 mm x 4"'] },
+  coletores: { d: ['2 saídas', '3 saídas', '4 saídas', '5 saídas', '6 saídas', '8 saídas', '10 saídas', '12 saídas'], dl: 'Número de saídas', c: ['Entrada 3/4"', 'Entrada 1"', 'Entrada 1.1/4"'], cl: 'Entrada' },
+  'juntas-expansao': FLANGEADA, 'juntas-expansao-tipos': FLANGEADA,
+  // válvulas
+  valvulas: { d: dn(15, 300), c: [...PN, 'Classe 150', 'Classe 300', 'Classe 600', 'Classe 800'] },
+  'esfera-monobloco': ESFERA, 'esfera-tripartida': ESFERA,
+  'valvulas-gas': { d: dn(15, 50), c: ['Rosca BSP', 'Rosca NPT'], cl: 'Tipo de rosca' },
+  registros: ROSCA, gaveta: { d: dn(15, 600), c: [...PN, ...ASME, 'Classe 800'] }, globo: { d: dn(15, 300), c: ['PN 16', 'PN 25', 'PN 40', ...ASME, 'Classe 800'] },
+  borboleta: BORBOLETA, 'borboleta-wafer': BORBOLETA, 'borboleta-lug': BORBOLETA, 'borboleta-assento-resiliente': BORBOLETA,
+  'borboleta-flangeada': { d: dn(80, 600), c: ['PN 10', 'PN 16', 'PN 25', 'Classe 150', 'Classe 300', 'Classe 600'] },
+  'borboleta-dupla-excentrica': BORB_ALTA, 'borboleta-tripla-excentrica': BORB_ALTA, 'borboleta-alto-desempenho': BORB_ALTA, 'borboleta-criogenica': BORB_ALTA,
+  'valvula-hidrante': { d: ['1.1/2" (DN 40)', '2.1/2" (DN 65)'], c: ['Classe 150'] },
+  controle: { d: dn(15, 300), c: ['Classe 150', 'Classe 300', 'Classe 600', 'Classe 900', 'Classe 1500'] }, 'duplo-bloqueio': { d: dn(15, 600), c: ASME },
+  mangote: FLANGEADA, guilhotina: BORBOLETA, retencao: { d: dn(15, 600), c: [...PN, 'Classe 150', 'Classe 300', 'Classe 600', 'Classe 800'] },
+  redutora: { d: dn(15, 300), c: PN }, ventosas: { d: dn(15, 200), c: ['PN 10', 'PN 16', 'PN 25'] }, reguladores: { d: dn(15, 100), c: ['Baixa pressão', 'Média pressão', 'Alta pressão'], cl: 'Faixa de pressão' },
+  purgadores: { ...VAPOR, d: dn(15, 50) }, 'eliminadores-ar': { ...VAPOR, d: dn(15, 50) }, 'controlador-temperatura': VAPOR, 'separadores-vapor': VAPOR, visores: VAPOR, 'descarga-fundo': VAPOR,
+  macho: { d: dn(8, 300), c: [...PN, 'Classe 150', 'Classe 300', 'Classe 600'] }, agulha: { d: dn(6, 25), c: ['3000 psi', '6000 psi', '10000 psi'] },
+  solenoides: { ...ROSCA, c: ['24 V', '127 V', '220 V'], cl: 'Tensão da bobina' }, seguranca: { d: dn(15, 100), c: ['Classe 150', 'Classe 300', 'PN 16', 'PN 40'] },
+  boia: { d: dn(15, 100), c: ['Baixa pressão', 'Alta pressão'], cl: 'Pressão' }, termostaticas: { d: dn(15, 50) },
+  // acessórios
+  filtros: { d: dn(15, 300), c: [...PN, 'Classe 150', 'Classe 300', 'Classe 800'] }, juntas: { d: dn(15, 600), c: ['PN 10', 'PN 16', ...ASME], dl: 'Diâmetro do flange' },
+  isolamento: { d: [...mm(15, 22, 28, 35, 42, 54), ...dn(15, 150)], dl: 'Diâmetro do tubo', c: ['9 mm', '13 mm', '19 mm', '25 mm', '32 mm'], cl: 'Espessura' },
+  suportes: { d: dn(15, 300), dl: 'Diâmetro do tubo' }, mangueiras: { d: ['1.1/2" (38 mm)', '2.1/2" (63 mm)'], c: ['Tipo 1', 'Tipo 2', 'Tipo 3', 'Tipo 4', 'Tipo 5'], cl: 'Tipo (incêndio)' },
+  flexiveis: { d: ['1/2"', '3/4"'] }, medidores: { d: ['50 mm', '63 mm', '100 mm', '150 mm'], dl: 'Mostrador do manômetro', c: ['0 a 4 bar', '0 a 6 bar', '0 a 10 bar', '0 a 16 bar', '0 a 25 bar'], cl: 'Escala' },
+  hidrometros: { d: dn(15, 150) }, cavaletes: { d: dn(15, 50) }, rotametros: { d: dn(15, 100) },
+  sprinklers: { d: ['1/2" (DN 15)', '3/4" (DN 20)'], dl: 'Rosca', c: ['K 5,6 (80)', 'K 8,0 (115)', 'K 11,2 (160)', 'K 14 (200)', 'K 25 (360)'], cl: 'Fator K' },
+  'corta-fogo': { d: soDn(40, 50, 75, 100, 150), dl: 'Diâmetro do tubo' },
+};

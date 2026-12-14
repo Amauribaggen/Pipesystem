@@ -12,10 +12,10 @@
   let lista = ler();
   const grava = () => { try { localStorage.setItem(CHAVE, JSON.stringify(lista)); } catch (e) { /* navegador sem armazenamento */ } atualiza(); };
   const evento = (nome, data) => { if (window.va) window.va('event', { name: nome, data }); };
-  const linha = x => `- ${x.qtd || '?'} ${x.un || ''} · ${x.item}${x.diam ? ' · ' + x.diam : ''}${x.spec ? ' · ' + x.spec : ''}`.replace(/ {2,}/g, ' ');
+  const linha = x => `- ${x.qtd || '?'} ${x.un || ''} · ${x.item}${x.diam ? ' · ' + x.diam : ''}${x.classe ? ' · ' + x.classe : ''}${x.spec ? ' · ' + x.spec : ''}`.replace(/ {2,}/g, ' ');
   const API = {
     itens: () => lista.slice(),
-    adiciona(x) { lista.push({ item: String(x.item || 'Item').slice(0, 160), diam: String(x.diam || '').slice(0, 60), qtd: String(x.qtd || '').slice(0, 20), un: String(x.un || 'pç').slice(0, 10), spec: String(x.spec || '').slice(0, 200), slug: x.slug || '' }); grava(); },
+    adiciona(x) { lista.push({ item: String(x.item || 'Item').slice(0, 160), diam: String(x.diam || '').slice(0, 60), classe: String(x.classe || '').slice(0, 60), qtd: String(x.qtd || '').slice(0, 20), un: String(x.un || 'pç').slice(0, 10), spec: String(x.spec || '').slice(0, 200), slug: x.slug || '' }); grava(); },
     texto: () => lista.map(linha).join('\n'),
     linha,
     limpa() { lista = []; grava(); },
@@ -62,7 +62,7 @@
   const UNS = ['m', 'br', 'pç', 'un', 'cj', 'kg', 'rolo'];
   function desenha() {
     $i.innerHTML = lista.length ? lista.map((x, i) => `<li data-i="${i}">
-        <div class="cotgav__nome">${x.livre ? `<input class="cotgav__livre" data-campo="item" value="${esc(x.item)}" placeholder="Descreva o item" aria-label="Descrição do item">` : `<b>${esc(x.item)}${x.diam ? ' ' + esc(x.diam) : ''}</b>`}${x.spec ? `<small>${esc(x.spec)}</small>` : ''}</div>
+        <div class="cotgav__nome">${x.livre ? `<input class="cotgav__livre" data-campo="item" value="${esc(x.item)}" placeholder="Descreva o item" aria-label="Descrição do item">` : `<b>${esc(x.item)}${x.diam ? ' ' + esc(x.diam) : ''}</b>`}${x.classe || x.spec ? `<small>${esc([x.classe, x.spec].filter(Boolean).join(' · '))}</small>` : ''}</div>
         <span class="cotgav__qtd"><input data-campo="qtd" inputmode="decimal" value="${esc(x.qtd)}" aria-label="Quantidade de ${esc(x.item)}"><select data-campo="un" aria-label="Unidade">${UNS.map(u => `<option${u === x.un ? ' selected' : ''}>${u}</option>`).join('')}</select></span>
         <button type="button" class="cotgav__rem" data-rem aria-label="Remover ${esc(x.item)}">×</button></li>`).join('')
       : '<li class="cotgav__vazia">Sua lista está vazia. Nas fichas de produto, use <b>Cotar este item</b> para ir montando a lista, ou adicione um item livre.</li>';
@@ -87,14 +87,18 @@
   // ---------- caixas "Cotar este item" das fichas ----------
   document.querySelectorAll('form.cotbox').forEach(f => {
     const item = f.dataset.item, ja = f.querySelector('.cotbox__ja');
-    const mostraJa = () => { if (!ja) return; const l = lista.filter(x => x.item === item); ja.hidden = !l.length; ja.innerHTML = l.length ? `✓ Já na sua lista: ${l.map(x => `<b>${esc([x.diam, x.qtd && x.qtd + ' ' + x.un].filter(Boolean).join(' — '))}</b>`).join(', ')}` : ''; };
-    const dados = () => ({ item, slug: f.dataset.slug, diam: f.diam.value.trim(), qtd: f.qtd.value.trim(), un: f.un.value, spec: f.spec.value.trim() });
+    const mostraJa = () => { if (!ja) return; const l = lista.filter(x => x.item === item); ja.hidden = !l.length; ja.innerHTML = l.length ? `✓ Já na sua lista: ${l.map(x => `<b>${esc([x.diam, x.classe, x.qtd && x.qtd + ' ' + x.un].filter(Boolean).join(' — '))}</b>`).join(', ')}` : ''; };
+    // listas de medida e classe: "Outra (escrever)" mostra o campo livre ao lado
+    const ops = [...f.querySelectorAll('select[data-op]')];
+    ops.forEach(s => s.addEventListener('change', () => { const o = f.elements[s.dataset.op], outra = s.value === 'outra'; o.hidden = !outra; if (outra) o.focus(); else o.value = ''; }));
+    const valor = nome => { const s = f.elements[nome + '_op'], o = f.elements[nome]; return s && s.value !== 'outra' ? (s.value === 'Não sei informar' ? 'classe a definir' : s.value) : o ? o.value.trim() : ''; };
+    const dados = () => ({ item, slug: f.dataset.slug, diam: valor('diam'), classe: valor('classe'), qtd: f.qtd.value.trim(), un: f.un.value, spec: f.spec.value.trim() });
     f.addEventListener('submit', e => {
       e.preventDefault();
       if (!f.qtd.value.trim()) { f.qtd.focus(); f.qtd.setAttribute('aria-invalid', 'true'); return; }
       f.qtd.removeAttribute('aria-invalid');
       const d = dados(); API.adiciona(d); avisa(`${item}${d.diam ? ' ' + d.diam : ''}`);
-      f.diam.value = ''; f.qtd.value = ''; f.spec.value = ''; mostraJa();
+      f.diam.value = ''; f.qtd.value = ''; f.spec.value = ''; ops.forEach(s => { s.value = ''; s.dispatchEvent(new Event('change')); }); mostraJa();
       evento('cot_item_adicionado', { item });
     });
     f.querySelector('[data-so]').addEventListener('click', () => {

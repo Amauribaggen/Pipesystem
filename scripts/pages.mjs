@@ -3,6 +3,7 @@
 //   /materiais/<id>  — catálogo de produtos e materiais (CATALOG)
 // Os dados vêm dos mesmos arquivos usados pelo site (site/*.js), executados num contexto isolado.
 // Também gera o sitemap.xml com todas as URLs e imagens.
+import { MEDIDAS } from './medidas-cotacao.mjs';
 import { GLOSSARIO_EXTRA } from './glossario-extra.mjs';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -101,18 +102,19 @@ const contato = (assunto, msg) => `/?assunto=${encodeURIComponent(assunto)}&msg=
 // Cotação-desafio (/cotar) já com o item ou o sistema escrito na lista
 const cotar = item => `/cotar?item=${encodeURIComponent(item)}`;
 // Caixa "Cotar este item" das fichas: vai montando a lista de cotação (site/cotacao.js) ou cota só este item
-const DIAMS = ['DN 15 (1/2")', 'DN 20 (3/4")', 'DN 25 (1")', 'DN 32 (1.1/4")', 'DN 40 (1.1/2")', 'DN 50 (2")', 'DN 65 (2.1/2")', 'DN 80 (3")', 'DN 100 (4")', 'DN 150 (6")', 'DN 200 (8")', 'DN 250 (10")', 'DN 300 (12")'];
-const cotBox = (m, slug) => { const un = m.cat === 'Tubos' ? 'm' : m.cat === 'Equipamentos' ? 'un' : 'pç', id = 'cb-' + slug;
+// Lista com as opções mais comuns (scripts/medidas-cotacao.mjs) e "Outra (escrever)", que abre um campo livre (site/cotacao.js)
+const cotLista = (nome, rotulo, ops, dica, naoSei) => `<label class="cotbox__op">${esc(rotulo)}<select name="${nome}_op" data-op="${nome}"><option value="">Escolha</option>${ops.map(o => `<option>${esc(o)}</option>`).join('')}${naoSei ? '<option>Não sei informar</option>' : ''}<option value="outra">Outra (escrever)</option></select><input name="${nome}" placeholder="${esc(dica)}" aria-label="${esc(rotulo)}: outra" hidden></label>`;
+const cotBox = (m, slug) => { const un = m.cat === 'Tubos' ? 'm' : m.cat === 'Equipamentos' ? 'un' : 'pç', M = MEDIDAS[slug] || {};
   return `<form class="cotbox" data-item="${esc(m.name)}" data-slug="${esc(slug)}" novalidate>
         <h2 class="cotbox__t">Cotar este item</h2>
         <p class="cotbox__ja" hidden></p>
         <div class="cotbox__campos">
-          <label>Diâmetro / bitola<input name="diam" list="${id}-d" placeholder="Ex.: DN 25 (1&quot;) ou 25 mm"></label>
+          ${M.d ? cotLista('diam', M.dl || 'Diâmetro / bitola', M.d, 'Escreva a medida') : '<label>Modelo / capacidade<input name="diam" placeholder="Ex.: modelo, vazão, potência ou medida"></label>'}
+          ${M.c ? cotLista('classe', M.cl || 'Classe de pressão', M.c, 'Escreva a classe', true) : ''}
           <label>Quantidade<input name="qtd" inputmode="decimal" placeholder="Ex.: 120"></label>
           <label>Unid.<select name="un">${['m', 'br', 'pç', 'un', 'cj', 'kg', 'rolo'].map(u => `<option${u === un ? ' selected' : ''}>${u}</option>`).join('')}</select></label>
-          <label class="cotbox__spec">Especificação / marca (opcional)<input name="spec" placeholder="Ex.: classe, pressão, norma, marca"></label>
+          <label class="cotbox__spec">Especificação / marca (opcional)<input name="spec" placeholder="Ex.: norma, material, marca"></label>
         </div>
-        <datalist id="${id}-d">${DIAMS.map(d => `<option value="${esc(d)}">`).join('')}</datalist>
         <button type="submit" class="btn cotbox__add">+ Adicionar à lista de cotação</button>
         <button type="button" class="btn btn--ghost cotbox__so" data-so>Cotar só este item agora</button>
         <p class="cotbox__nota">Grátis para quem compra. Propostas de 3 ou mais fornecedores e o preço SINAPI do seu estado em até 48 h.</p>
