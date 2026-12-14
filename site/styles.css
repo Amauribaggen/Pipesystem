@@ -2962,3 +2962,16 @@ html.cotgav-aberta { overflow: hidden; }
 :root body .cotgav .cotgav__enviar { background: #1fb6c9; border-color: #1fb6c9; color: #04202a; }
 .cotbox__campos label { min-width: 0; }
 .cotbox__campos input, .cotbox__campos select { width: 100%; min-width: 0; box-sizing: border-box; }
+.cotgav__guarda { border: 1px solid #e3e9f0; border-radius: 10px; padding: 10px 12px; font-size: .88rem; }
+.cotgav__guarda[hidden], .cotgav__link[hidden] { display: none; }
+.cotgav__guardabt { width: 100%; border: 0; background: none; padding: 0; color: #0e7f8f; font: inherit; font-size: .95rem; font-weight: 800; text-align: left; cursor: pointer; }
+.cotgav__guardabt::after { content: '+'; float: right; }
+.cotgav__guardabt[aria-expanded="true"]::after { content: '−'; }
+.cotgav__guarda p { margin: 8px 0; }
+.cotgav__guardaop { display: flex; flex-wrap: wrap; gap: 8px; }
+.cotgav__guardaop button, .cotgav__guardaop a { flex: 1 1 auto; padding: 9px 12px; border: 1px solid #0e7f8f; border-radius: 8px; background: #fff; color: #0a5a66; font: inherit; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer; }
+.cotgav__guardaop button:hover, .cotgav__guardaop a:hover { background: #eaf7f9; }
+.cotgav__url { width: 100%; box-sizing: border-box; margin-top: 8px; padding: 8px; border: 1px solid #c9d3df; border-radius: 8px; font: inherit; }
+.cotgav__link { padding: 10px 12px; border-radius: 10px; background: #e3f6ee; color: #12503f; font-size: .9rem; }
+.cotgav__link p { margin: 0 0 8px; }
+.cotgav__painel { box-sizing: border-box; }

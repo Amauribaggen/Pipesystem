@@ -13,9 +13,18 @@
   const grava = () => { try { localStorage.setItem(CHAVE, JSON.stringify(lista)); } catch (e) { /* navegador sem armazenamento */ } atualiza(); };
   const evento = (nome, data) => { if (window.va) window.va('event', { name: nome, data }); };
   const linha = x => `- ${x.qtd || '?'} ${x.un || ''} · ${x.item}${x.diam ? ' · ' + x.diam : ''}${x.classe ? ' · ' + x.classe : ''}${x.spec ? ' · ' + x.spec : ''}`.replace(/ {2,}/g, ' ');
+  // item com os campos conhecidos e tamanho limitado (vale para o formulário e para a lista que chega por link)
+  const limpo = x => { const t = (v, n) => String(v ?? '').slice(0, n); return { item: t(x.item, 160) || (x.livre ? '' : 'Item'), diam: t(x.diam, 60), classe: t(x.classe, 60), qtd: t(x.qtd, 20), un: t(x.un, 10) || 'pç', spec: t(x.spec, 200), slug: t(x.slug, 80), ...(x.livre ? { livre: true } : {}) }; };
+  // "Guardar minha lista": a lista vai inteira dentro do link, depois do # (não passa pelo servidor). O "x" no fim acusa link cortado.
+  const CAMPOS = ['item', 'diam', 'classe', 'qtd', 'un', 'spec', 'slug'];
+  const paraLink = l => { const b = new TextEncoder().encode(JSON.stringify(l.map(x => [...CAMPOS.map(c => x[c] || ''), x.livre ? 1 : 0]))); let t = ''; b.forEach(n => { t += String.fromCharCode(n); });
+    return location.origin + '/cotar#lista=' + btoa(t).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') + 'x'; };
+  const doLink = h => { const m = h.match(/^#lista=([\w-]+)x$/); if (!m) return null;
+    try { const t = atob(m[1].replace(/-/g, '+').replace(/_/g, '/')), l = JSON.parse(new TextDecoder().decode(Uint8Array.from(t, c => c.charCodeAt(0))));
+      return Array.isArray(l) && l.length ? l.slice(0, 300).filter(Array.isArray).map(a => limpo({ ...Object.fromEntries(CAMPOS.map((c, i) => [c, a[i]])), livre: !!a[7] })) : null; } catch (e) { return null; } };
   const API = {
     itens: () => lista.slice(),
-    adiciona(x) { sincroniza(); lista.push({ item: String(x.item || 'Item').slice(0, 160), diam: String(x.diam || '').slice(0, 60), classe: String(x.classe || '').slice(0, 60), qtd: String(x.qtd || '').slice(0, 20), un: String(x.un || 'pç').slice(0, 10), spec: String(x.spec || '').slice(0, 200), slug: x.slug || '' }); grava(); },
+    adiciona(x) { sincroniza(); lista.push(limpo(x)); grava(); },
     texto: () => lista.map(linha).join('\n'),
     linha,
     limpa() { lista = []; grava(); },
@@ -44,8 +53,18 @@
   gav.innerHTML = `<div class="cotgav__fundo" data-fecha></div>
     <aside class="cotgav__painel" role="dialog" aria-modal="true" aria-labelledby="cotgavT">
       <div class="cotgav__topo"><h2 id="cotgavT">Minha lista de cotação</h2><button type="button" class="cotgav__x" data-fecha aria-label="Fechar">×</button></div>
+      <div class="cotgav__link" id="cotgavLink" role="status" hidden></div>
       <ul class="cotgav__itens" id="cotgavItens"></ul>
       <p class="cotgav__mais"><a href="/cotar?de=lista#cotarAnexo">+ Anexar planilha / lista do Revit</a> · <button type="button" id="cotgavLivre">+ Item livre</button></p>
+      <div class="cotgav__guarda" id="cotgavGuarda">
+        <button type="button" class="cotgav__guardabt" id="cotgavGuardaBt" aria-expanded="false" aria-controls="cotgavGuardaOp">Guardar minha lista</button>
+        <div id="cotgavGuardaOp" hidden>
+          <p>Este link abre a lista em qualquer celular ou computador. Guarde-o ou mande a um colega.</p>
+          <div class="cotgav__guardaop"><button type="button" data-g="copiar">Copiar link</button><a data-g="zap" target="_blank" rel="noopener noreferrer">WhatsApp</a><a data-g="email">E-mail</a></div>
+          <input class="cotgav__url" readonly aria-label="Link da lista" hidden>
+          <p class="cotgav__nota">O link guarda a lista como está agora: se mudar algum item, gere outro. Quem tiver o link vê os itens.</p>
+        </div>
+      </div>
       <div class="cotgav__pe">
         <p class="cotgav__sinapi">No mapa comparativo vem também o <b>preço de referência do SINAPI do seu estado</b>, item a item, para mostrar quanto as propostas economizam.</p>
         <a class="btn cotgav__enviar" href="/cotar?de=lista" id="cotgavEnviar">Enviar para cotação →</a>
@@ -56,7 +75,7 @@
   const $i = gav.querySelector('#cotgavItens');
   let voltaFoco = null;
   function abre() { voltaFoco = document.activeElement; desenha(); gav.hidden = false; document.documentElement.classList.add('cotgav-aberta'); gav.querySelector('.cotgav__x').focus(); evento('cot_lista_aberta', { itens: lista.length }); }
-  function fecha() { gav.hidden = true; document.documentElement.classList.remove('cotgav-aberta'); if (voltaFoco && voltaFoco.focus) voltaFoco.focus(); }
+  function fecha() { gav.hidden = true; gav.querySelector('#cotgavLink').hidden = true; document.documentElement.classList.remove('cotgav-aberta'); if (voltaFoco && voltaFoco.focus) voltaFoco.focus(); }
   gav.addEventListener('click', e => { if (e.target.closest('[data-fecha]')) fecha(); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && !gav.hidden) fecha(); });
   const UNS = ['m', 'br', 'pç', 'un', 'cj', 'kg', 'rolo'];
@@ -67,8 +86,41 @@
         <button type="button" class="cotgav__rem" data-rem aria-label="Remover ${esc(x.item)}">×</button></li>`).join('')
       : '<li class="cotgav__vazia">Sua lista está vazia. Nas fichas de produto, use <b>Cotar este item</b> para ir montando a lista, ou adicione um item livre.</li>';
     gav.querySelector('#cotgavEnviar').classList.toggle('btn--off', !lista.length);
+    preparaLink();
   }
-  $i.addEventListener('input', e => { const li = e.target.closest('[data-i]'), c = e.target.dataset.campo; if (!li || !c) return; lista[+li.dataset.i][c] = e.target.value; grava(); });
+  // ---------- guardar a lista num link ----------
+  const $g = s => gav.querySelector('#cotgavGuardaOp ' + s), gbt = gav.querySelector('#cotgavGuardaBt');
+  function preparaLink() {
+    gav.querySelector('#cotgavGuarda').hidden = !lista.length;
+    if (!lista.length) return;
+    const url = paraLink(lista), txt = `Minha lista de cotação na PipeSystem (${lista.length} ${lista.length > 1 ? 'itens' : 'item'}):`;
+    $g('.cotgav__url').value = url;
+    $g('[data-g="zap"]').href = 'https://wa.me/?text=' + encodeURIComponent(txt + '\n' + url);
+    $g('[data-g="email"]').href = 'mailto:?subject=' + encodeURIComponent('Minha lista de cotação - PipeSystem') + '&body=' + encodeURIComponent(txt + '\n' + API.texto() + '\n\nAbrir a lista:\n' + url);
+    $g('[data-g="copiar"]').textContent = 'Copiar link';
+  }
+  gbt.addEventListener('click', () => { const op = gav.querySelector('#cotgavGuardaOp'); op.hidden = !op.hidden; gbt.setAttribute('aria-expanded', String(!op.hidden)); if (!op.hidden) { preparaLink(); op.scrollIntoView({ block: 'nearest' }); evento('cot_guardar', { itens: lista.length }); } });
+  $g('[data-g="copiar"]').addEventListener('click', async e => {
+    const b = e.currentTarget, campo = $g('.cotgav__url');
+    try { await navigator.clipboard.writeText(campo.value); b.textContent = 'Link copiado ✓'; }
+    catch (err) { campo.hidden = false; campo.select(); b.textContent = 'Copie o link abaixo'; }
+  });
+  // ---------- abrir uma lista que chegou por link ----------
+  function abreLink() {
+    if (!location.hash.startsWith('#lista=')) return;
+    const nova = doLink(location.hash), box = gav.querySelector('#cotgavLink');
+    history.replaceState(history.state, '', location.pathname + location.search);
+    sincroniza();
+    const fim = t => { box.hidden = !t; box.textContent = t; };
+    const usa = l => { lista = l; grava(); desenha(); fim('Lista aberta. Ela já está salva neste navegador.'); };
+    if (!nova) { abre(); fim('Não consegui abrir essa lista: o link parece incompleto. Peça o link de novo e copie inteiro.'); return; }
+    if (!lista.length) { usa(nova); abre(); evento('cot_link_aberto', { itens: nova.length }); return; }
+    if (JSON.stringify(lista.map(limpo)) === JSON.stringify(nova)) { abre(); fim('Esta lista já está aberta neste navegador.'); return; }
+    abre(); box.hidden = false;
+    box.innerHTML = `<p>O link traz uma lista com <b>${nova.length} ${nova.length > 1 ? 'itens' : 'item'}</b>, e você já tem outra aqui, com <b>${lista.length}</b>.</p><div class="cotgav__guardaop"><button type="button" data-l="somar">Somar as duas</button><button type="button" data-l="trocar">Usar só a do link</button><button type="button" data-l="manter">Manter a minha</button></div>`;
+    box.onclick = e => { const a = e.target.closest('[data-l]'); if (!a) return; box.onclick = null; sincroniza(); if (a.dataset.l === 'manter') fim(''); else usa(a.dataset.l === 'somar' ? [...lista, ...nova] : nova); };
+  }
+  $i.addEventListener('input', e => { const li = e.target.closest('[data-i]'), c = e.target.dataset.campo; if (!li || !c) return; lista[+li.dataset.i][c] = e.target.value; grava(); preparaLink(); });
   $i.addEventListener('click', e => { const b = e.target.closest('[data-rem]'); if (!b) return; lista.splice(+b.closest('[data-i]').dataset.i, 1); grava(); desenha(); });
   gav.querySelector('#cotgavLivre').addEventListener('click', () => { sincroniza(); lista.push({ item: '', diam: '', qtd: '', un: 'pç', spec: '', livre: true }); grava(); desenha(); const ins = $i.querySelectorAll('.cotgav__livre'); if (ins.length) ins[ins.length - 1].focus(); });
   gav.querySelector('#cotgavEnviar').addEventListener('click', e => { if (!lista.length) { e.preventDefault(); return; } evento('cot_lista_enviar', { itens: lista.length }); });
@@ -128,4 +180,6 @@
   addEventListener('pageshow', sincroniza);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) sincroniza(); });
   atualiza();
+  abreLink();
+  addEventListener('hashchange', abreLink);
 })();
