@@ -241,7 +241,7 @@ body[data-pagina] .apres { padding: 64px 0; }
 /* Ficha do produto */
 .sheet { width: min(760px, calc(100% - 32px)); max-height: calc(100vh - 48px); border: 0; border-radius: 20px; padding: 36px; box-shadow: 0 30px 80px -20px rgba(6, 21, 39, .5); color: var(--ink); }
 .sheet::backdrop { background: rgba(6, 21, 39, .55); backdrop-filter: blur(3px); }
-.sheet__close { position: absolute; top: 14px; right: 14px; width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid var(--box-line); background: #fff; font-size: 1.4rem; line-height: 1; cursor: pointer; color: var(--muted); }
+.sheet__close { position: sticky; top: 0; float: right; margin: -22px -22px 0 12px; z-index: 5; box-shadow: 0 4px 14px -4px rgba(6, 21, 39, .35); width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid var(--box-line); background: #fff; font-size: 1.4rem; line-height: 1; cursor: pointer; color: var(--muted); }
 .sheet__close:hover { color: var(--ink); border-color: var(--teal); }
 .sheet__head { display: flex; align-items: center; gap: 18px; margin-bottom: 14px; padding-right: 40px; }
 .sheet__head .eyebrow { margin-bottom: .2em; }
@@ -624,6 +624,7 @@ a[href="#lmatTool"] { color: var(--accent) !important; font-weight: 700; }
   .guidebar input { flex: 1 1 100%; }
   .pgroup { scroll-margin-top: 8px; }
   .sheet { padding: 28px 20px; }
+  .sheet__close { margin: -16px -10px 0 10px; }
   .sheet h3 { font-size: 1.3rem; }
   .grid--3, .split { grid-template-columns: 1fr; }
   .split { gap: 32px; }
