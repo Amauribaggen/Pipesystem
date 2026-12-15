@@ -112,6 +112,7 @@ const cotBox = (m, slug) => { const un = m.cat === 'Tubos' ? 'm' : m.cat === 'Eq
           ${M.p ? cotLista('peca', M.pl || 'Peça / figura', M.p, 'Escreva a peça') : ''}
           ${M.d ? cotLista('diam', M.dl || 'Diâmetro / bitola', M.d, 'Escreva a medida') : '<label>Modelo / capacidade<input name="diam" placeholder="Ex.: modelo, vazão, potência ou medida"></label>'}
           ${M.p && M.d ? cotLista('diam2', 'Redução para', M.d, 'Escreva a medida menor').replace('<label class="cotbox__op">', '<label class="cotbox__op cotbox__red" hidden>') : ''}
+          ${M.e ? cotLista('ext', M.el || 'Extremidade', M.e, 'Escreva a extremidade') : ''}
           ${M.c ? cotLista('classe', M.cl || 'Classe de pressão', M.c, 'Escreva a classe', true) : ''}
           <label>Quantidade<input name="qtd" inputmode="decimal" placeholder="Ex.: 120"></label>
           <label>Unid.<select name="un">${['m', 'br', 'pç', 'un', 'cj', 'kg', 'rolo'].map(u => `<option${u === un ? ' selected' : ''}>${u}</option>`).join('')}</select></label>

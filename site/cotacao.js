@@ -12,11 +12,11 @@
   let lista = ler();
   const grava = () => { try { localStorage.setItem(CHAVE, JSON.stringify(lista)); } catch (e) { /* navegador sem armazenamento */ } atualiza(); };
   const evento = (nome, data) => { if (window.va) window.va('event', { name: nome, data }); };
-  const linha = x => `- ${x.qtd || '?'} ${x.un || ''} · ${x.item}${x.peca ? ' · ' + x.peca : ''}${x.diam ? ' · ' + x.diam : ''}${x.classe ? ' · ' + x.classe : ''}${x.spec ? ' · ' + x.spec : ''}`.replace(/ {2,}/g, ' ');
+  const linha = x => `- ${x.qtd || '?'} ${x.un || ''} · ${x.item}${x.peca ? ' · ' + x.peca : ''}${x.diam ? ' · ' + x.diam : ''}${x.ext ? ' · ' + x.ext : ''}${x.classe ? ' · ' + x.classe : ''}${x.spec ? ' · ' + x.spec : ''}`.replace(/ {2,}/g, ' ');
   // item com os campos conhecidos e tamanho limitado (vale para o formulário e para a lista que chega por link)
-  const limpo = x => { const t = (v, n) => String(v ?? '').slice(0, n); return { item: t(x.item, 160) || (x.livre ? '' : 'Item'), peca: t(x.peca, 80), diam: t(x.diam, 90), classe: t(x.classe, 60), qtd: t(x.qtd, 20), un: t(x.un, 10) || 'pç', spec: t(x.spec, 200), slug: t(x.slug, 80), ...(x.livre ? { livre: true } : {}) }; };
+  const limpo = x => { const t = (v, n) => String(v ?? '').slice(0, n); return { item: t(x.item, 160) || (x.livre ? '' : 'Item'), peca: t(x.peca, 80), diam: t(x.diam, 90), classe: t(x.classe, 60), ext: t(x.ext, 60), qtd: t(x.qtd, 20), un: t(x.un, 10) || 'pç', spec: t(x.spec, 200), slug: t(x.slug, 80), ...(x.livre ? { livre: true } : {}) }; };
   // "Guardar minha lista": a lista vai inteira dentro do link, depois do # (não passa pelo servidor). O "x" no fim acusa link cortado.
-  const CAMPOS = ['item', 'diam', 'classe', 'qtd', 'un', 'spec', 'slug'], EXTRA = ['peca'];   // campos novos entram depois do sinal de item livre, para os links antigos continuarem valendo
+  const CAMPOS = ['item', 'diam', 'classe', 'qtd', 'un', 'spec', 'slug'], EXTRA = ['peca', 'ext'];   // campos novos entram depois do sinal de item livre, para os links antigos continuarem valendo
   const paraLink = l => { const b = new TextEncoder().encode(JSON.stringify(l.map(x => [...CAMPOS.map(c => x[c] || ''), x.livre ? 1 : 0, ...EXTRA.map(c => x[c] || '')]))); let t = ''; b.forEach(n => { t += String.fromCharCode(n); });
     return location.origin + '/cotar#lista=' + btoa(t).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') + 'x'; };
   const doLink = h => { const m = h.match(/^#lista=([\w-]+)x$/); if (!m) return null;
@@ -81,7 +81,7 @@
   const UNS = ['m', 'br', 'pç', 'un', 'cj', 'kg', 'rolo'];
   function desenha() {
     $i.innerHTML = lista.length ? lista.map((x, i) => `<li data-i="${i}">
-        <div class="cotgav__nome">${x.livre ? `<input class="cotgav__livre" data-campo="item" value="${esc(x.item)}" placeholder="Descreva o item" aria-label="Descrição do item">` : `<b>${esc(x.item)}${x.peca ? ' · ' + esc(x.peca) : ''}${x.diam ? ' ' + esc(x.diam) : ''}</b>`}${x.classe || x.spec ? `<small>${esc([x.classe, x.spec].filter(Boolean).join(' · '))}</small>` : ''}</div>
+        <div class="cotgav__nome">${x.livre ? `<input class="cotgav__livre" data-campo="item" value="${esc(x.item)}" placeholder="Descreva o item" aria-label="Descrição do item">` : `<b>${esc(x.item)}${x.peca ? ' · ' + esc(x.peca) : ''}${x.diam ? ' ' + esc(x.diam) : ''}</b>`}${x.ext || x.classe || x.spec ? `<small>${esc([x.ext, x.classe, x.spec].filter(Boolean).join(' · '))}</small>` : ''}</div>
         <span class="cotgav__qtd"><input data-campo="qtd" inputmode="decimal" value="${esc(x.qtd)}" aria-label="Quantidade de ${esc(x.item)}"><select data-campo="un" aria-label="Unidade">${UNS.map(u => `<option${u === x.un ? ' selected' : ''}>${u}</option>`).join('')}</select></span>
         <button type="button" class="cotgav__rem" data-rem aria-label="Remover ${esc(x.item)}">×</button></li>`).join('')
       : '<li class="cotgav__vazia">Sua lista está vazia. Nas fichas de produto, use <b>Cotar este item</b> para ir montando a lista, ou adicione um item livre.</li>';
@@ -139,7 +139,7 @@
   // ---------- caixas "Cotar este item" das fichas ----------
   document.querySelectorAll('form.cotbox').forEach(f => {
     const item = f.dataset.item, ja = f.querySelector('.cotbox__ja');
-    const mostraJa = () => { if (!ja) return; const l = lista.filter(x => x.item === item); ja.hidden = !l.length; ja.innerHTML = l.length ? `✓ Já na sua lista: ${l.map(x => `<b>${esc([x.peca, x.diam, x.classe, x.qtd && x.qtd + ' ' + x.un].filter(Boolean).join(' — '))}</b>`).join(', ')}` : ''; };
+    const mostraJa = () => { if (!ja) return; const l = lista.filter(x => x.item === item); ja.hidden = !l.length; ja.innerHTML = l.length ? `✓ Já na sua lista: ${l.map(x => `<b>${esc([x.peca, x.diam, x.ext, x.classe, x.qtd && x.qtd + ' ' + x.un].filter(Boolean).join(' — '))}</b>`).join(', ')}` : ''; };
     // listas de medida e classe: "Outra (escrever)" mostra o campo livre ao lado
     const ops = [...f.querySelectorAll('select[data-op]')];
     const red = f.querySelector('.cotbox__red');   // segunda medida: só para peças de redução (tê de redução, bucha, niple de redução...)
@@ -147,7 +147,7 @@
     ops.forEach(s => s.addEventListener('change', () => { const o = f.elements[s.dataset.op], outra = s.value === 'outra'; o.hidden = !outra; if (outra) o.focus(); else o.value = ''; mostraRed(); }));
     if (f.elements.peca) f.elements.peca.addEventListener('input', mostraRed);
     const valor = nome => { const s = f.elements[nome + '_op'], o = f.elements[nome]; return s && s.value !== 'outra' ? (s.value === 'Não sei informar' ? 'classe a definir' : s.value) : o ? o.value.trim() : ''; };
-    const dados = () => ({ item, slug: f.dataset.slug, peca: valor('peca'), diam: [valor('diam'), red && !red.hidden ? valor('diam2') : ''].filter(Boolean).join(' x '), classe: valor('classe'), qtd: f.qtd.value.trim(), un: f.un.value, spec: f.spec.value.trim() });
+    const dados = () => ({ item, slug: f.dataset.slug, peca: valor('peca'), diam: [valor('diam'), red && !red.hidden ? valor('diam2') : ''].filter(Boolean).join(' x '), ext: valor('ext'), classe: valor('classe'), qtd: f.qtd.value.trim(), un: f.un.value, spec: f.spec.value.trim() });
     f.addEventListener('submit', e => {
       e.preventDefault();
       if (!f.qtd.value.trim()) { f.qtd.focus(); f.qtd.setAttribute('aria-invalid', 'true'); return; }
