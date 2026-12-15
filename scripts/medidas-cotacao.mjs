@@ -18,6 +18,7 @@ const CPVC = { d: [...mm(15, 22, 28, 35, 42, 54, 73, 89, 114), ...dn(20, 80)],
   c: ['Água quente predial', 'Incêndio (sprinkler)', 'Industrial SCH 40', 'Industrial SCH 80'], cl: 'Linha' };
 const RANHURADO = { d: dn(25, 300), c: ['175 psi', '250 psi', '300 psi'] };
 const VAPOR = { d: dn(15, 100), c: ['PN 16', 'PN 25', 'PN 40', 'Classe 150', 'Classe 300', 'Classe 600', 'Classe 800'] };
+const PASSAGEM = ['Passagem plena (integral)', 'Passagem reduzida'];
 const ESFERA = { d: dn(8, 100), c: ['PN 25', 'PN 40', '1000 psi', '1500 psi', '2000 psi', 'Classe 150', 'Classe 300', 'Classe 600', 'Classe 800'] };
 const FLANGEADA = { d: dn(50, 600), c: [...PN, 'Classe 150', 'Classe 300', 'Classe 600'] };
 const BORBOLETA = { d: dn(50, 600), c: ['PN 10', 'PN 16', 'Classe 150', 'Classe 300'] };
@@ -39,9 +40,10 @@ const P_PE = ['Cotovelo 90°', 'Cotovelo 45°', 'Tê', 'Tê de redução', 'Luva
 const P_FLANGE = ['Pescoço (weld neck)', 'Sobreposto (slip-on)', 'Encaixe para solda (socket weld)', 'Roscado', 'Cego', 'Solto (lap joint)', 'Flange de redução'];
 
 // Extremidades e acionamentos das válvulas
-const E_IND = ['Rosca BSP', 'Rosca NPT', 'Flangeada', 'Encaixe para solda (SW)', 'Solda de topo (BW)'];
-const E_ROSCA_FL = ['Rosca BSP', 'Rosca NPT', 'Flangeada'];
-const E_VAPOR = ['Rosca BSP', 'Rosca NPT', 'Encaixe para solda (SW)', 'Flangeada'];
+const RF = ['Rosca BSP (fêmea x fêmea)', 'Rosca NPT (fêmea x fêmea)'];
+const E_IND = [...RF, 'Flangeada', 'Encaixe para solda (SW)', 'Solda de topo (BW)'];
+const E_ROSCA_FL = [...RF, 'Flangeada'];
+const E_VAPOR = [...RF, 'Encaixe para solda (SW)', 'Flangeada'];
 const E_BORB = ['Wafer', 'Lug', 'Flangeada (dupla flange)', 'Ranhurada'];
 const E_BORB_ALTA = ['Wafer', 'Lug', 'Flangeada (dupla flange)', 'Solda de topo (BW)'];
 const A_BORB = { e: ['Alavanca', 'Redutor com volante', 'Atuador pneumático', 'Atuador elétrico'], el: 'Acionamento' };
@@ -85,20 +87,20 @@ export const MEDIDAS = {
   'juntas-expansao': FLANGEADA, 'juntas-expansao-tipos': FLANGEADA,
   // válvulas
   valvulas: { p: ['Gaveta', 'Globo', 'Esfera', 'Borboleta', 'Retenção', 'Macho', 'Agulha', 'Controle', 'Segurança e alívio'], pl: 'Tipo de válvula', e: [...E_IND, 'Wafer'],  d: dn(15, 300), c: [...PN, 'Classe 150', 'Classe 300', 'Classe 600', 'Classe 800'] },
-  'esfera-monobloco': { ...ESFERA, e: ['Rosca fêmea BSP', 'Rosca fêmea NPT', 'Rosca macho x fêmea', 'Flangeada'] }, 'esfera-tripartida': { ...ESFERA, e: [...E_IND, 'Clamp sanitário'] },
+  'esfera-monobloco': { ...ESFERA, p: PASSAGEM, pl: 'Passagem', e: ['Fêmea x fêmea (rosca BSP)', 'Macho x fêmea (rosca BSP)', 'Fêmea x fêmea (rosca NPT)', 'Macho x fêmea (rosca NPT)', 'Flangeada'] }, 'esfera-tripartida': { ...ESFERA, p: PASSAGEM, pl: 'Passagem', e: ['Fêmea x fêmea (rosca BSP)', 'Fêmea x fêmea (rosca NPT)', 'Flangeada', 'Encaixe para solda (SW)', 'Solda de topo (BW)', 'Clamp sanitário'] },
   'valvulas-gas': { e: ['Rosca fêmea x fêmea', 'Rosca macho x fêmea', 'Com porca para flexível'],  d: dn(15, 50), c: ['Rosca BSP', 'Rosca NPT'], cl: 'Tipo de rosca' },
-  registros: { ...ROSCA, p: ['Registro de gaveta', 'Registro de pressão', 'Registro de esfera', 'Registro para gás'], pl: 'Tipo', e: ['Rosca BSP', 'Soldável para PVC', 'Soldável para cobre'] }, gaveta: { e: E_IND,  d: dn(15, 600), c: [...PN, ...ASME, 'Classe 800'] }, globo: { e: E_IND,  d: dn(15, 300), c: ['PN 16', 'PN 25', 'PN 40', ...ASME, 'Classe 800'] },
+  registros: { ...ROSCA, p: ['Registro de gaveta', 'Registro de pressão', 'Registro de esfera', 'Registro para gás'], pl: 'Tipo', e: ['Rosca BSP (fêmea x fêmea)', 'Rosca BSP (macho x fêmea)', 'Soldável para PVC', 'Soldável para cobre'] }, gaveta: { e: E_IND,  d: dn(15, 600), c: [...PN, ...ASME, 'Classe 800'] }, globo: { e: E_IND,  d: dn(15, 300), c: ['PN 16', 'PN 25', 'PN 40', ...ASME, 'Classe 800'] },
   borboleta: { ...BORBOLETA, e: E_BORB, el: 'Corpo / extremidade' }, 'borboleta-wafer': { ...BORBOLETA, ...A_BORB }, 'borboleta-lug': { ...BORBOLETA, ...A_BORB }, 'borboleta-assento-resiliente': { ...BORBOLETA, e: E_BORB, el: 'Corpo / extremidade' },
   'borboleta-flangeada': { ...A_BORB,  d: dn(80, 600), c: ['PN 10', 'PN 16', 'PN 25', 'Classe 150', 'Classe 300', 'Classe 600'] },
   'borboleta-dupla-excentrica': { ...BORB_ALTA, e: E_BORB_ALTA, el: 'Corpo / extremidade' }, 'borboleta-tripla-excentrica': { ...BORB_ALTA, e: E_BORB_ALTA, el: 'Corpo / extremidade' }, 'borboleta-alto-desempenho': { ...BORB_ALTA, e: E_BORB_ALTA.slice(0, 3), el: 'Corpo / extremidade' }, 'borboleta-criogenica': { ...BORB_ALTA, e: E_BORB_ALTA, el: 'Corpo / extremidade' },
   'valvula-hidrante': { p: ['Angular 45° (predial)', 'Angular 90° (industrial)'], pl: 'Modelo', e: ['Rosca fêmea x engate storz', 'Rosca fêmea x rosca macho'],  d: ['1.1/2" (DN 40)', '2.1/2" (DN 65)'], c: ['Classe 150'] },
   controle: { e: ['Flangeada', 'Wafer', 'Encaixe para solda (SW)', 'Solda de topo (BW)'],  d: dn(15, 300), c: ['Classe 150', 'Classe 300', 'Classe 600', 'Classe 900', 'Classe 1500'] }, 'duplo-bloqueio': { e: ['Flangeada', 'Solda de topo (BW)', 'Rosca NPT', 'Flange x rosca (instrumentação)'],  d: dn(15, 600), c: ASME },
-  mangote: { ...FLANGEADA, e: ['Volante', 'Redutor com volante', 'Atuador pneumático', 'Atuador elétrico', 'Pneumática de corpo fechado'], el: 'Acionamento' }, guilhotina: { ...BORBOLETA, e: ['Wafer', 'Lug'], el: 'Corpo' }, retencao: { p: ['Portinhola', 'Disco (vertical)', 'Pé com crivo', 'Dupla portinhola (wafer)'], pl: 'Tipo', e: [...E_IND, 'Wafer'],  d: dn(15, 600), c: [...PN, 'Classe 150', 'Classe 300', 'Classe 600', 'Classe 800'] },
+  mangote: { ...FLANGEADA, e: ['Volante', 'Redutor com volante', 'Atuador pneumático', 'Atuador elétrico', 'Pneumática de corpo fechado'], el: 'Acionamento' }, guilhotina: { ...BORBOLETA, e: ['Wafer', 'Lug'], el: 'Corpo' }, retencao: { p: ['Portinhola', 'Disco (vertical)', 'Pé com crivo', 'Dupla portinhola (wafer)'], pl: 'Tipo', e: [...RF, 'Rosca BSP (macho x fêmea)', ...E_IND.slice(2), 'Wafer'],  d: dn(15, 600), c: [...PN, 'Classe 150', 'Classe 300', 'Classe 600', 'Classe 800'] },
   redutora: { p: ['Ação direta', 'Pilotada'], pl: 'Tipo', e: E_ROSCA_FL,  d: dn(15, 300), c: PN }, ventosas: { p: ['Ventosa simples', 'Ventosa de tríplice função', 'Ventosa anti-golpe', 'Válvula de alívio', 'Antecipadora de golpe'], pl: 'Tipo', e: E_ROSCA_FL,  d: dn(15, 200), c: ['PN 10', 'PN 16', 'PN 25'] }, reguladores: { e: E_ROSCA_FL,  d: dn(15, 100), c: ['Baixa pressão', 'Média pressão', 'Alta pressão'], cl: 'Faixa de pressão' },
-  purgadores: { ...VAPOR, d: dn(15, 50), p: ['Boia', 'Balde invertido', 'Termodinâmico', 'Termostático'], pl: 'Tipo', e: E_VAPOR }, 'eliminadores-ar': { ...VAPOR, d: dn(15, 50), e: ['Rosca BSP', 'Rosca NPT'] }, 'controlador-temperatura': { ...VAPOR, e: E_VAPOR }, 'separadores-vapor': { ...VAPOR, e: E_VAPOR }, visores: { ...VAPOR, e: E_VAPOR }, 'descarga-fundo': { ...VAPOR, e: E_VAPOR },
-  macho: { e: E_ROSCA_FL,  d: dn(8, 300), c: [...PN, 'Classe 150', 'Classe 300', 'Classe 600'] }, agulha: { e: ['Rosca NPT', 'Anilha (compressão)', 'Encaixe para solda (SW)'],  d: dn(6, 25), c: ['3000 psi', '6000 psi', '10000 psi'] },
+  purgadores: { ...VAPOR, d: dn(15, 50), p: ['Boia', 'Balde invertido', 'Termodinâmico', 'Termostático'], pl: 'Tipo', e: E_VAPOR }, 'eliminadores-ar': { ...VAPOR, d: dn(15, 50), e: ['Rosca BSP (macho)', 'Rosca BSP (fêmea)', 'Rosca NPT (macho)', 'Rosca NPT (fêmea)'] }, 'controlador-temperatura': { ...VAPOR, e: E_VAPOR }, 'separadores-vapor': { ...VAPOR, e: E_VAPOR }, visores: { ...VAPOR, e: E_VAPOR }, 'descarga-fundo': { ...VAPOR, e: E_VAPOR },
+  macho: { p: ['Passagem regular', 'Passagem plena (integral)', 'Passagem reduzida'], pl: 'Passagem', e: E_ROSCA_FL,  d: dn(8, 300), c: [...PN, 'Classe 150', 'Classe 300', 'Classe 600'] }, agulha: { e: ['Rosca NPT', 'Anilha (compressão)', 'Encaixe para solda (SW)'],  d: dn(6, 25), c: ['3000 psi', '6000 psi', '10000 psi'] },
   solenoides: { ...ROSCA, e: E_ROSCA_FL, p: ['Normalmente fechada (NF)', 'Normalmente aberta (NA)'], pl: 'Tipo', c: ['24 V', '127 V', '220 V'], cl: 'Tensão da bobina' }, seguranca: { p: ['Segurança (vapor e gases)', 'Alívio (líquidos)'], pl: 'Tipo', e: E_ROSCA_FL,  d: dn(15, 100), c: ['Classe 150', 'Classe 300', 'PN 16', 'PN 40'] },
-  boia: { p: ['Torneira de boia (caixa d’água)', 'Válvula de boia industrial', 'Válvula de controle de nível'], pl: 'Tipo', e: ['Rosca', 'Flangeada'],  d: dn(15, 100), c: ['Baixa pressão', 'Alta pressão'], cl: 'Pressão' }, termostaticas: { e: ['Rosca', 'Compressão'],  d: dn(15, 50) },
+  boia: { p: ['Torneira de boia (caixa d’água)', 'Válvula de boia industrial', 'Válvula de controle de nível'], pl: 'Tipo', e: ['Rosca macho', 'Rosca fêmea', 'Flangeada'],  d: dn(15, 100), c: ['Baixa pressão', 'Alta pressão'], cl: 'Pressão' }, termostaticas: { e: ['Rosca macho x fêmea', 'Rosca fêmea x fêmea', 'Compressão (anilha)'],  d: dn(15, 50) },
   // acessórios
   filtros: { d: dn(15, 300), c: [...PN, 'Classe 150', 'Classe 300', 'Classe 800'] }, juntas: { d: dn(15, 600), c: ['PN 10', 'PN 16', ...ASME], dl: 'Diâmetro do flange' },
   isolamento: { d: [...mm(15, 22, 28, 35, 42, 54), ...dn(15, 150)], dl: 'Diâmetro do tubo', c: ['9 mm', '13 mm', '19 mm', '25 mm', '32 mm'], cl: 'Espessura' },
