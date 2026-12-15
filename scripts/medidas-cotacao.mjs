@@ -1,5 +1,5 @@
 // Opções de medida e de classe da caixa "Cotar este item" das fichas, por família de produto.
-// d = medidas mais comuns · c = classes de pressão (ou linha, série, schedule) · dl / cl = nome do campo, quando diferente.
+// p = peças (figuras) da linha; peça com "redução" no nome pede a segunda medida · d = medidas mais comuns · c = classes de pressão (ou linha, série, schedule) · dl / cl = nome do campo, quando diferente.
 // O formulário acrescenta sozinho "Outra (escrever)" em cada lista e "Não sei informar" na classe.
 // Ficha sem entrada aqui (bombas, caldeiras, ferramentas...) fica com um campo livre: "Modelo / capacidade".
 const mm = (...l) => l.map(x => x + ' mm');
@@ -25,6 +25,19 @@ const BORB_ALTA = { d: dn(80, 600), c: ['Classe 150', 'Classe 300', 'Classe 600'
 const ROSCA = { d: dn(15, 50), c: ['PN 10', 'PN 16', 'PN 25', 'PN 40'] };
 const PRESS = { d: mm(15, 18, 22, 28, 35, 42, 54, 76.1, 88.9, 108).map(x => x.replace('.', ',')), c: ['Água (EPDM)', 'Gás (HNBR)', 'Solar e óleo (FKM)'], cl: 'Uso / anel de vedação' };
 
+// Peças (figuras) por linha de conexão
+const P_PVC = ['Joelho 90°', 'Joelho 45°', 'Tê', 'Tê de redução', 'Luva', 'Luva de redução', 'Bucha de redução', 'Curva 90°', 'Curva 45°', 'Adaptador soldável curto', 'União', 'Cap (tampão)',
+  'Joelho 90° com anel (esgoto)', 'Junção simples (esgoto)', 'Junção de redução (esgoto)', 'Tê sanitário (esgoto)'];
+const P_ROSCA = ['Cotovelo 90°', 'Cotovelo 45°', 'Tê', 'Tê de redução', 'Luva', 'Luva de redução', 'Bucha de redução', 'Niple', 'Niple de redução', 'União', 'Cruzeta', 'Curva 90°', 'Cap (tampão)', 'Bujão (plug)'];
+const P_TERMO = ['Joelho 90°', 'Joelho 45°', 'Tê', 'Tê de redução', 'Luva', 'Luva de redução', 'Curva de transposição', 'Conector com rosca macho', 'Conector com rosca fêmea', 'Joelho com rosca fêmea', 'União', 'Cap (tampão)'];
+const P_COBRE = ['Cotovelo 90°', 'Cotovelo 45°', 'Curva 90°', 'Curva 45°', 'Tê', 'Tê de redução', 'Luva', 'Luva de redução', 'Curva de transposição', 'Conector com rosca macho', 'Conector com rosca fêmea', 'União', 'Cap (tampão)'];
+const P_FORJ = ['Cotovelo 90°', 'Cotovelo 45°', 'Tê', 'Tê de redução', 'Cruzeta', 'Luva', 'Meia-luva', 'Luva de redução', 'Bucha de redução', 'Niple', 'União', 'Cap (tampão)', 'Bujão (plug)', 'Weldolet', 'Sockolet', 'Threadolet'];
+const P_SOLDA = ['Curva 90° raio longo', 'Curva 90° raio curto', 'Curva 45°', 'Curva 180°', 'Tê', 'Tê de redução', 'Redução concêntrica', 'Redução excêntrica', 'Cap (tampão)', 'Stub end (colarinho)'];
+const P_INOX = ['Cotovelo 90°', 'Cotovelo 45°', 'Tê', 'Tê de redução', 'Redução concêntrica', 'Redução excêntrica', 'Luva', 'Niple', 'União', 'Cap (tampão)', 'Férula clamp', 'Abraçadeira clamp'];
+const P_RANH = ['Acoplamento rígido', 'Acoplamento flexível', 'Cotovelo 90°', 'Cotovelo 45°', 'Tê', 'Tê de redução', 'Cruzeta', 'Redução concêntrica', 'Tê mecânico (saída roscada)', 'Adaptador flange-ranhura', 'Cap (tampão)'];
+const P_PE = ['Cotovelo 90°', 'Cotovelo 45°', 'Tê', 'Tê de redução', 'Luva de eletrofusão', 'Redução', 'Colar de tomada', 'Adaptador com rosca', 'Ponta para flange (stub end)', 'Conexão de compressão', 'Cap (tampão)'];
+const P_FLANGE = ['Pescoço (weld neck)', 'Sobreposto (slip-on)', 'Encaixe para solda (socket weld)', 'Roscado', 'Cego', 'Solto (lap joint)', 'Flange de redução'];
+
 export const MEDIDAS = {
   // tubos
   pvc: { d: mm(20, 25, 32, 40, 50, 60, 75, 85, 100, 110, 150), c: ['Água fria soldável (75 mca)', 'Esgoto série normal', 'Esgoto série reforçada'], cl: 'Linha / classe' },
@@ -43,23 +56,23 @@ export const MEDIDAS = {
   inox: { d: dn(8, 300), c: SCH_INOX, cl: 'Schedule' },
   corrugados: { d: soDn(100, 150, 200, 250, 300, 400, 500, 600, 800, 1000, 1200, 1500), c: ['SN 4', 'SN 8'], cl: 'Classe de rigidez' },
   prfv: { d: soDn(300, 400, 500, 600, 800, 1000, 1200, 1500, 2000), c: ['PN 6', 'PN 10', 'PN 16'] },
-  'press-inox': PRESS, 'press-aco': PRESS, 'press-cobre': PRESS,
+  'press-inox': PRESS, 'press-aco': PRESS, 'press-cobre': { ...PRESS, p: P_COBRE },
   // conexões
-  'conexoes-pvc': { d: mm(20, 25, 32, 40, 50, 60, 75, 85, 100, 110, 150), c: ['Água fria soldável (75 mca)', 'Esgoto série normal', 'Esgoto série reforçada'], cl: 'Linha / classe' },
-  'conexoes-pvc-roscavel': { d: dn(15, 80), c: ['75 mca (750 kPa)'] },
-  'pvc-bucha-latao': { d: ['20 mm x 1/2"', '25 mm x 1/2"', '25 mm x 3/4"', '32 mm x 3/4"', '32 mm x 1"'], c: ['75 mca (750 kPa)'] },
-  'conexoes-ppr': PPR, 'conexoes-cpvc': CPVC, 'conexoes-cobre': COBRE, 'latao-soldaveis': COBRE,
-  'conexoes-pe': { d: mm(20, 25, 32, 40, 50, 63, 90, 110, 160, 200, 250, 315), c: ['PN 10', 'PN 12,5', 'PN 16', 'Gás'] },
-  latao: ROSCA, 'latao-rosca': { ...ROSCA, c: ['Rosca BSP', 'Rosca NPT'], cl: 'Tipo de rosca' },
-  galv: { d: dn(8, 150), c: ['Classe 10 (1,0 MPa)', 'Classe 150', 'Classe 300'] },
-  'conexoes-inox': { d: dn(8, 300), c: ['Rosca classe 150', ...SCH_INOX], cl: 'Classe / schedule' },
-  'conexoes-forjadas': { d: dn(6, 100), c: ['Classe 2000', 'Classe 3000', 'Classe 6000', 'Classe 9000'] },
-  'conexoes-solda': { d: dn(15, 600), c: SCH, cl: 'Schedule' },
-  flanges: { d: dn(15, 600), c: [...ASME, 'PN 10', 'PN 16'] },
-  grooved: RANHURADO, ranhurado: RANHURADO,
+  'conexoes-pvc': { p: P_PVC,  d: mm(20, 25, 32, 40, 50, 60, 75, 85, 100, 110, 150), c: ['Água fria soldável (75 mca)', 'Esgoto série normal', 'Esgoto série reforçada'], cl: 'Linha / classe' },
+  'conexoes-pvc-roscavel': { p: P_ROSCA,  d: dn(15, 80), c: ['75 mca (750 kPa)'] },
+  'pvc-bucha-latao': { p: ['Joelho 90°', 'Tê', 'Luva'],  d: ['20 mm x 1/2"', '25 mm x 1/2"', '25 mm x 3/4"', '32 mm x 3/4"', '32 mm x 1"'], c: ['75 mca (750 kPa)'] },
+  'conexoes-ppr': { ...PPR, p: P_TERMO }, 'conexoes-cpvc': { ...CPVC, p: [...P_TERMO, 'Conector de transição'] }, 'conexoes-cobre': { ...COBRE, p: P_COBRE }, 'latao-soldaveis': { ...COBRE, p: P_COBRE },
+  'conexoes-pe': { p: P_PE,  d: mm(20, 25, 32, 40, 50, 63, 90, 110, 160, 200, 250, 315), c: ['PN 10', 'PN 12,5', 'PN 16', 'Gás'] },
+  latao: { ...ROSCA, p: P_ROSCA }, 'latao-rosca': { ...ROSCA, p: P_ROSCA, c: ['Rosca BSP', 'Rosca NPT'], cl: 'Tipo de rosca' },
+  galv: { p: P_ROSCA,  d: dn(8, 150), c: ['Classe 10 (1,0 MPa)', 'Classe 150', 'Classe 300'] },
+  'conexoes-inox': { p: P_INOX,  d: dn(8, 300), c: ['Rosca classe 150', ...SCH_INOX], cl: 'Classe / schedule' },
+  'conexoes-forjadas': { p: P_FORJ,  d: dn(6, 100), c: ['Classe 2000', 'Classe 3000', 'Classe 6000', 'Classe 9000'] },
+  'conexoes-solda': { p: P_SOLDA,  d: dn(15, 600), c: SCH, cl: 'Schedule' },
+  flanges: { p: P_FLANGE,  d: dn(15, 600), c: [...ASME, 'PN 10', 'PN 16'] },
+  grooved: { ...RANHURADO, p: P_RANH }, ranhurado: { ...RANHURADO, p: P_RANH },
   'uniao-dresser': { d: dn(15, 300), c: ['PN 10', 'PN 16'] }, 'abracadeiras-reparo': { d: dn(15, 600), c: ['PN 10', 'PN 16'] },
-  'colar-tomada': { d: soDn(50, 75, 100, 150, 200, 250, 300), c: ['Saída 1/2"', 'Saída 3/4"', 'Saída 1"', 'Saída 2"'], dl: 'Diâmetro da rede', cl: 'Saída' },
-  'adaptadores-caixa-dagua': { d: ['20 mm x 1/2"', '25 mm x 3/4"', '32 mm x 1"', '40 mm x 1.1/4"', '50 mm x 1.1/2"', '60 mm x 2"', '75 mm x 2.1/2"', '85 mm x 3"', '110 mm x 4"'] },
+  'colar-tomada': { p: ['PVC com travas', 'Ferro fundido com cinta inox', 'PEAD (eletrofusão ou parafusos)'], pl: 'Tipo',  d: soDn(50, 75, 100, 150, 200, 250, 300), c: ['Saída 1/2"', 'Saída 3/4"', 'Saída 1"', 'Saída 2"'], dl: 'Diâmetro da rede', cl: 'Saída' },
+  'adaptadores-caixa-dagua': { p: ['Soldável com flange e anel', 'Soldável com flanges livres', 'Roscável com flanges'], pl: 'Tipo',  d: ['20 mm x 1/2"', '25 mm x 3/4"', '32 mm x 1"', '40 mm x 1.1/4"', '50 mm x 1.1/2"', '60 mm x 2"', '75 mm x 2.1/2"', '85 mm x 3"', '110 mm x 4"'] },
   coletores: { d: ['2 saídas', '3 saídas', '4 saídas', '5 saídas', '6 saídas', '8 saídas', '10 saídas', '12 saídas'], dl: 'Número de saídas', c: ['Entrada 3/4"', 'Entrada 1"', 'Entrada 1.1/4"'], cl: 'Entrada' },
   'juntas-expansao': FLANGEADA, 'juntas-expansao-tipos': FLANGEADA,
   // válvulas
