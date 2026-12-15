@@ -137,7 +137,8 @@
   aviso.addEventListener('click', e => { if (e.target.closest('button')) { aviso.hidden = true; abre(); } });
 
   // ---------- caixas "Cotar este item" das fichas ----------
-  document.querySelectorAll('form.cotbox').forEach(f => {
+  function liga(f) {
+    if (f.dataset.ligada) return; f.dataset.ligada = '1';
     const item = f.dataset.item, ja = f.querySelector('.cotbox__ja');
     const mostraJa = () => { if (!ja) return; const l = lista.filter(x => x.item === item); ja.hidden = !l.length; ja.innerHTML = l.length ? `✓ Já na sua lista: ${l.map(x => `<b>${esc([x.peca, x.diam, x.ext, x.classe, x.qtd && x.qtd + ' ' + x.un].filter(Boolean).join(' — '))}</b>`).join(', ')}` : ''; };
     // listas de medida e classe: "Outra (escrever)" mostra o campo livre ao lado
@@ -163,7 +164,9 @@
       location.href = '/cotar?de=' + encodeURIComponent('Ficha: ' + item);
     });
     addEventListener('cotacao:mudou', mostraJa); mostraJa();
-  });
+  }
+  document.querySelectorAll('form.cotbox').forEach(liga);
+  API.liga = liga;   // ficha aberta por cima do catálogo (script.js) põe a caixa depois de montar
 
   // ---------- contador ----------
   function atualiza() {

@@ -2310,6 +2310,11 @@ a.gl:hover { color: var(--teal-d); }
 .sheet--page .sheet__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .sheet__print { flex: none; font: inherit; font-size: .82rem; font-weight: 700; padding: .5em 1em; border-radius: 999px; border: 1.5px solid var(--teal); background: none; color: var(--teal-d); cursor: pointer; }
 .sheet__print:hover { background: var(--teal); color: #fff; }
+/* X da página própria da ficha: fica no canto ao rolar, como na ficha aberta por cima do catálogo */
+.sheet__fechar { position: fixed; top: 112px; right: 18px; z-index: 30; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; border: 1.5px solid var(--box-line); background: #fff; color: var(--muted); font-size: 1.5rem; line-height: 1; text-decoration: none; box-shadow: 0 4px 14px -4px rgba(6, 21, 39, .35); }
+.sheet__fechar:hover { color: var(--ink); border-color: var(--teal); }
+@media (max-width: 720px) { .sheet__fechar { top: 80px; right: 12px; } }
+@media print { .sheet__fechar { display: none !important; } }
 @media print {
   body:has(.sheet--page):not(.gp-printing):not(.gp-printing-ens) { background: #fff !important; }
   body:has(.sheet--page) .pg-top, body:has(.sheet--page) .pg-foot, body:has(.sheet--page) .crumbs, body:has(.sheet--page) #fab,

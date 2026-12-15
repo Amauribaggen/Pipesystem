@@ -75,3 +75,9 @@
 
 // Botão "Imprimir ficha" das páginas de ficha (a folha limpa sai das regras de impressão de .sheet--page)
 document.addEventListener('click', e => { if (e.target.closest('[data-imprimir]')) print(); });
+// X da página própria da ficha: volta para onde o visitante estava no site; se chegou direto (Google, link), vai ao catálogo
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-fechar]'); if (!a) return;
+  let deSite = false; try { deSite = new URL(document.referrer).host === location.host; } catch (err) { /* sem referência */ }
+  if (deSite && history.length > 1) { e.preventDefault(); history.back(); }
+});

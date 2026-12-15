@@ -452,6 +452,7 @@ export function radarPrivadoHTML(url, cfg, imp) {
 
 // ---------- geração ----------
 export function generate(D, outDir) {
+  const COTBOXES = {};   // caixas "Cotar este item" por ficha: as páginas próprias trazem a sua; a ficha aberta por cima do catálogo busca em /cotbox.json
   const pages = [];
   const { linkNorms, normTags } = D;
   const productById = Object.fromEntries(D.PRODUCTS.map(p => [p.id, p]));
@@ -516,14 +517,14 @@ export function generate(D, outDir) {
         <svg viewBox="0 0 200 120" role="img" aria-label="Ilustração: ${esc(m.name)}">${D.MATERIAL_ART[m.art](m.tone, m.tone2)}</svg>
         <figcaption>Ilustração representativa</figcaption>
       </figure>`;
-    const body = `      <div class="sheet__head"><div><p class="eyebrow">Catálogo · ${esc(m.cat)}</p><h1 id="sheetTitle" class="page__title"${m.novo ? ' data-novo' : ''}>${esc(m.name)}</h1></div><button type="button" class="sheet__print" data-imprimir>Imprimir ficha</button></div>
+    const body = `      <div class="sheet__head"><div><p class="eyebrow">Catálogo · ${esc(m.cat)}</p><h1 id="sheetTitle" class="page__title"${m.novo ? ' data-novo' : ''}>${esc(m.name)}</h1></div><button type="button" class="sheet__print" data-imprimir>Imprimir ficha</button><a class="sheet__fechar" href="/materiais?cat=${encodeURIComponent(m.cat)}" data-fechar aria-label="Fechar ficha" title="Fechar ficha">×</a></div>
       ${D.revisaoHTML(m)}
       ${fig}${COMO[m.id] ? `<figure class="matfig matfig--anim"><figcaption class="matfig__tit">${esc(COMO[m.id].t)}</figcaption>${COMO[m.id].svg}</figure>` : ''}${(D.MATERIAL_EXTRA[m.id] || []).map(f => `<figure class="matfig matfig--foto matfig--zoom" tabindex="0" role="button" aria-label="Ampliar imagem: ${esc(plain(f.legenda))}" data-legenda="${esc(plain(f.legenda))}">
         <img src="${esc(rel(f.src))}" alt="${esc(f.alt)}"${dims(f.src)} class="inteira" loading="lazy" decoding="async">
         <figcaption>${f.legenda} · ${f.autor ? `Foto: <a href="${esc(f.fonte)}" target="_blank" rel="noopener noreferrer" class="notranslate" translate="no">${esc(f.autor)}</a> (imagem de divulgação do fabricante)` : D.IA_CREDITO}</figcaption>
       </figure>`).join('')}
       <p class="sheet__desc page__lead">${linkNorms(m.desc)}</p>
-      ${cotBox(m, m.id.replace(/^mat-/, ''))}
+      ${(COTBOXES[m.id.replace(/^mat-/, '')] = cotBox(m, m.id.replace(/^mat-/, '')))}
       ${p ? tabelasHTML(p.tabelas, linkNorms) : ''}
       <h2 class="page__h">Dados técnicos</h2>
       <table class="specs"><tbody>${m.specs.map(([k, v]) => `<tr><th scope="row">${k}</th><td>${linkNorms(v)}</td></tr>`).join('')}</tbody></table>
@@ -1044,6 +1045,7 @@ ${extraGlossario(GLOSSARIO_EXTRA[x.id])}
       crumbs: [{ name: 'Início', url: '/' }, { name: p.h1, url: p.url }] }) });
   }
 
+  writeFileSync(join(outDir, 'cotbox.json'), JSON.stringify(COTBOXES));
   for (const p of pages) {
     const file = join(outDir, p.url.replace(/^\//, '') + '.html');
     mkdirSync(join(file, '..'), { recursive: true });

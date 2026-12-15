@@ -328,6 +328,8 @@ function openProduct(id) {
   const s = systemById[id], m = materialById[id];
   if (s || m) {
     s ? renderSystem(s) : renderMaterial(m);
+    sheetBody.dataset.ficha = m ? m.id : '';
+    if (m) poeCotbox(m);
     sheet.classList.toggle('sheet--wide', !!(m && ((productById[m.rel] && productById[m.rel].tabelas) || m.tabelas)));
     if (!sheet.open) sheet.showModal();
     setSheetTitle(id);
@@ -337,6 +339,17 @@ function openProduct(id) {
     return;
   }
   if (productById[id]) openProduct(materialOf(id));   // links antigos de produto (/produtos/...)
+}
+// Caixa "Cotar este item" na ficha aberta por cima do catálogo: a mesma das páginas próprias, gerada no build em /cotbox.json
+let cotboxes;
+function poeCotbox(m) {
+  const slug = m.id.replace(/^mat-/, '');
+  (cotboxes ||= fetch('/cotbox.json').then(r => r.ok ? r.json() : {}).catch(() => { cotboxes = null; return {}; })).then(map => {
+    const html = map[slug], desc = sheetBody.querySelector('.sheet__desc');
+    if (!html || !desc || !sheet.open || sheetBody.dataset.ficha !== m.id || sheetBody.querySelector('form.cotbox')) return;
+    desc.insertAdjacentHTML('afterend', html);
+    window.CotacaoLista?.liga?.(sheetBody.querySelector('form.cotbox'));
+  });
 }
 // Título da aba do navegador acompanha a ficha aberta (volta ao original ao fechar)
 const BASE_TITLE = document.title;
