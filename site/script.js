@@ -152,6 +152,7 @@ function searchCatalog(q) {
   searchEl.value = q;
   renderCatalog();
 }
+document.querySelectorAll('[data-catlink]').forEach(a => a.addEventListener('click', e => { if (!catEl) return; e.preventDefault(); filtraCategoria(a.dataset.catlink); }));   // nomes no texto do catálogo levam direto à categoria
 document.querySelectorAll('[data-q]').forEach(a => a.addEventListener('click', e => { if (!catEl) e.preventDefault(); searchCatalog(a.dataset.q); }));
 { const b = new URLSearchParams(location.search).get('busca'); if (b && catEl) searchCatalog(b); }
 { const c = new URLSearchParams(location.search).get('cat'); if (c && catEl && CATALOG.some(m => m.cat === c)) filtraCategoria(c); }
