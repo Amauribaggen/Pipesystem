@@ -39,6 +39,14 @@ h2{font-size:clamp(26px,3vw,34px);line-height:1.1;margin:0 0 8px}
 .fichas label{display:flex;gap:9px;align-items:flex-start;font-size:14px;padding:6px 0;cursor:pointer}
 .fichas input{width:18px;height:18px;margin:1px 0 0;accent-color:var(--green)}
 .fichas label.inc{color:var(--mut)}.fichas label.inc em{font-style:normal;font-size:12px;display:block}
+.dica{display:flex;gap:16px;align-items:center;background:#fff6e6;color:#5a3500;border:2px solid #f2a33a;border-radius:14px;padding:14px 18px;margin:0 0 18px;box-shadow:0 10px 30px -18px rgba(242,163,58,.9)}
+.dica b{display:block;font-size:18px;color:#3d2400}.dica span{font-size:15px}
+.dica__seta{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#f2a33a;color:#fff;animation:pulo 1.1s ease-in-out infinite}
+@keyframes pulo{0%,100%{transform:translateY(-4px)}50%{transform:translateY(6px)}}
+.dica.feito{background:#e9f8ef;border-color:var(--green);color:#14532d;box-shadow:none}.dica.feito b{color:#14532d}.dica.feito .dica__seta{background:var(--green);animation:none}
+#itens .item:not(.breve){transition:border-color .2s,box-shadow .2s}
+.vazio #itens .item:not(.breve):not(:has(input:checked)){border-color:#f2a33a;border-style:dashed}
+.total button:disabled{opacity:.45;cursor:not-allowed}
 .breve{border-style:dashed;cursor:default}.breve .preco{color:var(--mut);font-size:14px;font-weight:600}
 .total{position:sticky;top:16px;background:var(--deep);color:#fff;border-radius:14px;padding:22px}
 .total h3{margin:0 0 12px;font-size:18px}
@@ -87,6 +95,7 @@ footer b{color:var(--ink)}
   <div class="w">
     <h2>Monte o seu patrocínio</h2>
     <p class="lead">Cada espaço é exclusivo de uma empresa e fica no ar enquanto a mensalidade estiver paga. Todo banner leva o rótulo "Patrocinado" e link para o catálogo on-line da IPC.</p>
+    <div class="dica" id="dica" role="note"><span class="dica__seta" aria-hidden="true"><svg viewBox="0 0 40 48" width="34" height="40"><path d="M20 2v36M6 26l14 16 14-16" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>Comece aqui: clique nos espaços que interessam à IPC</b><span>Cada item marcado entra na soma, e o investimento mensal aparece na hora no quadro &quot;Investimento escolhido&quot;.</span></div></div>
     <div class="calc">
       <div id="itens"></div>
       <aside class="total" aria-live="polite">
@@ -153,11 +162,11 @@ const FICHAS = [
   ['filtros', 'Filtros', 'ace']
 ];
 const ITENS = [
-  { id: 'cat', nome: 'Patrocinador do catálogo de materiais', txt: 'Banner 728 × 90 logo abaixo da busca do catálogo, a página de entrada de quem procura material.', v: 2000, on: true },
-  { id: 'con', nome: 'Patrocinador da categoria Conexões', txt: 'Banner 300 × 100 em todas as fichas de conexões, antes da lista de fabricantes.', v: 1200, on: true },
-  { id: 'val', nome: 'Patrocinador da categoria Válvulas', txt: 'Banner 300 × 100 em todas as fichas de válvulas, antes da lista de fabricantes.', v: 1200, on: true },
+  { id: 'cat', nome: 'Patrocinador do catálogo de materiais', txt: 'Banner 728 × 90 logo abaixo da busca do catálogo, a página de entrada de quem procura material.', v: 2000 },
+  { id: 'con', nome: 'Patrocinador da categoria Conexões', txt: 'Banner 300 × 100 em todas as fichas de conexões, antes da lista de fabricantes.', v: 1200 },
+  { id: 'val', nome: 'Patrocinador da categoria Válvulas', txt: 'Banner 300 × 100 em todas as fichas de válvulas, antes da lista de fabricantes.', v: 1200 },
   { id: 'fic', nome: 'Fichas avulsas', txt: 'Banner 300 × 100 só nas fichas escolhidas. Fichas de uma categoria já patrocinada estão incluídas nela.', v: 800, cada: true },
-  { id: 'con2', nome: 'Consultoria técnica e de conteúdo', txt: 'Revisão de catálogos e fichas técnicas, conteúdo para especificadores (guias, comparativos e normas) e apoio em cotações e licitações.', v: 4000, on: true },
+  { id: 'con2', nome: 'Consultoria técnica e de conteúdo', txt: 'Revisão de catálogos e fichas técnicas, conteúdo para especificadores (guias, comparativos e normas) e apoio em cotações e licitações.', v: 4000 },
   { id: 'guia', nome: 'Guia de fornecedores', txt: 'Página própria da IPC no guia de fornecedores do PipeSystem, por categoria de produto e estado.', breve: true }
 ];
 const brl = n => 'R$ ' + n.toLocaleString('pt-BR');
@@ -188,7 +197,12 @@ function calc() {
   if (fich.length) { const v = fich.length * 800; sel.push([`Fichas avulsas (${fich.length})`, v]); tot += v; }
   $('linhas').innerHTML = sel.map(([n, v]) => `<li><span>${n}</span><span>${brl(v)}</span></li>`).join('');
   $('tot').innerHTML = `${brl(tot)} <small>/mês</small>`;
-  $('ano').textContent = tot ? `${brl(tot * 12)} em 12 meses` : 'Marque ao menos um item.';
+  const vazio = !tot, d = $('dica');
+  document.body.classList.toggle('vazio', vazio);
+  d.classList.toggle('feito', !vazio);
+  d.querySelector('b').textContent = vazio ? 'Comece aqui: clique nos espaços que interessam à IPC' : 'Isso! Continue marcando ou desmarcando: o total se ajusta sozinho';
+  $('zap').disabled = $('copiar').disabled = vazio;
+  $('ano').textContent = tot ? `${brl(tot * 12)} em 12 meses` : 'Clique nos itens para montar o investimento.';
   calc.txt = `Seleção da IPC Brasil — proposta PipeSystem\n` + sel.map(([n, v]) => `- ${n}: ${brl(v)}/mês`).join('\n') + (fich.length ? `\nFichas avulsas: ${fich.join('; ')}` : '') + `\nTotal: ${brl(tot)}/mês (${brl(tot * 12)} em 12 meses)`;
 }
 document.addEventListener('change', calc);
