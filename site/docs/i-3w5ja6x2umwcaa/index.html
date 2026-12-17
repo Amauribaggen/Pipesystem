@@ -46,6 +46,8 @@ h2{font-size:clamp(26px,3vw,34px);line-height:1.1;margin:0 0 8px}
 .dica.feito{background:#e9f8ef;border-color:var(--green);color:#14532d;box-shadow:none}.dica.feito b{color:#14532d}.dica.feito .dica__seta{background:var(--green);animation:none}
 #itens .item:not(.breve){transition:border-color .2s,box-shadow .2s}
 .vazio #itens .item:not(.breve):not(:has(input:checked)){border-color:#f2a33a;border-style:dashed}
+.desc{list-style:none;margin:-6px 0 12px;padding:0;font-size:14px}.desc li{display:flex;justify-content:space-between;gap:10px;padding:4px 0;color:#c9d2de}.desc li.d{color:#7ee2a0;font-weight:700}.desc:empty{display:none}
+.regua{margin:16px 0 0;font-size:13px;color:#c9d2de}.barra{display:block;height:8px;border-radius:99px;background:#223146;margin-top:6px;overflow:hidden}.barra i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f6ea26,var(--green));transition:width .3s}
 .total button:disabled{opacity:.45;cursor:not-allowed}
 .breve{border-style:dashed;cursor:default}.breve .preco{color:var(--mut);font-size:14px;font-weight:600}
 .total{position:sticky;top:16px;background:var(--deep);color:#fff;border-radius:14px;padding:22px}
@@ -101,11 +103,13 @@ footer b{color:var(--ink)}
       <aside class="total" aria-live="polite">
         <h3>Investimento escolhido</h3>
         <ul class="linhas" id="linhas"></ul>
+        <ul class="desc" id="desc"></ul>
         <div class="tot" id="tot">R$ 0 <small>/mês</small></div>
         <p class="ano" id="ano"></p>
         <button type="button" id="zap">Enviar a seleção pelo WhatsApp</button>
         <button type="button" id="copiar" style="background:transparent;border:1px solid #3d4f66;margin-top:8px">Copiar minha seleção</button>
         <p class="ok" id="ok"></p>
+        <p class="regua"><span id="regua-txt">Desconto progressivo nos 3 primeiros meses: quanto mais espaços, maior o desconto, até 30%.</span><span class="barra"><i id="barra"></i></span></p>
         <p class="nota">Valores mensais, com mensalidade antecipada. Prazos e condições a combinar.</p>
       </aside>
     </div>
@@ -196,14 +200,20 @@ function calc() {
   }
   if (fich.length) { const v = fich.length * 800; sel.push([`Fichas avulsas (${fich.length})`, v]); tot += v; }
   $('linhas').innerHTML = sel.map(([n, v]) => `<li><span>${n}</span><span>${brl(v)}</span></li>`).join('');
-  $('tot').innerHTML = `${brl(tot)} <small>/mês</small>`;
+  // Desconto progressivo: 0% até R$ 800; cresce em linha reta até 30% quando tudo está marcado (R$ 9.200); nunca passa de 30%
+  const sub = tot, pct = Math.min(30, Math.max(0, (sub - 800) / (9200 - 800) * 30)), desc = Math.round(sub * pct / 100);
+  tot = sub - desc;
+  $('desc').innerHTML = desc ? `<li><span>Subtotal</span><span>${brl(sub)}</span></li><li class="d"><span>Desconto nos 3 primeiros meses (${pct.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%)</span><span>− ${brl(desc)}</span></li>` : '';
+  $('barra').style.width = (pct / 30 * 100) + '%';
+  $('regua-txt').textContent = !sub ? 'Desconto progressivo nos 3 primeiros meses: quanto mais espaços, maior o desconto, até 30%.' : pct >= 30 ? 'Desconto máximo alcançado: 30% nos 3 primeiros meses.' : `Desconto atual: ${pct.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%. Marque mais espaços para chegar a 30%.`;
+  $('tot').innerHTML = desc ? `${brl(tot)} <small>/mês nos 3 primeiros meses</small>` : `${brl(tot)} <small>/mês</small>`;
   const vazio = !tot, d = $('dica');
   document.body.classList.toggle('vazio', vazio);
   d.classList.toggle('feito', !vazio);
   d.querySelector('b').textContent = vazio ? 'Comece aqui: clique nos espaços que interessam à IPC' : 'Isso! Continue marcando ou desmarcando: o total se ajusta sozinho';
   $('zap').disabled = $('copiar').disabled = vazio;
-  $('ano').textContent = tot ? `${brl(tot * 12)} em 12 meses` : 'Clique nos itens para montar o investimento.';
-  calc.txt = `Seleção da IPC Brasil — proposta PipeSystem\n` + sel.map(([n, v]) => `- ${n}: ${brl(v)}/mês`).join('\n') + (fich.length ? `\nFichas avulsas: ${fich.join('; ')}` : '') + `\nTotal: ${brl(tot)}/mês (${brl(tot * 12)} em 12 meses)`;
+  $('ano').textContent = desc ? `A partir do 4º mês: ${brl(sub)}/mês · ${brl(tot * 3 + sub * 9)} em 12 meses` : tot ? `${brl(tot * 12)} em 12 meses` : 'Clique nos itens para montar o investimento.';
+  calc.txt = `Seleção da IPC Brasil — proposta PipeSystem\n` + sel.map(([n, v]) => `- ${n}: ${brl(v)}/mês`).join('\n') + (fich.length ? `\nFichas avulsas: ${fich.join('; ')}` : '') + (desc ? `\nSubtotal: ${brl(sub)}/mês\nDesconto nos 3 primeiros meses (${pct.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%): -${brl(desc)}\nTotal nos 3 primeiros meses: ${brl(tot)}/mês\nA partir do 4º mês: ${brl(sub)}/mês\nEm 12 meses: ${brl(tot * 3 + sub * 9)}` : `\nTotal: ${brl(tot)}/mês (${brl(tot * 12)} em 12 meses)`);
 }
 document.addEventListener('change', calc);
 $('zap').addEventListener('click', () => { location.href = 'https://wa.me/5547988027372?text=' + encodeURIComponent(calc.txt); });
