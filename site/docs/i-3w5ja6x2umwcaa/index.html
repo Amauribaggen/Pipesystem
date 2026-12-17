@@ -107,8 +107,6 @@ footer b{color:var(--ink)}
         <div class="tot" id="tot">R$ 0 <small>/mês</small></div>
         <p class="ano" id="ano"></p>
         <button type="button" id="zap">Enviar a seleção pelo WhatsApp</button>
-        <button type="button" id="copiar" style="background:transparent;border:1px solid #3d4f66;margin-top:8px">Copiar minha seleção</button>
-        <p class="ok" id="ok"></p>
         <p class="regua"><span id="regua-txt">Desconto progressivo nos 3 primeiros meses: quanto mais espaços, maior o desconto, até 30%.</span><span class="barra"><i id="barra"></i></span></p>
         <p class="nota">Valores mensais, com mensalidade antecipada. Prazos e condições a combinar.</p>
       </aside>
@@ -211,16 +209,12 @@ function calc() {
   document.body.classList.toggle('vazio', vazio);
   d.classList.toggle('feito', !vazio);
   d.querySelector('b').textContent = vazio ? 'Comece aqui: clique nos espaços que interessam à IPC' : 'Isso! Continue marcando ou desmarcando: o total se ajusta sozinho';
-  $('zap').disabled = $('copiar').disabled = vazio;
+  $('zap').disabled = vazio;
   $('ano').textContent = desc ? `A partir do 4º mês: ${brl(sub)}/mês · ${brl(tot * 3 + sub * 9)} em 12 meses` : tot ? `${brl(tot * 12)} em 12 meses` : 'Clique nos itens para montar o investimento.';
   calc.txt = `Seleção da IPC Brasil — proposta PipeSystem\n` + sel.map(([n, v]) => `- ${n}: ${brl(v)}/mês`).join('\n') + (fich.length ? `\nFichas avulsas: ${fich.join('; ')}` : '') + (desc ? `\nSubtotal: ${brl(sub)}/mês\nDesconto nos 3 primeiros meses (${pct.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%): -${brl(desc)}\nTotal nos 3 primeiros meses: ${brl(tot)}/mês\nA partir do 4º mês: ${brl(sub)}/mês\nEm 12 meses: ${brl(tot * 3 + sub * 9)}` : `\nTotal: ${brl(tot)}/mês (${brl(tot * 12)} em 12 meses)`);
 }
 document.addEventListener('change', calc);
 $('zap').addEventListener('click', () => { location.href = 'https://wa.me/5547988027372?text=' + encodeURIComponent(calc.txt); });
-$('copiar').addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText(calc.txt); $('ok').textContent = 'Seleção copiada. Cole no e-mail ou no WhatsApp para o PipeSystem.'; }
-  catch { $('ok').textContent = 'Não foi possível copiar aqui. Envie um print desta caixa para o PipeSystem.'; }
-});
 calc();
 }
 </script>
