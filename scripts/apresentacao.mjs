@@ -222,7 +222,7 @@ ul.check li::before { content: ""; position: absolute; left: 0; top: 1.5mm; widt
 
 <section class="pg">
   ${topo('O que é o portal', 'Tudo o que o profissional de hidráulica procura, sem precisar garimpar a internet',
-    'O PipeSystem reúne, num só endereço, o catálogo técnico de produtos, as normas, os cálculos de dimensionamento, os guias de instalação, os dados do mercado de tubulações e os serviços de consultoria, pesquisa de mercado e intermediação de negócios. Nasceu em Joinville (SC) para resolver um problema simples: quem buscava “hidráulica” na internet recebia milhares de respostas sem filtro.')}
+    'O PipeSystem reúne, num só endereço, o catálogo técnico de produtos, as normas, os cálculos de dimensionamento, os guias de instalação, os dados do mercado de tubulações e os serviços de consultoria, pesquisa de mercado e intermediação de negócios. Nasceu em Itajaí (SC) para resolver um problema simples: quem buscava “hidráulica” na internet recebia milhares de respostas sem filtro.')}
   <span class="eyebrow">Para quem</span>
   <div class="tags">
     <span>Projetistas e escritórios de projeto</span><span>Construtoras e incorporadoras</span><span>Instaladoras e empreiteiras</span><span>Engenheiros e arquitetos</span><span>Encanadores e técnicos</span><span>Indústria e manutenção</span><span>Petróleo, gás e química</span><span>Saneamento e irrigação</span><span>Hospitais, hotéis e condomínios</span><span>Compras e suprimentos</span><span>Órgãos públicos</span><span>Fabricantes, importadores e distribuidores</span><span>Revendas e representantes</span><span>Estudantes, professores e escolas</span>
