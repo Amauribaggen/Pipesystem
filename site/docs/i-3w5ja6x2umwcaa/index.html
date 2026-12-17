@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PipeSystem + IPC Brasil: proposta de parceria</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d141c);--ink:light-dark(#0b1220,#e8edf2);--mut:light-dark(#4b5563,#a7b2bf);--line:light-dark(#dfe5ea,#253241);--panel:light-dark(#f3f7fa,#141e29);--teal:light-dark(#0e7f8f,#3fc6d6);--green:#23a751;--deep:#0b1220}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+img{max-width:100%;height:auto;display:block}
+.w{max-width:1180px;margin:0 auto;padding:0 20px}
+header{background:var(--deep);color:#fff;padding:28px 0 0;position:relative}
+header::after{content:"";display:block;height:7px;margin-top:34px;background:linear-gradient(90deg,var(--green) 0 70%,#f6ea26 70% 85%,#1dabe3 85%)}
+.logos{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.logos .ps{height:74px;width:auto;border-radius:10px}.logos .ipc{background:#fff;border-radius:10px;padding:8px 12px}.logos .ipc img{height:56px;width:auto}
+.plus{font-size:28px;color:#6b7c93}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:34px;align-items:center;margin-top:26px}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;margin:0 0 14px;letter-spacing:-.5px}
+header p{color:#c9d2de;margin:0 0 10px;max-width:60ch}
+.hero figure{margin:0;background:#fff;border-radius:10px;padding:10px;box-shadow:0 20px 50px -20px rgba(0,0,0,.6)}
+.hero figure img{border-radius:6px}
+.hero figcaption{font-size:13px;color:#4b5563;padding:8px 4px 0}
+section{padding:44px 0;border-bottom:1px solid var(--line)}
+h2{font-size:clamp(26px,3vw,34px);line-height:1.1;margin:0 0 8px}
+.lead{color:var(--mut);margin:0 0 22px;max-width:70ch}
+.calc{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:26px;align-items:start}
+.item{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:6px 14px;align-items:start;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px;background:var(--bg);cursor:pointer}
+.item:has(input:checked){border-color:var(--green);box-shadow:inset 4px 0 0 var(--green)}
+.item input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--green);cursor:pointer}
+.item b{font-size:17px}.item small{display:block;color:var(--mut);font-size:14px;margin-top:2px}
+.preco{font-weight:800;font-size:18px;white-space:nowrap;text-align:right}.preco span{display:block;font-size:12px;font-weight:500;color:var(--mut)}
+.item.off{opacity:.55;cursor:default}
+.fichas{grid-column:2/4;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px 14px;margin-top:8px}
+.fichas label{display:flex;gap:9px;align-items:flex-start;font-size:14px;padding:6px 0;cursor:pointer}
+.fichas input{width:18px;height:18px;margin:1px 0 0;accent-color:var(--green)}
+.fichas label.inc{color:var(--mut)}.fichas label.inc em{font-style:normal;font-size:12px;display:block}
+.breve{border-style:dashed;cursor:default}.breve .preco{color:var(--mut);font-size:14px;font-weight:600}
+.total{position:sticky;top:16px;background:var(--deep);color:#fff;border-radius:14px;padding:22px}
+.total h3{margin:0 0 12px;font-size:18px}
+.linhas{list-style:none;margin:0 0 14px;padding:0;font-size:14px;color:#c9d2de}
+.linhas li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid #223146}
+.linhas li:empty{display:none}
+.tot{font-size:40px;font-weight:800;line-height:1;margin:6px 0 4px;color:#fff}
+.tot small{font-size:16px;font-weight:600;color:#a7b2bf}
+.ano{color:#c9d2de;font-size:14px;margin:0 0 16px}
+.total button{width:100%;min-height:46px;border:0;border-radius:999px;background:var(--green);color:#fff;font:700 16px Inter,sans-serif;cursor:pointer}
+.total button:focus-visible,.item input:focus-visible{outline:3px solid #1dabe3;outline-offset:2px}
+.ok{font-size:13px;color:#9be3b3;min-height:20px;margin:8px 0 0}
+.nota{font-size:13px;color:#a7b2bf;margin:12px 0 0}
+.telas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.telas figure{margin:0}.telas img{border:1px solid var(--line);border-radius:10px}
+.telas figcaption{font-size:14px;color:var(--mut);margin-top:8px}
+.num{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0 0 20px}
+.num div{background:var(--panel);border-radius:12px;padding:16px}.num b{display:block;font-size:34px;color:var(--teal);line-height:1.1}.num span{font-size:14px;color:var(--mut)}
+.lista{columns:2;gap:24px;padding:0;margin:0;list-style:none;font-size:15px}.lista li{break-inside:avoid;padding:6px 0;border-bottom:1px solid var(--line)}
+.passos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding:0;margin:0;list-style:none;counter-reset:p}
+.passos li{background:var(--panel);border-radius:12px;padding:16px;font-size:15px;counter-increment:p}
+.passos li::before{content:counter(p);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--green);color:#fff;font-weight:800;margin-bottom:8px}
+footer{padding:30px 0 40px;font-size:14px;color:var(--mut)}
+footer b{color:var(--ink)}
+@media(max-width:860px){.hero,.calc{grid-template-columns:minmax(0,1fr)}.telas{grid-template-columns:minmax(0,1fr)}.passos{grid-template-columns:repeat(2,minmax(0,1fr))}.lista{columns:1}.total{position:static}}
+@media(max-width:520px){.num{grid-template-columns:minmax(0,1fr)}.item{grid-template-columns:24px minmax(0,1fr)}.preco{grid-column:2;text-align:left}.fichas{grid-column:1/3}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="w">
+    <div class="logos"><img class="ps" src="logo-pipesystem-400.png" alt="PipeSystem"><span class="plus">+</span><span class="ipc"><img src="logo-ipc.png" alt="IPC Brasil"></span></div>
+    <div class="hero">
+      <div>
+        <h1>A IPC Brasil no primeiro lugar que o comprador vê</h1>
+        <p>Proposta de patrocínio no PipeSystem, o portal de hidráulica e condução de fluidos. Marque os espaços que interessam: o investimento mensal se ajusta na hora.</p>
+        <p>Duas empresas de Itajaí (SC), a poucos quilômetros uma da outra.</p>
+      </div>
+      <figure><img src="tela-catalogo.jpg" alt="Catálogo de materiais do PipeSystem com o banner da IPC Brasil logo abaixo da busca"><figcaption>Simulação: banner da IPC no topo do catálogo de materiais.</figcaption></figure>
+    </div>
+  </div>
+</header>
+
+<section id="investimento">
+  <div class="w">
+    <h2>Monte o seu patrocínio</h2>
+    <p class="lead">Cada espaço é exclusivo de uma empresa e fica no ar enquanto a mensalidade estiver paga. Todo banner leva o rótulo "Patrocinado" e link para o catálogo on-line da IPC.</p>
+    <div class="calc">
+      <div id="itens"></div>
+      <aside class="total" aria-live="polite">
+        <h3>Investimento escolhido</h3>
+        <ul class="linhas" id="linhas"></ul>
+        <div class="tot" id="tot">R$ 0 <small>/mês</small></div>
+        <p class="ano" id="ano"></p>
+        <button type="button" id="zap">Enviar a seleção pelo WhatsApp</button>
+        <button type="button" id="copiar" style="background:transparent;border:1px solid #3d4f66;margin-top:8px">Copiar minha seleção</button>
+        <p class="ok" id="ok"></p>
+        <p class="nota">Valores mensais, com mensalidade antecipada. Prazos e condições a combinar.</p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="w">
+    <h2>Como o banner aparece</h2>
+    <p class="lead">Telas reais do portal, com o banner aplicado só para esta proposta. Nada está no ar: a publicação depende da aprovação da IPC.</p>
+    <div class="telas">
+      <figure><img src="tela-galv.jpg" alt="Ficha de conexões galvanizadas com o banner da IPC antes da lista de fabricantes" loading="lazy"><figcaption>Conexões galvanizadas: o banner fica logo antes da lista de fabricantes, onde o comprador escolhe com quem falar.</figcaption></figure>
+      <figure><img src="tela-grooved.jpg" alt="Ficha de conexões ranhuradas com o banner da IPC" loading="lazy"><figcaption>Conexões e acoplamentos ranhurados (Grooved).</figcaption></figure>
+      <figure><img src="tela-valvulas-gas.jpg" alt="Ficha de válvulas de esfera para gás com o banner da IPC" loading="lazy"><figcaption>Válvulas de esfera para gás (EN 331).</figcaption></figure>
+      <figure><img src="banner-728x90.png" alt="Banner 728 por 90 da IPC Brasil" loading="lazy" style="background:#fff"><img src="banner-300x100.png" alt="Banner 300 por 100 da IPC Brasil" loading="lazy" style="max-width:300px;margin-top:14px;background:#fff"><figcaption>Os dois formatos: 728 × 90 (catálogo) e 300 × 100 (fichas). A arte final pode ser feita com o marketing da IPC.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="w">
+    <h2>A IPC/GIPP já está no portal, sem custo</h2>
+    <p class="lead">Nas fichas técnicas das linhas que a IPC vende, ela já aparece na lista de fabricantes e importadores, com link para o catálogo on-line. O patrocínio leva a marca para o topo.</p>
+    <div class="num"><div><b>15</b><span>fichas técnicas com a IPC/GIPP</span></div><div><b>172</b><span>fichas no catálogo do portal</span></div><div><b>7</b><span>linhas IPC cobertas</span></div></div>
+    <ul class="lista" id="lista"></ul>
+  </div>
+</section>
+
+<section>
+  <div class="w">
+    <h2>Próximos passos</h2>
+    <ol class="passos">
+      <li><b>Conversa inicial</b>, presencial em Itajaí ou on-line.</li>
+      <li><b>Escolha dos espaços</b> e da consultoria, nesta página.</li>
+      <li><b>Arte final</b> com o marketing da IPC, ou feita pelo PipeSystem.</li>
+      <li><b>Publicação</b> só depois da aprovação da IPC.</li>
+    </ol>
+  </div>
+</section>
+
+<footer>
+  <div class="w"><b>Amauri Baggenstoss · PipeSystem</b><br>info@pipesystem.com.br · WhatsApp (47) 98802-7372 · <a href="https://www.pipesystem.com.br">www.pipesystem.com.br</a> · Itajaí (SC)<br>Proposta reservada à IPC Brasil · dezembro de 2026</div>
+</footer>
+
+<script>
+{
+const FICHAS = [
+  ['galv', 'Conexões galvanizadas (ferro maleável)', 'con'], ['grooved', 'Conexões e acoplamentos ranhurados (Grooved)', 'con'],
+  ['uniao-dresser', 'Uniões Dresser e luvas de reparo', 'con'], ['juntas-expansao', 'Juntas de expansão e compensadores', 'con'],
+  ['juntas-expansao-tipos', 'Juntas de expansão flangeadas e roscadas', 'con'], ['valvulas-gas', 'Válvulas de esfera para gás (EN 331)', 'val'],
+  ['esfera-monobloco', 'Válvulas de esfera monobloco', 'val'], ['esfera-tripartida', 'Válvulas de esfera tripartidas', 'val'],
+  ['gaveta', 'Válvulas de gaveta', 'val'], ['globo', 'Válvulas globo', 'val'], ['borboleta', 'Válvulas borboleta', 'val'],
+  ['borboleta-wafer', 'Válvula borboleta wafer', 'val'], ['retencao', 'Válvulas de retenção', 'val'], ['redutora', 'Válvulas redutoras de pressão', 'val'],
+  ['filtros', 'Filtros', 'ace']
+];
+const ITENS = [
+  { id: 'cat', nome: 'Patrocinador do catálogo de materiais', txt: 'Banner 728 × 90 logo abaixo da busca do catálogo, a página de entrada de quem procura material.', v: 2000, on: true },
+  { id: 'con', nome: 'Patrocinador da categoria Conexões', txt: 'Banner 300 × 100 em todas as fichas de conexões, antes da lista de fabricantes.', v: 1200, on: true },
+  { id: 'val', nome: 'Patrocinador da categoria Válvulas', txt: 'Banner 300 × 100 em todas as fichas de válvulas, antes da lista de fabricantes.', v: 1200, on: true },
+  { id: 'fic', nome: 'Fichas avulsas', txt: 'Banner 300 × 100 só nas fichas escolhidas. Fichas de uma categoria já patrocinada estão incluídas nela.', v: 800, cada: true },
+  { id: 'con2', nome: 'Consultoria técnica e de conteúdo', txt: 'Revisão de catálogos e fichas técnicas, conteúdo para especificadores (guias, comparativos e normas) e apoio em cotações e licitações.', v: 4000, on: true },
+  { id: 'guia', nome: 'Guia de fornecedores', txt: 'Página própria da IPC no guia de fornecedores do PipeSystem, por categoria de produto e estado.', breve: true }
+];
+const brl = n => 'R$ ' + n.toLocaleString('pt-BR');
+const $ = id => document.getElementById(id);
+
+$('itens').innerHTML = ITENS.map(i => i.breve
+  ? `<div class="item breve"><span></span><div><b>${i.nome}</b><small>${i.txt}</small></div><div class="preco">Em breve</div></div>`
+  : i.cada
+  ? `<div class="item" style="cursor:default"><span></span><div><b>${i.nome}</b><small>${i.txt}</small></div><div class="preco">${brl(i.v)}<span>por ficha/mês</span></div><div class="fichas">${FICHAS.map(([s, n, c]) => `<label id="l-${s}"><input type="checkbox" id="f-${s}" data-c="${c}"><span>${n}<em></em></span></label>`).join('')}</div></div>`
+  : `<label class="item"><input type="checkbox" id="i-${i.id}" ${i.on ? 'checked' : ''}><div><b>${i.nome}</b><small>${i.txt}</small></div><div class="preco">${brl(i.v)}<span>por mês</span></div></label>`
+).join('');
+$('lista').innerHTML = FICHAS.map(f => `<li>${f[1]}</li>`).join('');
+
+function calc() {
+  const sel = [];
+  let tot = 0;
+  for (const i of ITENS) {
+    if (i.breve || i.cada) continue;
+    if ($('i-' + i.id).checked) { sel.push([i.nome, i.v]); tot += i.v; }
+  }
+  const fich = [];
+  for (const [s, n, c] of FICHAS) {
+    const cb = $('f-' + s), inc = (c === 'con' && $('i-con').checked) || (c === 'val' && $('i-val').checked);
+    cb.disabled = inc; if (inc) cb.checked = false; const l = $('l-' + s); l.classList.toggle('inc', inc);
+    l.querySelector('em').textContent = inc ? 'incluída no patrocínio da categoria' : '';
+    if (cb.checked && !inc) fich.push(n);
+  }
+  if (fich.length) { const v = fich.length * 800; sel.push([`Fichas avulsas (${fich.length})`, v]); tot += v; }
+  $('linhas').innerHTML = sel.map(([n, v]) => `<li><span>${n}</span><span>${brl(v)}</span></li>`).join('');
+  $('tot').innerHTML = `${brl(tot)} <small>/mês</small>`;
+  $('ano').textContent = tot ? `${brl(tot * 12)} em 12 meses` : 'Marque ao menos um item.';
+  calc.txt = `Seleção da IPC Brasil — proposta PipeSystem\n` + sel.map(([n, v]) => `- ${n}: ${brl(v)}/mês`).join('\n') + (fich.length ? `\nFichas avulsas: ${fich.join('; ')}` : '') + `\nTotal: ${brl(tot)}/mês (${brl(tot * 12)} em 12 meses)`;
+}
+document.addEventListener('change', calc);
+$('zap').addEventListener('click', () => { location.href = 'https://wa.me/5547988027372?text=' + encodeURIComponent(calc.txt); });
+$('copiar').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(calc.txt); $('ok').textContent = 'Seleção copiada. Cole no e-mail ou no WhatsApp para o PipeSystem.'; }
+  catch { $('ok').textContent = 'Não foi possível copiar aqui. Envie um print desta caixa para o PipeSystem.'; }
+});
+calc();
+}
+</script>
+</body>
+</html>
