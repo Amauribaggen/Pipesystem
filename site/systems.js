@@ -367,7 +367,7 @@ const SYSTEMS = [
     componentes: ['Chiller resfriado a água ou a ar', 'Bombas de água gelada (primárias e secundárias) e de condensação', 'Fan-coils e climatizadores', 'Torre de resfriamento', 'Vaso de expansão, reposição e purgadores de ar', 'Válvulas de balanceamento e de controle (2 ou 3 vias)', 'Isolamento térmico com barreira de vapor'],
     cuidados: ['Isolamento com barreira de vapor em toda a rede fria, para não condensar', 'Tratamento químico da água da torre contra incrustação, corrosão e Legionella', 'Balanceamento hidráulico dos circuitos', 'Juntas antivibração nas bombas e no chiller', 'Filtros e purga de ar nos pontos altos'],
     normas: ['NBR 16401', 'NBR 13971'],
-    produtos: ['mat-bombas', 'mat-borboleta', 'mat-ranhurado', 'mat-isolamento', 'mat-vasos-expansao', 'mat-juntas-expansao', 'mat-aco', 'mat-filtros'],
+    produtos: ['mat-bombas', 'mat-borboleta', 'mat-grooved', 'mat-isolamento', 'mat-vasos-expansao', 'mat-juntas-expansao', 'mat-aco', 'mat-filtros'],
     svg: `<rect class="b" x="14" y="92" width="70" height="44" rx="4"/><text x="49" y="118">Chiller</text>
       <rect class="b" x="18" y="18" width="62" height="34" rx="4"/><text x="49" y="39">Torre</text>
       <path class="p2" d="M60 52V92M38 92V52"/>

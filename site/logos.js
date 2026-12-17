@@ -384,11 +384,6 @@ const UL_FM = {
     'Tupy': ['UL/FM', 'linha TupyGrooved', 'https://www.tupy.com.br/conexoes/tupy-grooved/'],
     'Comercial Rimar': ['UL/FM', 'conexões ranhuradas (a marca não é informada)', 'https://rimar.com.br/conexoes-ranhuradas-ul-fm/'],
     'Victaulic': ['UL/FM', 'linha FireLock, conforme modelo e Schedule do tubo', 'https://assets.victaulic.com/assets/uploads/literature/PB-400.pdf'],
-    'Shurjoint': ['FM', 'acoplamentos e conexões (FM 1920)', 'https://shurjoint.com/products/vsh-shurjoint/'],
-  },
-  'mat-ranhurado': {
-    'Tupy': ['UL/FM', 'linha TupyGrooved', 'https://www.tupy.com.br/conexoes/tupy-grooved/'],
-    'Victaulic': ['UL/FM', 'linha FireLock, conforme modelo e Schedule do tubo', 'https://assets.victaulic.com/assets/uploads/literature/PB-400.pdf'],
     'ASC Engineered Solutions (Gruvlok)': ['UL/FM', 'acoplamentos Fig. 7400 e FP7074SLT', 'https://news.thomasnet.com/fullstory/new-fp7074slt-and-se5-slt-couplings-are-ul-ulc-listed-and-fm-approved-40035047'],
     'Shurjoint': ['FM', 'acoplamentos e conexões (FM 1920)', 'https://shurjoint.com/products/vsh-shurjoint/'],
   },
@@ -418,7 +413,6 @@ const UL_FM = {
 const CATALOGOS_FAB = {
   'mat-galv': { Tupy: [['Catálogo técnico', 'https://conexoes.tupy.com.br/pt/resources/catalogo-tecnico-completo-0a6bcd6b', 'PDF · 10 MB', 'Catálogo Técnico Completo das conexões Tupy']] },
   'mat-grooved': { Tupy: [['Catálogo Verde', 'https://conexoes.tupy.com.br/pt/resources/tupygrooved-verde-bd0d1e2c', 'PDF · 6,4 MB', 'Catálogo TupyGrooved Verde'], ['Catálogo Azul', 'https://conexoes.tupy.com.br/pt/resources/tupygrooved-azul-a35e21f1', 'PDF · 5 MB', 'Catálogo TupyGrooved Azul']] },
-  'mat-ranhurado': { Tupy: [['Catálogo Verde', 'https://conexoes.tupy.com.br/pt/resources/tupygrooved-verde-bd0d1e2c', 'PDF · 6,4 MB', 'Catálogo TupyGrooved Verde'], ['Catálogo Azul', 'https://conexoes.tupy.com.br/pt/resources/tupygrooved-azul-a35e21f1', 'PDF · 5 MB', 'Catálogo TupyGrooved Azul']] },
   'mat-esfera-monobloco': { Tupy: [['Catálogo técnico', 'https://conexoes.tupy.com.br/pt/resources/catalogo-valvulas-tvpp02-tvpph03-tvps01-17978d76', 'PDF · 2,1 MB', 'Catálogo das válvulas Tupy TVPP02, TVPPH03 e TVPS01']] },
 };
 // Selo de origem do fabricante na ficha: bandeira do país da sede (Nacional = Brasil). Importador (empresa brasileira

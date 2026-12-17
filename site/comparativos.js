@@ -239,7 +239,7 @@ const CMPS = [
 
   { id: 'incendio', tema: 'Rede de incêndio', titulo: 'Incêndio: aço ranhurado, aço roscado/soldado ou CPVC?',
     resumo: 'Aço é a regra em redes de hidrantes e sprinklers; o ranhurado acelera a montagem. O CPVC listado é aceito em sprinklers de risco leve e residencial, dentro das condições da listagem.',
-    opcoes: [['Aço com conexão ranhurada', 'ranhurado'], ['Aço roscado ou soldado', 'aco'], ['CPVC para sprinkler', 'cpvc']],
+    opcoes: [['Aço com conexão ranhurada', 'grooved'], ['Aço roscado ou soldado', 'aco'], ['CPVC para sprinkler', 'cpvc']],
     linhas: [
       ['Onde é aceito', ['Hidrantes e sprinklers {nbr10897}{nbr13714}', 'Hidrantes e sprinklers', 'Só sprinklers de risco leve e residencial, com produto listado {ul1821}']],
       ['Pressão / temperatura', ['Conforme schedule e acoplamento', 'Conforme schedule', '175 psi a 150 °F (≈ 12 bar a 65 °C) segundo literatura de fabricante {ftCpvc}']],
@@ -780,7 +780,7 @@ const CMPS = [
     intro: 'Incrustação é tudo o que gruda por dentro do tubo e rouba diâmetro: sais da água, ferrugem, bactérias, gordura, cristais da urina e areia. Cada instalação tem a sua: a água quente sofre com o calcário, a rede velha de ferro com a ferrugem, o esgoto de cozinha com a gordura. A corrosão galvânica é outro problema, mas costuma aparecer junto: dois metais diferentes em contato, com a água fazendo o papel de eletrólito, formam uma pilha, e o metal menos nobre se desgasta {galvSeries}. As duas primeiras tabelas comparam as incrustações mais comuns; a terceira, as formas de evitar a corrosão galvânica.',
     opcoes: [['Calcário (carbonato de cálcio)', 'caldeiras'], ['Ferrugem em tubérculos', 'galv'], ['Biofilme e Legionella', 'reservatorios'], ['Ferro e manganês', 'filtros'],
       ['Gordura (sabão de cálcio)', 'pvc-esgoto'], ['Incrustação de urina', 'pvc-esgoto'], ['Areia e sedimentos', 'filtros'], ['Sílica e sais (torres e caldeiras)', 'caldeiras'],
-      ['União ou luva dielétrica', 'cobre'], ['Regra do fluxo', 'galv'], ['Transição em bronze ou latão', 'latao'], ['Ânodo de sacrifício', 'caldeiras'], ['Isolar suportes e fixações', 'suportes']],
+      ['União ou luva dielétrica', 'cobre'], ['Regra do fluxo', 'galv'], ['Transição em bronze ou latão', 'latao-rosca'], ['Ânodo de sacrifício', 'caldeiras'], ['Isolar suportes e fixações', 'suportes']],
     tabelas: [
       { titulo: 'Incrustações na água potável e no aquecimento', cols: [0, 1, 2, 3], linhas: [
         ['O que é', ['Carbonato de cálcio e magnésio que a água dura deposita, mais ainda quando esquenta {ugaLsi}', 'Óxidos de ferro que crescem como calombos dentro do ferro e do aço que corroem {mcwaneTub}', 'Camada viscosa de bactérias e matéria orgânica grudada na parede; abriga a Legionella {legionella}', 'Ferro e manganês dissolvidos na água de poço, que oxidam e viram lodo marrom ou preto']],

@@ -56,7 +56,7 @@
 :root body .hero { background: radial-gradient(900px 420px at 85% 0%, #1a2a44 0%, transparent 65%), var(--ink); padding: var(--s5) 0 var(--s4); }
 :root body .hero__pipes { opacity: .28; }
 :root body .hero__content::before { display: none; }
-:root body .hero h1 { font-size: clamp(2.4rem, 6vw, 4.4rem); line-height: 1.02; text-shadow: none; }
+:root body .hero h1 { font-size: clamp(2rem, 4.2vw, 3.1rem); line-height: 1.08; text-shadow: none; }
 :root body .grad { background: linear-gradient(90deg, #8ff0f8 0%, #d9fbff 100%); -webkit-background-clip: text; background-clip: text; }
 :root body .lead { color: #b9c3d1; font-size: 1.15rem; line-height: 1.65; max-width: 600px; }
 :root body .search { min-height: 60px; border-radius: 12px; box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .8); }
@@ -164,7 +164,9 @@
 
 /* ---------- Abertura clara ---------- */
 :root body .hero { background: radial-gradient(1000px 460px at 90% -10%, #dff4f7 0%, rgba(223, 244, 247, 0) 60%), linear-gradient(180deg, #ffffff 0%, #f6f7f9 100%); color: var(--ink); }
-:root body .hero__pipes { opacity: .12; }
+:root body .hero__pipes { opacity: .5; height: 640px; bottom: auto; }   /* tubulação no tamanho da primeira tela, não esticada pela abertura inteira */
+:root body .hero__pipes g[stroke="#0a2440"] { stroke: #eaf7f9; }   /* interior claro: o tubo aparece no fundo branco */
+:root body .hero__pipes g[fill="#0b2a4a"] { fill: #cdeef3; }   /* luvas de emenda claras, no tom do tubo */
 :root body .hero h1 { color: var(--ink); }
 :root body .hero h1 .grad { background: linear-gradient(90deg, #0e7f8f 0%, #13a3b6 100%); -webkit-background-clip: text; background-clip: text; }   /* 4,9:1 a 3,4:1: título grande */
 :root body .lead { color: var(--graphite); }

@@ -27,6 +27,8 @@
     { "source": "/p/6p7jxgb6zkxt3yav", "destination": "/software", "permanent": true },
     { "source": "/p/6p7jxgb6zkxt3yav/:arquivo*", "destination": "/software/:arquivo*", "permanent": true },
     { "source": "/ferramentas", "destination": "/dimensionamento", "permanent": true },
+    { "source": "/materiais/latao", "destination": "/materiais/latao-rosca", "permanent": true },
+    { "source": "/materiais/ranhurado", "destination": "/materiais/grooved", "permanent": true },
     { "source": "/Utilidades/Calculadora/:arquivo*", "destination": "/dimensionamento", "permanent": true },
     { "source": "/Download/:arquivo*", "destination": "/bim-cad", "permanent": true },
     { "source": "/Artigos_", "destination": "/artigos", "permanent": true },

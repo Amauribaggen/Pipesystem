@@ -509,7 +509,7 @@ export function generate(D, outDir) {
     // a foto de divulgação do fabricante (fab) vale mais que as fotos genéricas do guia técnico
     const fotos = foto && foto.fab ? null : p && p.fotos && p.fotos.length ? p.fotos : m.fotos && m.fotos.length ? m.fotos : null;
     const importers = fabs.length > 0 && fabs.every(f => f[2] === 'M'); const misto = fabs.some(f => f[2] === 'M');
-    const mesmos = D.CATALOG.filter(x => x.cat === m.cat && x.id !== m.id);
+    const mesmos = D.CATALOG.filter(x => (x.cat === m.cat || (x.tambem || []).includes(m.cat)) && x.id !== m.id);
     const fig = fotos ? fotosHTML(fotos) : foto ? `<figure class="matfig matfig--foto matfig--zoom" tabindex="0" role="button" aria-label="Ampliar foto: ${esc(plain(foto.legenda))}" data-legenda="${esc(plain(foto.legenda))}">
         <img src="${esc(rel(foto.src))}" alt="${esc(foto.alt)}"${dims(foto.src)}${foto.inteira ? ' class="inteira"' : ''} decoding="async">
         <figcaption>${foto.legenda} · Foto: <a href="${esc(foto.fonte)}" target="_blank" rel="noopener noreferrer" class="notranslate" translate="no">${esc(foto.autor)}</a>${foto.fab ? ' (imagem de divulgação do fabricante)' : ` (<a href="${esc(foto.licUrl)}" target="_blank" rel="noopener noreferrer">${esc(foto.licenca)}</a>), via Wikimedia Commons`}</figcaption>

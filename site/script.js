@@ -116,10 +116,13 @@ function materialPhoto(m) {
   return ref;
 }
 
+// Ficha que aparece em mais de uma categoria: cat é a principal, tambem lista as outras
+const naCat = (m, c) => m.cat === c || (m.tambem || []).includes(c);
+
 function renderCatalog() {
   if (!catEl) return;   // catálogo só na página de Materiais
   const terms = queryTerms(searchEl.value);
-  const items = CATALOG.filter(m => (activeCat === 'Todos' || m.cat === activeCat) &&
+  const items = CATALOG.filter(m => (activeCat === 'Todos' || naCat(m, activeCat)) &&
     matchText([m.cat, m.name, m.apps, m.desc, ...m.normas, ...m.specs.flat(), ...(m.chaves || []), ...(MANUFACTURERS[m.id] || []).map(f => f[0])].join(' '), terms));
   catEl.innerHTML = items.map(m => {
     const f = materialPhoto(m);
@@ -127,7 +130,7 @@ function renderCatalog() {
       <figure class="item__art${f ? ' item__art--foto' : ''}" style="--m:${m.tone}">${f
         ? `<img src="${imgUrl(f.src)}" alt="${f.alt}"${imgDims(f.src)} loading="lazy"${f.inteira ? ' class="inteira"' : ''}>`
         : `<svg viewBox="0 0 200 120" aria-hidden="true">${MATERIAL_ART[m.art](m.tone, m.tone2)}</svg>`}</figure>
-      <small>${m.cat}</small><h3${m.novo ? ' data-novo' : ''}>${m.name}</h3><p>${m.apps}</p><em>Dados técnicos →</em>
+      <small>${activeCat !== 'Todos' && naCat(m, activeCat) ? activeCat : m.cat}</small><h3${m.novo ? ' data-novo' : ''}>${m.name}</h3><p>${m.apps}</p><em>Dados técnicos →</em>
     </a>`;
   }).join('');
   emptyEl.hidden = items.length > 0;
@@ -1732,7 +1735,7 @@ function ligaBuscaTopo(input) {
       group('Receber cotações', [{ href: '#assinaturas', label: 'Assinaturas para distribuidores' }, ...tag('#assinaturas .qplan', 'assinatura', 'assinaturas')], '#assinaturas'),
     sistemas: () => group('Áreas de aplicação', SYSTEMS.map(s => ({ href: '/sistemas/' + s.id.slice(4), label: s.name, attrs: ` data-sheet="${s.id}"${s.novo ? ' data-novo' : ''}` })), '#systems'),
     materiais: () => [...new Set(CATALOG.map(m => m.cat))].map(cat =>
-      group(cat, CATALOG.filter(m => m.cat === cat).map(m => ({ href: '/materiais/' + m.id.slice(4), label: m.name, attrs: ` data-sheet="${m.id}"` })), '#catalog', ` data-cat-filtro="${cat}"`)).join(''),
+      group(cat, CATALOG.filter(m => naCat(m, cat)).map(m => ({ href: '/materiais/' + m.id.slice(4), label: m.name, attrs: ` data-sheet="${m.id}"` })), '#catalog', ` data-cat-filtro="${cat}"`)).join(''),
     ferramentas: () => group('', [{ href: '#lmatTool', label: 'Dimensionamento Inteligente' }]) +
       group(`Calculadoras online (${CALCS.length})`, CALCS.map(([id, nome, , , , novo]) => ({ href: '#' + id, label: nome, attrs: novo ? ' data-novo' : '' })), '#calculadoras') +
       group('Na internet', [{ href: '#webtools', label: `Ferramentas on-line grátis (${WEB_TOOLS.length})`, attrs: WEB_TOOLS.some(t => t.novo) ? ' data-novo' : '' }], '#webtools'),
