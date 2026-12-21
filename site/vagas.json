@@ -1,7 +1,256 @@
 {
- "atualizado": "2026-12-07",
+ "atualizado": "2026-12-21",
  "validadePadrao": 30,
  "itens": [
+  {
+   "publicada": "2026-12-21",
+   "titulo": "Bombeiro Hidráulico (temporário) — hospital",
+   "empresa": "Rede hospitalar privada",
+   "local": "Rio de Janeiro/RJ (Campo Grande)",
+   "uf": "RJ",
+   "cidade": "Rio de Janeiro",
+   "contrato": "CLT temporário · R$ 2.447,09 · seg. a sex., 8h às 17h24",
+   "area": "predial",
+   "link": "https://riovagas.com.br/riovagas/bombeiro-hidraulico-temporario-hospital-r-2-44709-campo-grande/",
+   "obs": "Manutenção preventiva e corretiva em água fria e quente, esgoto e drenagem, bombas e reservatórios, testes de pressão e estanqueidade.",
+   "novo": true
+  },
+  {
+   "publicada": "2026-12-21",
+   "titulo": "Bombeiro Hidráulico — construção e manutenção",
+   "empresa": "Empresa de manutenção e reforma",
+   "local": "Rio de Janeiro/RJ (Centro)",
+   "uf": "RJ",
+   "cidade": "Rio de Janeiro",
+   "contrato": "CLT · enviar pretensão salarial · seg. a sex., 7h às 16h24",
+   "area": "predial",
+   "link": "https://riovagas.com.br/riovagas/bombeiro-hidraulico-construcao-e-manutencao-pretensao-salarial-centro/",
+   "obs": "Leitura de plantas, montagem de tubulações em PVC, PPR e cobre, instalação de bombas e registros, testes de estanqueidade e reparo de vazamentos.",
+   "novo": true
+  },
+  {
+   "publicada": "2026-12-21",
+   "titulo": "Encanador",
+   "empresa": "Construtora",
+   "local": "Rio de Janeiro/RJ (Ilha do Governador)",
+   "uf": "RJ",
+   "cidade": "Rio de Janeiro",
+   "contrato": "CLT · R$ 2.556,40 · seg. a sex., 7h às 17h",
+   "area": "predial",
+   "link": "https://riovagas.com.br/riovagas/encanador-construcao-r-2-55640-ilha-do-governador/",
+   "obs": "Traçado, pré-montagem e instalação de tubulações, testes de pressão e estanqueidade; 3 anos de experiência.",
+   "novo": true
+  },
+  {
+   "publicada": "2026-12-21",
+   "titulo": "Bombeiro Hidráulico (5 vagas) — unidade hospitalar",
+   "empresa": "Empresa de facilities e manutenção predial",
+   "local": "Rio de Janeiro/RJ (Saúde)",
+   "uf": "RJ",
+   "cidade": "Rio de Janeiro",
+   "contrato": "CLT · R$ 2.500,00 a R$ 2.800,00 · seg. a qui. 7h às 17h, sex. 7h às 16h",
+   "area": "predial",
+   "link": "https://riovagas.com.br/riovagas/bombeiro-hidraulico-outros-ate-r-2-80000-saude-5-vagas/",
+   "obs": "Manutenção hidráulica preventiva e corretiva em redes de água e esgoto, válvulas e louças; experiência comprovada, desejável manutenção hospitalar.",
+   "novo": true
+  },
+  {
+   "publicada": "2026-12-21",
+   "titulo": "Bombeiro Encanador (5 vagas) — redes de incêndio",
+   "empresa": "Canteiro de obras",
+   "local": "Rio de Janeiro/RJ (Barra da Tijuca)",
+   "uf": "RJ",
+   "cidade": "Rio de Janeiro",
+   "contrato": "CLT · R$ 1.755,22 · seg. a sex., 7h às 16h24",
+   "area": "incendio",
+   "link": "https://riovagas.com.br/riovagas/bombeiro-encanador-canteiro-de-obras-r-2-58366-barra-5-vagas-sem-experiencia/",
+   "obs": "Montagem de tubulações de combate a incêndio, rede de hidrantes e sprinklers, corte e rosqueamento; aceita sem experiência.",
+   "novo": true
+  },
+  {
+   "publicada": "2026-12-17",
+   "titulo": "Pessoa Operadora de ETA",
+   "empresa": "Rio+Saneamento",
+   "local": "Piraí/RJ",
+   "uf": "RJ",
+   "cidade": "Piraí",
+   "contrato": "CLT · escala",
+   "area": "saneamento",
+   "link": "https://www.vagas.com.br/vagas/v2847563/pessoa-operadora-de-eta",
+   "obs": "Dosagem de produtos químicos, boletins de operação, manobras hidráulicas e operação de conjuntos moto-bomba; ensino médio e noções de mecânica e hidráulica.",
+   "novo": true
+  },
+  {
+   "publicada": "2026-12-15",
+   "titulo": "Operador de ETA (3 vagas) — processo seletivo",
+   "empresa": "SAAE de São Lourenço",
+   "local": "São Lourenço/MG",
+   "uf": "MG",
+   "cidade": "São Lourenço",
+   "contrato": "Contrato temporário de até 12 meses · R$ 4.004,17 · 36h semanais em turnos de revezamento",
+   "area": "saneamento",
+   "link": "https://folha.qconcursos.com/n/saae-de-sao-lourenco-mg-abre-processo-seletivo-com-3-vagas",
+   "obs": "Nível médio; seleção por análise de documentos (tempo de serviço e formação); edital nº 001/2026 com cadastro de reserva.",
+   "novo": true,
+   "ate": "2026-12-28"
+  },
+  {
+   "publicada": "2026-12-15",
+   "titulo": "Desenhista — Projetos de Saneamento",
+   "empresa": "Confidencial",
+   "local": "Florianópolis/SC",
+   "uf": "SC",
+   "cidade": "Florianópolis",
+   "contrato": "CLT",
+   "area": "projeto",
+   "link": "https://www.vagas.com.br/vagas/v2847003/desenhista-projetos-de-saneamento",
+   "obs": "Desenhos e modelagem 3D de elevatórias, redes coletoras, recalques e emissários; AutoCAD, Civil 3D e BIM.",
+   "novo": true
+  },
+  {
+   "publicada": "2026-12-15",
+   "titulo": "Operador de Tratamento de Águas e Efluentes",
+   "empresa": "Veolia Water Tech",
+   "local": "Viamão/RS",
+   "uf": "RS",
+   "cidade": "Viamão",
+   "contrato": "CLT",
+   "area": "saneamento",
+   "link": "https://www.vagas.com.br/vagas/v2847223/operador-de-tratamento-de-aguas-e-efluentes",
+   "obs": "Operação das unidades de tratamento, dosagem de químicos e análises de monitoramento; técnico em Química ou Meio Ambiente, desejável ETE/ETA.",
+   "novo": true
+  },
+  {
+   "publicada": "2026-12-15",
+   "titulo": "Instrumentista Tubista (10 vagas)",
+   "empresa": "SGS",
+   "local": "Fortuna/MA",
+   "uf": "MA",
+   "cidade": "Fortuna",
+   "contrato": "CLT · obra de 30 a 90 dias com alojamento",
+   "area": "industrial",
+   "link": "https://www.vagas.com.br/vagas/v2847106/instrumentista-tubista",
+   "obs": "Dobra, corte e montagem de tubulações de inox e conexões de tomada de impulso em áreas industriais e laboratório.",
+   "novo": true
+  },
+  {
+   "publicada": "2026-12-15",
+   "titulo": "Caldeireiro",
+   "empresa": "Indústria (confidencial)",
+   "local": "Caçapava/SP",
+   "uf": "SP",
+   "cidade": "Caçapava",
+   "contrato": "Efetiva · R$ 3.000 a R$ 4.000 · seg. a sex.",
+   "area": "industrial",
+   "link": "https://www.empregasaojose.com.br/vagasempregos/cacapava/caldeireiro-82/",
+   "obs": "Traçagem e montagem de chapas, cilindros e tampos em aço carbono; desejável experiência com vasos de pressão e caldeiras.",
+   "novo": true
+  },
+  {
+   "publicada": "2026-12-14",
+   "titulo": "Bombeiro Hidráulico",
+   "empresa": "Construtora",
+   "local": "Rio de Janeiro/RJ (Magalhães Bastos)",
+   "uf": "RJ",
+   "cidade": "Rio de Janeiro",
+   "contrato": "CLT · R$ 2.477,26 · escala 12x36, 8h às 20h",
+   "area": "predial",
+   "link": "https://riovagas.com.br/riovagas/bombeiro-hidraulico-construtora-r-2-47726-magalhaes-bastos/",
+   "obs": "Manutenção em tubulações, caixas d'água, bombas e redes de água e esgoto entre unidades residenciais; ensino médio e CNH B.",
+   "novo": true
+  },
+  {
+   "publicada": "2026-12-14",
+   "titulo": "Bombeiro Hidráulico (2 vagas)",
+   "empresa": "Instituição religiosa",
+   "local": "Rio de Janeiro/RJ (Centro)",
+   "uf": "RJ",
+   "cidade": "Rio de Janeiro",
+   "contrato": "CLT · R$ 3.810,00 · seg. a sex., 9h às 18h",
+   "area": "predial",
+   "link": "https://riovagas.com.br/riovagas/bombeiro-hidraulico-instituicao-religiosa-r-3-81000-centro-do-rio-2-vagas/",
+   "obs": "Montagem de tubulações, cisternas e pressurizadores conforme projeto e normas ABNT, testes de pressão e estanqueidade; 5 anos de experiência.",
+   "novo": true
+  },
+  {
+   "publicada": "2026-12-14",
+   "titulo": "Projetista Júnior e Pleno (6 vagas) — combate a incêndio",
+   "empresa": "Empresa de sistemas de proteção contra incêndio",
+   "local": "Duque de Caxias/RJ (Vila São Luiz)",
+   "uf": "RJ",
+   "cidade": "Duque de Caxias",
+   "contrato": "CLT · enviar pretensão salarial · seg. a sex., 7h às 17h",
+   "area": "projeto",
+   "link": "https://riovagas.com.br/riovagas/projetista-junior-pleno-industria-pretensao-salarial-duque-de-caxias-6-vagas/",
+   "obs": "Projetos e dimensionamento de sistemas de combate a incêndio em AutoCAD, normas ABNT e ITs do CBMERJ, aprovação no Corpo de Bombeiros.",
+   "novo": true
+  },
+  {
+   "publicada": "2026-12-14",
+   "titulo": "Pessoa Operadora de ETA",
+   "empresa": "Rio+Saneamento",
+   "local": "Vassouras/RJ",
+   "uf": "RJ",
+   "cidade": "Vassouras",
+   "contrato": "CLT · escala",
+   "area": "saneamento",
+   "link": "https://www.vagas.com.br/vagas/v2846898/pessoa-operadora-de-eta",
+   "obs": "Dosagem de produtos químicos, boletins de operação, manobras hidráulicas e operação de conjuntos moto-bomba; ensino médio e noções de mecânica e hidráulica.",
+   "novo": true
+  },
+  {
+   "publicada": "2026-12-14",
+   "titulo": "Técnico em Sistemas de Alarme de Incêndio",
+   "empresa": "Confidencial",
+   "local": "Sumaré/SP",
+   "uf": "SP",
+   "cidade": "Sumaré",
+   "contrato": "Efetiva · R$ 3.800 · 40h semanais, seg. a sex.",
+   "area": "incendio",
+   "link": "https://empregarmc.com.br/vagasempregos/sumare/tecnico-em-sistemas-de-alarme-de-incendio-3/",
+   "obs": "Instalação, programação e manutenção de detecção e alarme (NBR 17240), laudos técnicos; técnico em Eletrotécnica ou Mecânica, viagens frequentes.",
+   "novo": true
+  },
+  {
+   "publicada": "2026-12-11",
+   "titulo": "Encanador",
+   "empresa": "Confidencial",
+   "local": "Santa Bárbara d'Oeste/SP",
+   "uf": "SP",
+   "cidade": "Santa Bárbara d'Oeste",
+   "contrato": "Efetiva · R$ 2.000 a R$ 3.500",
+   "area": "predial",
+   "link": "https://empregarmc.com.br/vagasempregos/santa-barbara-doeste-81/encanador-56/",
+   "obs": "Instalações hidráulicas e pneumáticas, manutenção de tubulações, válvulas e bombas, testes de pressão; ensino médio e 2 anos de experiência.",
+   "novo": true
+  },
+  {
+   "publicada": "2026-12-11",
+   "titulo": "Montador Hidráulico",
+   "empresa": "Confidencial",
+   "local": "Santa Bárbara d'Oeste/SP",
+   "uf": "SP",
+   "cidade": "Santa Bárbara d'Oeste",
+   "contrato": "Efetiva · R$ 2.000 a R$ 3.500",
+   "area": "industrial",
+   "link": "https://empregarmc.com.br/vagasempregos/santa-barbara-doeste-81/montador-hidraulico-4/",
+   "obs": "Montagem de sistemas hidráulicos e pneumáticos em máquinas, ajuste de válvulas, cilindros e bombas, testes de pressão e vazão; técnico em Mecânica ou Hidráulica.",
+   "novo": true
+  },
+  {
+   "publicada": "2026-12-11",
+   "titulo": "Caldeireiro",
+   "empresa": "Confidencial",
+   "local": "Campinas/SP",
+   "uf": "SP",
+   "cidade": "Campinas",
+   "contrato": "Efetiva · R$ 2.000 a R$ 3.500",
+   "area": "industrial",
+   "link": "https://empregarmc.com.br/vagasempregos/campinas/caldeireiro-134/",
+   "obs": "Traçagem, corte e calandragem, montagem de tanques e tubulações industriais e soldagem MIG, TIG e eletrodo; técnico em Mecânica ou Caldeiraria.",
+   "novo": true,
+   "ate": "2027-01-08"
+  },
   {
    "publicada": "2026-12-07",
    "titulo": "Bombeiro Hidráulico (5 vagas)",
@@ -12,8 +261,7 @@
    "contrato": "CLT · R$ 3.500,00 · 42h semanais, seg. a sex.",
    "area": "predial",
    "link": "https://riovagas.com.br/riovagas/bombeiro-hidraulico-construtora-r-3-50000-tijuca-5-vagas/",
-   "obs": "Água fria e quente, esgoto, pluviais e drenagem, leitura de projeto e testes de estanqueidade; 5 anos de experiência na construção civil.",
-   "novo": true
+   "obs": "Água fria e quente, esgoto, pluviais e drenagem, leitura de projeto e testes de estanqueidade; 5 anos de experiência na construção civil."
   },
   {
    "publicada": "2026-12-07",
@@ -25,8 +273,7 @@
    "contrato": "PJ/MEI · R$ 2.979,00 · seg. a sex., 9h às 18h, e sáb., 9h às 13h",
    "area": "predial",
    "link": "https://riovagas.com.br/riovagas/bombeiro-hidraulico-pex-e-ppr-manutencao-predial-r-2-97900-toda-a-zona-sul-barra-recreio-regiao-central-e-tijuca/",
-   "obs": "Manutenção de tubulações de água quente (cobre, PPR, PEX) e fria, detecção de vazamentos, bombas, cisternas e caixas d'água.",
-   "novo": true
+   "obs": "Manutenção de tubulações de água quente (cobre, PPR, PEX) e fria, detecção de vazamentos, bombas, cisternas e caixas d'água."
   },
   {
    "publicada": "2026-12-07",
@@ -38,8 +285,7 @@
    "contrato": "Autônomo · R$ 221,00/dia",
    "area": "predial",
    "link": "https://riovagas.com.br/riovagas/bombeiro-hidraulico-construcoes-e-engenharia-r-22100-dia-barra-da-tijuca/",
-   "obs": "Instalações hidráulicas em obras, manutenção de redes de água e esgoto e interpretação de projetos; experiência na função.",
-   "novo": true
+   "obs": "Instalações hidráulicas em obras, manutenção de redes de água e esgoto e interpretação de projetos; experiência na função."
   },
   {
    "publicada": "2026-12-07",
@@ -51,8 +297,7 @@
    "contrato": "CLT · R$ 2.620,00 · seg. a sex., 8h às 17h45",
    "area": "predial",
    "link": "https://riovagas.com.br/riovagas/bombeiro-hidraulico-manutencao-predial-r-2-62000-curicica/",
-   "obs": "Instalação e manutenção hidráulica predial, reparo de tubulações, registros e válvulas, vazamentos e louças; experiência comprovada.",
-   "novo": true
+   "obs": "Instalação e manutenção hidráulica predial, reparo de tubulações, registros e válvulas, vazamentos e louças; experiência comprovada."
   },
   {
    "publicada": "2026-12-07",
@@ -64,8 +309,7 @@
    "contrato": "Efetivo · R$ 1.600 a R$ 3.100",
    "area": "industrial",
    "link": "https://www.empregasaojose.com.br/vagasempregos/sao-jose-dos-campos/encanador-industrial-28/",
-   "obs": "Instalação e manutenção de sistemas hidráulicos e sanitários em obras, montagem de tubulações e testes; experiência como encanador.",
-   "novo": true
+   "obs": "Instalação e manutenção de sistemas hidráulicos e sanitários em obras, montagem de tubulações e testes; experiência como encanador."
   },
   {
    "publicada": "2026-12-04",
@@ -77,8 +321,7 @@
    "contrato": "R$ 3.137,00 · horário a combinar",
    "area": "predial",
    "link": "https://www.mirojobs.com.br/2026/12/encanador.html",
-   "obs": "Água fria e quente, esgoto e pluviais em obra, montagem de redes, testes e leitura de projetos; experiência comprovada.",
-   "novo": true
+   "obs": "Água fria e quente, esgoto e pluviais em obra, montagem de redes, testes e leitura de projetos; experiência comprovada."
   },
   {
    "publicada": "2026-12-02",
@@ -90,8 +333,7 @@
    "contrato": "Efetivo · R$ 2.800 a R$ 4.200",
    "area": "industrial",
    "link": "https://empregarmc.com.br/vagasempregos/indaiatuba/encanador-industrial-61/",
-   "obs": "Redes de água, ar comprimido, vapor e óleo, solda em aço carbono, inox e PVC, testes hidrostáticos e leitura de isométricos; 3 anos em indústria.",
-   "novo": true
+   "obs": "Redes de água, ar comprimido, vapor e óleo, solda em aço carbono, inox e PVC, testes hidrostáticos e leitura de isométricos; 3 anos em indústria."
   },
   {
    "publicada": "2026-11-30",
@@ -103,8 +345,7 @@
    "contrato": "CLT · R$ 3.060,50 · seg. a sex., 7h às 17h",
    "area": "predial",
    "link": "https://riovagas.com.br/riovagas/encanador-construtora-r-3-06050-centro-30-vagas/",
-   "obs": "Montagem de tubulações com corte, rosqueamento e curvatura, testes de pressão e estanqueidade; 6 meses de experiência em carteira.",
-   "novo": true
+   "obs": "Montagem de tubulações com corte, rosqueamento e curvatura, testes de pressão e estanqueidade; 6 meses de experiência em carteira."
   },
   {
    "publicada": "2026-11-30",
@@ -116,8 +357,7 @@
    "contrato": "CLT · R$ 2.620,00 a R$ 3.668,00 · escala 12x36 diurna",
    "area": "predial",
    "link": "https://riovagas.com.br/riovagas/bombeiro-hidraulico-tercerizada-ate-r-3-66800-jacarepagua/",
-   "obs": "Tubulações de água e esgoto, registros, válvulas, bombas e testes de sistemas hidráulicos; curso de bombeiro hidráulico ou encanador.",
-   "novo": true
+   "obs": "Tubulações de água e esgoto, registros, válvulas, bombas e testes de sistemas hidráulicos; curso de bombeiro hidráulico ou encanador."
   },
   {
    "publicada": "2026-11-30",
@@ -129,8 +369,7 @@
    "contrato": "PJ/MEI · pretensão salarial · seg. a sex., 9h às 18h",
    "area": "projeto",
    "link": "https://riovagas.com.br/riovagas/desenhista-projetista-de-instalacoes-hidraulica-projetos-de-engenharia-pretensao-salarial-bras-de-pina/",
-   "obs": "Projetos prediais de água, esgoto sanitário e águas pluviais em AutoCAD; pelo menos 1 ano na função.",
-   "novo": true
+   "obs": "Projetos prediais de água, esgoto sanitário e águas pluviais em AutoCAD; pelo menos 1 ano na função."
   },
   {
    "publicada": "2026-11-30",
@@ -142,8 +381,7 @@
    "contrato": "CLT · R$ 2.583,66 · seg. a sex., 8h às 17h48",
    "area": "predial",
    "link": "https://riovagas.com.br/riovagas/bombeiro-hidraulico-empresa-de-grande-porte-r-2-58366-galeao/",
-   "obs": "Sistemas hidrossanitários, água fria e quente, esgoto e pluviais, vazamentos e estanqueidade; desejável experiência com sistema a vácuo.",
-   "novo": true
+   "obs": "Sistemas hidrossanitários, água fria e quente, esgoto e pluviais, vazamentos e estanqueidade; desejável experiência com sistema a vácuo."
   },
   {
    "publicada": "2026-11-30",
@@ -155,8 +393,7 @@
    "contrato": "CLT · R$ 2.635,38 · escala 12x36, 19h às 7h",
    "area": "predial",
    "link": "https://riovagas.com.br/riovagas/bombeiro-hidraulico-shopping-leblon-r-2-63538-leblon-3-vagas/",
-   "obs": "Instalação, manutenção e reparo de sistemas hidráulicos e de esgoto em shopping; até 1 ano de experiência.",
-   "novo": true
+   "obs": "Instalação, manutenção e reparo de sistemas hidráulicos e de esgoto em shopping; até 1 ano de experiência."
   },
   {
    "publicada": "2026-11-30",
@@ -168,8 +405,7 @@
    "contrato": "CLT · R$ 2.620,00 · escala 12x36",
    "area": "predial",
    "link": "https://riovagas.com.br/riovagas/bombeiro-hidraulico-terceizada-r-2-62000-rio-centro/",
-   "obs": "Tubulações de água fria e quente, vazamentos, registros, válvulas, bombas, caixas d'água e esgoto; experiência comprovada e início imediato.",
-   "novo": true
+   "obs": "Tubulações de água fria e quente, vazamentos, registros, válvulas, bombas, caixas d'água e esgoto; experiência comprovada e início imediato."
   },
   {
    "publicada": "2026-11-30",
@@ -181,8 +417,7 @@
    "contrato": "CLT temporário · R$ 2.583,66 · seg. a sex., 7h às 16h",
    "area": "predial",
    "link": "https://riovagas.com.br/riovagas/bombeiro-hidraulico-outros-r-2-58366-centro/",
-   "obs": "Cobertura de férias em instituição pública: manutenção preventiva e corretiva de instalações hidráulicas e sanitárias.",
-   "novo": true
+   "obs": "Cobertura de férias em instituição pública: manutenção preventiva e corretiva de instalações hidráulicas e sanitárias."
   },
   {
    "publicada": "2026-11-13",
