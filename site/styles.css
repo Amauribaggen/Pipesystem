@@ -2983,3 +2983,10 @@ html.cotgav-aberta { overflow: hidden; }
 .cotgav__link { padding: 10px 12px; border-radius: 10px; background: #e3f6ee; color: #12503f; font-size: .9rem; }
 .cotgav__link p { margin: 0 0 8px; }
 .cotgav__painel { box-sizing: border-box; }
+
+/* Redes sociais no rodapé (página inicial e páginas próprias) */
+.social { display: flex; gap: 10px; margin-top: 16px; }
+.social a { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .12); color: #dbe7f4; transition: background .15s, color .15s; }
+.social a:hover, .social a:focus-visible { background: #1fb6c9; color: #fff; }
+.social svg { width: 19px; height: 19px; fill: currentColor; }
+.pg-foot .social { margin: 0 0 12px; }
