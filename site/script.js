@@ -2071,3 +2071,10 @@ const SECTION_OF_PATH = Object.fromEntries(Object.entries(SECTION_PATHS).map(([i
     mais.addEventListener('click', () => { abre(false); navigator.share({ title: assunto, text: texto }).catch(() => {}); });
   }
 })();
+
+// Botões "Copiar link" (ex.: apresentação do portal em Quem Somos)
+document.querySelectorAll('[data-copiar-link]').forEach(b => b.addEventListener('click', async () => {
+  const url = b.dataset.copiarLink, txt = b.textContent;
+  try { await navigator.clipboard.writeText(url); b.textContent = 'Link copiado ✓'; } catch { prompt('Copie o link:', url); return; }
+  setTimeout(() => { b.textContent = txt; }, 2500);
+}));

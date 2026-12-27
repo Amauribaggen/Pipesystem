@@ -26,6 +26,9 @@
     .btn--sec:hover { background: #eef1f5; }
     .btn--wa { background: #1fa855; } .btn--wa:hover { background: #178a45; }
     .data { font-size: .88rem; color: #5f6b7a; margin-top: 16px; }
+    .lingua { font-size: .8rem; letter-spacing: .14em; text-transform: uppercase; color: #0b1220; margin: 28px 0 0; }
+    .en { margin-top: 28px; padding: 20px 24px 24px; border-radius: 12px; background: #fff; border: 1px solid #e4e7ec; }
+    .en .lingua { margin-top: 0; } .en p { margin: 8px 0 0; } .en .acoes { margin-top: 16px; }
     a { color: #0e7f8f; }
     .btn:focus-visible, a:focus-visible { outline: 3px solid #1fb6c9; outline-offset: 2px; }
     footer { text-align: center; font-size: .85rem; color: #5f6b7a; padding: 0 24px 40px; }
@@ -37,18 +40,29 @@
     <span class="eyebrow">Para parceiros e patrocinadores</span>
     <h1>Apresentação do portal PipeSystem</h1>
     <p>Um resumo em 9 páginas do que é o portal, para quem ele é, todos os serviços que ele oferece (inclusive consultoria e pesquisa de mercado) e como a sua empresa pode aparecer para o público técnico de hidráulica e condução de fluidos.</p>
+    <h2 class="lingua">Em português</h2>
     <div class="acoes">
-      <a class="btn" href="/apresentacao/PipeSystem-apresentacao.pdf" download>Baixar o PDF (2939 KB)</a>
+      <a class="btn" href="/apresentacao/PipeSystem-apresentacao.pdf" download>Baixar o PDF (2961 KB)</a>
       <a class="btn btn--sec" href="/apresentacao/PipeSystem-apresentacao.pdf" target="_blank" rel="noopener">Abrir no navegador</a>
       <button class="btn btn--sec" type="button" id="copiar">Compartilhar o link</button>
       <a class="btn btn--wa" href="https://wa.me/?text=Apresenta%C3%A7%C3%A3o%20do%20portal%20PipeSystem%3A%20https%3A%2F%2Fwww.pipesystem.com.br%2Fapresentacao" target="_blank" rel="noopener">Enviar pelo WhatsApp</a>
     </div>
-    <p class="data">Atualizada em <time datetime="2026-12-17">17/12/2026</time>, com os números do portal nessa data.</p>
+    <div class="en" lang="en" id="english">
+      <h2 class="lingua">In English</h2>
+      <p>PipeSystem portal presentation for partners and sponsors: 9 pages on what the portal is, who it is for, all its services (including consulting and market research) and how your company can reach the plumbing, piping and fluid handling audience in Brazil.</p>
+      <div class="acoes">
+        <a class="btn" href="/apresentacao/PipeSystem-presentation-en.pdf" download>Download the PDF (2877 KB)</a>
+        <a class="btn btn--sec" href="/apresentacao/PipeSystem-presentation-en.pdf" target="_blank" rel="noopener">Open in the browser</a>
+        <button class="btn btn--sec" type="button" id="copiarEN">Copy the link</button>
+        <a class="btn btn--wa" href="https://wa.me/?text=PipeSystem%20portal%20presentation%20(English)%3A%20https%3A%2F%2Fwww.pipesystem.com.br%2Fapresentacao%23english" target="_blank" rel="noopener">Send via WhatsApp</a>
+      </div>
+    </div>
+    <p class="data">Atualizada em <time datetime="2026-12-27">27/12/2026</time>, com os números do portal nessa data · Updated on December 27, 2026.</p>
     <div class="card">
       <strong style="color:#0b1220">No folder</strong>
       <ul>
         <li>O que é o PipeSystem e para quem ele foi feito</li>
-        <li>O portal em números: 174 fichas, 356 fabricantes, 32 calculadoras, 104 normas</li>
+        <li>O portal em números: 172 fichas, 356 fabricantes, 32 calculadoras, 104 normas</li>
         <li>Serviços: consultoria, pesquisa de mercado, intermediação de negócios (cotações com planilha para o comprador), leilões e guia de fornecedores</li>
         <li>As seções: produtos, sistemas, normas, dimensionamento, BIM/CAD, guias, Pro, e-book, estatísticas, notícias, vagas e feiras</li>
         <li>Formas de patrocínio e visibilidade, e o contato comercial</li>
@@ -61,6 +75,10 @@
     document.getElementById('copiar').addEventListener('click', e => {
       const b = e.currentTarget, url = 'https://www.pipesystem.com.br/apresentacao';
       (navigator.share ? navigator.share({ title: 'Apresentação do portal PipeSystem', url }) : navigator.clipboard.writeText(url).then(() => { b.textContent = 'Link copiado'; setTimeout(() => b.textContent = 'Compartilhar o link', 2500); })).catch(() => {});
+    });
+    document.getElementById('copiarEN').addEventListener('click', e => {
+      const b = e.currentTarget, url = 'https://www.pipesystem.com.br/apresentacao#english';
+      navigator.clipboard.writeText(url).then(() => { b.textContent = 'Link copied ✓'; setTimeout(() => b.textContent = 'Copy the link', 2500); }).catch(() => prompt('Copy the link:', url));
     });
   </script>
 </body>
