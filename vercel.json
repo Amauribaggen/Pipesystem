@@ -33,8 +33,6 @@
     { "source": "/Download/:arquivo*", "destination": "/bim-cad", "permanent": true },
     { "source": "/Artigos_", "destination": "/artigos", "permanent": true },
     { "source": "/Cotacoes/:arquivo+", "destination": "/cotacoes", "permanent": true },
-    { "source": "/importacoes/:slug", "has": [{ "type": "query", "key": "m", "value": "(?<m>[a-z0-9-]+)" }], "destination": "/importacoes/:m", "permanent": true },
-    { "source": "/compras-publicas/:slug", "has": [{ "type": "query", "key": "m", "value": "(?<m>[a-z0-9-]+)" }], "destination": "/compras-publicas/:m", "permanent": true },
     { "source": "/importacoes/ranhurado", "destination": "/importacoes/grooved", "permanent": true },
     { "source": "/compras-publicas/ranhurado", "destination": "/compras-publicas/grooved", "permanent": true },
     { "source": "/importacoes/latao", "destination": "/importacoes/latao-rosca", "permanent": true },
