@@ -1,7 +1,217 @@
 {
- "atualizado": "2026-12-21",
+ "atualizado": "2026-12-28",
  "validadePadrao": 30,
  "itens": [
+  {
+   "publicada": "2026-12-28",
+   "titulo": "Bombeiro Hidráulico (temporário, 5 vagas) — construção civil",
+   "empresa": "Consultoria de RH para mão de obra terceirizada",
+   "local": "Rio de Janeiro/RJ (Barra da Tijuca)",
+   "uf": "RJ",
+   "cidade": "Rio de Janeiro",
+   "contrato": "CLT temporário · R$ 3.066,80 · seg. a sex., 7h30 às 16h30",
+   "area": "predial",
+   "link": "https://riovagas.com.br/riovagas/bombeiro-hidraulico-temporario-construcao-civil-r-3-06680-barra-da-tijuca-5-vagas/",
+   "obs": "Instalação, teste, conserto e manutenção de redes de água, esgoto, drenagem e combate a incêndio; experiência em carteira.",
+   "novo": true
+  },
+  {
+   "publicada": "2026-12-28",
+   "titulo": "Auxiliar de Bombeiro Hidráulico / Gasista",
+   "empresa": "Empresa de engenharia",
+   "local": "Rio de Janeiro/RJ (Maré)",
+   "uf": "RJ",
+   "cidade": "Rio de Janeiro",
+   "contrato": "CLT · R$ 1.755,22 · diarista ou plantão",
+   "area": "predial",
+   "link": "https://riovagas.com.br/riovagas/auxiliar-de-bombeiro-hidraulico-gasista-empresa-de-engenharia-r-1-75522-av-brasil/",
+   "obs": "Apoio em redes de água, esgoto e gás, bombas, válvulas e testes de estanqueidade; ensino médio e 1 ano de experiência na área.",
+   "novo": true
+  },
+  {
+   "publicada": "2026-12-28",
+   "titulo": "Encanador (6 vagas)",
+   "empresa": "MRV Engenharia",
+   "local": "São José dos Campos/SP",
+   "uf": "SP",
+   "cidade": "São José dos Campos",
+   "contrato": "Efetivo · R$ 2.801,98 · escala 5x2",
+   "area": "predial",
+   "link": "https://www.empregasaojose.com.br/vagasempregos/sao-jose-dos-campos/encanador-64/",
+   "obs": "Prumadas, distribuição e acabamento hidráulico, louças, tubos de PVC e drenagem; 6 meses de experiência em carteira.",
+   "novo": true
+  },
+  {
+   "publicada": "2026-12-23",
+   "titulo": "Concurso: Encanador (cadastro de reserva)",
+   "empresa": "SAAEK — Serviço Autônomo de Água e Esgoto de Kaloré",
+   "local": "Kaloré/PR",
+   "uf": "PR",
+   "cidade": "Kaloré",
+   "contrato": "Efetivo (estatutário) · 40h semanais · remuneração dos cargos do edital de R$ 1.621,00 a R$ 2.525,15 · inscrições de 30/12/2026 a 01/02/2027",
+   "area": "saneamento",
+   "link": "https://www.pciconcursos.com.br/noticias/saaek-de-kalore-pr-abre-concurso-publico-para-diversos-cargos",
+   "obs": "Prova objetiva prevista para 28/02/2027 e prova prática para 04/04/2027; taxa de R$ 60,00.",
+   "novo": true,
+   "ate": "2027-02-01"
+  },
+  {
+   "publicada": "2026-12-23",
+   "titulo": "Oficial de Manutenção (5 vagas) — hidráulica e reparos prediais",
+   "empresa": "Fundação Educacional Lucas Machado (Feluma)",
+   "local": "Belo Horizonte/MG",
+   "uf": "MG",
+   "cidade": "Belo Horizonte",
+   "contrato": "Regime e salário não informados na página",
+   "area": "predial",
+   "link": "https://www.vagas.com.br/vagas/v2848013/oficial-de-manutencao",
+   "obs": "Reparo e troca de torneiras, registros, válvulas de descarga e metais, desobstruções e manutenção predial geral em hospital.",
+   "novo": true
+  },
+  {
+   "publicada": "2026-12-22",
+   "titulo": "Instalador Comercial (temporário, 5 vagas) — ligações de água",
+   "empresa": "Empresa de saneamento",
+   "local": "Itaguaí/RJ (Monte Serrat)",
+   "uf": "RJ",
+   "cidade": "Itaguaí",
+   "contrato": "CLT temporário · enviar pretensão salarial · seg. a sex., 8h às 17h, e sáb., 8h às 12h",
+   "area": "saneamento",
+   "link": "https://riovagas.com.br/riovagas/instalador-comercial-temporario-saneamento-pretensao-salarial-itaguai-5-vagas/",
+   "obs": "Ligações de água, leitura e troca de hidrômetros; ensino médio, conhecimento em hidráulica e alvenaria e CNH B definitiva.",
+   "novo": true
+  },
+  {
+   "publicada": "2026-12-22",
+   "titulo": "Caldeireiro",
+   "empresa": "Siderol",
+   "local": "Sumaré/SP",
+   "uf": "SP",
+   "cidade": "Sumaré",
+   "contrato": "Efetivo · R$ 2.500 a R$ 4.000 · horário a combinar",
+   "area": "industrial",
+   "link": "https://empregarmc.com.br/vagasempregos/sumare/caldeireiro-135/",
+   "obs": "Corte, dobra e montagem em chapas, perfis e tubos, soldagem e leitura de desenhos; 1 ano de experiência em caldeiraria industrial.",
+   "novo": true,
+   "ate": "2027-01-05"
+  },
+  {
+   "publicada": "2026-12-21",
+   "titulo": "Bombeiro Hidráulico (6 vagas)",
+   "empresa": "Construtora",
+   "local": "Rio de Janeiro/RJ (Centro)",
+   "uf": "RJ",
+   "cidade": "Rio de Janeiro",
+   "contrato": "CLT · R$ 3.083,00 · seg. a sex., 7h às 16h30",
+   "area": "predial",
+   "link": "https://riovagas.com.br/riovagas/bombeiro-hidraulico-construtora-r-3-08300-centro-6-vagas/",
+   "obs": "Instalação hidráulica em obra, produção e aplicação de kits hidráulicos; experiência como meio oficial ou em instalação.",
+   "novo": true
+  },
+  {
+   "publicada": "2026-12-21",
+   "titulo": "Meio Oficial de Encanador (5 vagas) — redes de incêndio",
+   "empresa": "Canteiro de obras",
+   "local": "Rio de Janeiro/RJ (Barra da Tijuca)",
+   "uf": "RJ",
+   "cidade": "Rio de Janeiro",
+   "contrato": "CLT · R$ 1.914,00 · seg. a sex., 7h às 16h24",
+   "area": "incendio",
+   "link": "https://riovagas.com.br/riovagas/meio-oficial-de-encanador-canteiro-de-obras-r-1-91400-barra-5-vagas-sem-experiencia/",
+   "obs": "Montagem de redes de hidrantes e sprinklers, corte, rosqueamento, registros e válvulas; com ou sem experiência.",
+   "novo": true
+  },
+  {
+   "publicada": "2026-12-21",
+   "titulo": "Ajudante de Encanador (5 vagas) — redes de incêndio",
+   "empresa": "Canteiro de obras",
+   "local": "Rio de Janeiro/RJ (Del Castilho)",
+   "uf": "RJ",
+   "cidade": "Rio de Janeiro",
+   "contrato": "CLT · R$ 1.914,00 · seg. a sex., 7h às 16h24",
+   "area": "incendio",
+   "link": "https://riovagas.com.br/riovagas/ajudante-de-encanador-canteiro-de-obras-r-1-91400-del-castilho-5-vagas-sem-experiencia/",
+   "obs": "Instalação de tubulações de combate a incêndio, hidrantes, sprinklers, válvulas e acessórios; com ou sem experiência.",
+   "novo": true
+  },
+  {
+   "publicada": "2026-12-21",
+   "titulo": "Operador(a) Volante (temporário, 5 vagas) — água",
+   "empresa": "Empresa de saneamento",
+   "local": "Rio de Janeiro/RJ (Santa Cruz)",
+   "uf": "RJ",
+   "cidade": "Rio de Janeiro",
+   "contrato": "CLT temporário · enviar pretensão salarial · seg. a sex., 8h às 17h30",
+   "area": "saneamento",
+   "link": "https://riovagas.com.br/riovagas/operador-volante-temporario-saneamento-pretensao-salarial-santa-cruz-5-vagas/",
+   "obs": "Manobras em adução e distribuição, operação de captação, poços e tratamento; ensino médio e CNH B definitiva.",
+   "novo": true
+  },
+  {
+   "publicada": "2026-12-21",
+   "titulo": "Soldador — sistemas de esgoto",
+   "empresa": "Estação de tratamento",
+   "local": "Rio de Janeiro/RJ (Deodoro)",
+   "uf": "RJ",
+   "cidade": "Rio de Janeiro",
+   "contrato": "CLT · enviar pretensão salarial · seg. a sex., 8h às 17h24",
+   "area": "saneamento",
+   "link": "https://riovagas.com.br/riovagas/soldador-saneamento-pretensao-salarial-deodoro/",
+   "obs": "Solda e montagem de tubulações, estruturas e equipamentos de coleta e tratamento de esgoto; curso de solda, 2º grau e CNH B.",
+   "novo": true
+  },
+  {
+   "publicada": "2026-12-21",
+   "titulo": "Caldeireiro Escalador I",
+   "empresa": "Empresa do segmento industrial",
+   "local": "Rio de Janeiro/RJ (Caju)",
+   "uf": "RJ",
+   "cidade": "Rio de Janeiro",
+   "contrato": "CLT · R$ 3.500,00 · seg. a sex., 7h às 16h24",
+   "area": "industrial",
+   "link": "https://riovagas.com.br/riovagas/caldereiro-escalador-i-segmento-industrial-r-3-50000-caju/",
+   "obs": "Apoio na montagem de estruturas metálicas, tanques e tubulações; curso de caldeiraria, Irata N1 e 1 a 2 anos de experiência.",
+   "novo": true
+  },
+  {
+   "publicada": "2026-12-21",
+   "titulo": "Vendedor Interno — mangueiras, conexões e válvulas",
+   "empresa": "DLC",
+   "local": "Rio das Ostras/RJ",
+   "uf": "RJ",
+   "cidade": "Rio das Ostras",
+   "contrato": "CLT · salário não informado",
+   "area": "vendas",
+   "link": "https://riovagas.com.br/vagas-externas/vendedor-interno-mangueiras-e-conexoes-rio-das-ostras/",
+   "obs": "Cotações e propostas B2B de mangueiras, conexões, engates e válvulas; ensino médio, formação técnica ou superior e experiência em vendas internas.",
+   "novo": true
+  },
+  {
+   "publicada": "2026-12-21",
+   "titulo": "Inspetor de Obras — Saneamento e Pavimentação",
+   "empresa": "Concremat",
+   "local": "Mairiporã/SP",
+   "uf": "SP",
+   "cidade": "Mairiporã",
+   "contrato": "Regime e salário não informados na página",
+   "area": "saneamento",
+   "link": "https://www.vagas.com.br/vagas/v2847819/inspetor-de-obras-saneamento-e-pavimentacao",
+   "obs": "Fiscalização de ramais de água e esgoto e pavimentação; formação técnica ou tecnólogo e 2 anos em fiscalização de obras para nível técnico.",
+   "novo": true
+  },
+  {
+   "publicada": "2026-12-21",
+   "titulo": "Engenheiro de Projetos Especialista — mecânica e tubulações industriais",
+   "empresa": "Lyon Engenharia",
+   "local": "Canaã dos Carajás/PA",
+   "uf": "PA",
+   "cidade": "Canaã dos Carajás",
+   "contrato": "Regime e salário não informados na página",
+   "area": "projeto",
+   "link": "https://www.vagas.com.br/vagas/v2847814/engenheiro-de-projetos-especialista-028201",
+   "obs": "Coordenação de projetos industriais; engenharia mecânica ou afim, registro ativo, experiência com tubulações industriais, AutoCAD e MS Project.",
+   "novo": true
+  },
   {
    "publicada": "2026-12-21",
    "titulo": "Bombeiro Hidráulico (temporário) — hospital",
@@ -12,8 +222,7 @@
    "contrato": "CLT temporário · R$ 2.447,09 · seg. a sex., 8h às 17h24",
    "area": "predial",
    "link": "https://riovagas.com.br/riovagas/bombeiro-hidraulico-temporario-hospital-r-2-44709-campo-grande/",
-   "obs": "Manutenção preventiva e corretiva em água fria e quente, esgoto e drenagem, bombas e reservatórios, testes de pressão e estanqueidade.",
-   "novo": true
+   "obs": "Manutenção preventiva e corretiva em água fria e quente, esgoto e drenagem, bombas e reservatórios, testes de pressão e estanqueidade."
   },
   {
    "publicada": "2026-12-21",
@@ -25,8 +234,7 @@
    "contrato": "CLT · enviar pretensão salarial · seg. a sex., 7h às 16h24",
    "area": "predial",
    "link": "https://riovagas.com.br/riovagas/bombeiro-hidraulico-construcao-e-manutencao-pretensao-salarial-centro/",
-   "obs": "Leitura de plantas, montagem de tubulações em PVC, PPR e cobre, instalação de bombas e registros, testes de estanqueidade e reparo de vazamentos.",
-   "novo": true
+   "obs": "Leitura de plantas, montagem de tubulações em PVC, PPR e cobre, instalação de bombas e registros, testes de estanqueidade e reparo de vazamentos."
   },
   {
    "publicada": "2026-12-21",
@@ -38,8 +246,7 @@
    "contrato": "CLT · R$ 2.556,40 · seg. a sex., 7h às 17h",
    "area": "predial",
    "link": "https://riovagas.com.br/riovagas/encanador-construcao-r-2-55640-ilha-do-governador/",
-   "obs": "Traçado, pré-montagem e instalação de tubulações, testes de pressão e estanqueidade; 3 anos de experiência.",
-   "novo": true
+   "obs": "Traçado, pré-montagem e instalação de tubulações, testes de pressão e estanqueidade; 3 anos de experiência."
   },
   {
    "publicada": "2026-12-21",
@@ -51,8 +258,7 @@
    "contrato": "CLT · R$ 2.500,00 a R$ 2.800,00 · seg. a qui. 7h às 17h, sex. 7h às 16h",
    "area": "predial",
    "link": "https://riovagas.com.br/riovagas/bombeiro-hidraulico-outros-ate-r-2-80000-saude-5-vagas/",
-   "obs": "Manutenção hidráulica preventiva e corretiva em redes de água e esgoto, válvulas e louças; experiência comprovada, desejável manutenção hospitalar.",
-   "novo": true
+   "obs": "Manutenção hidráulica preventiva e corretiva em redes de água e esgoto, válvulas e louças; experiência comprovada, desejável manutenção hospitalar."
   },
   {
    "publicada": "2026-12-21",
@@ -64,7 +270,32 @@
    "contrato": "CLT · R$ 1.755,22 · seg. a sex., 7h às 16h24",
    "area": "incendio",
    "link": "https://riovagas.com.br/riovagas/bombeiro-encanador-canteiro-de-obras-r-2-58366-barra-5-vagas-sem-experiencia/",
-   "obs": "Montagem de tubulações de combate a incêndio, rede de hidrantes e sprinklers, corte e rosqueamento; aceita sem experiência.",
+   "obs": "Montagem de tubulações de combate a incêndio, rede de hidrantes e sprinklers, corte e rosqueamento; aceita sem experiência."
+  },
+  {
+   "publicada": "2026-12-18",
+   "titulo": "Operador de Utilidades Júnior (3 vagas) — vapor, bombas e tratamento de água",
+   "empresa": "União Química",
+   "local": "São Paulo/SP",
+   "uf": "SP",
+   "cidade": "São Paulo",
+   "contrato": "Regime e salário não informados na página",
+   "area": "industrial",
+   "link": "https://www.vagas.com.br/vagas/v2838784/operador-de-utilidades-junior",
+   "obs": "Operação de ar comprimido, vapor, bombas e tratamento de água e esgoto; ensino médio completo.",
+   "novo": true
+  },
+  {
+   "publicada": "2026-12-18",
+   "titulo": "Caldeireiro",
+   "empresa": "Kaldermec",
+   "local": "Jacareí/SP",
+   "uf": "SP",
+   "cidade": "Jacareí",
+   "contrato": "Efetivo · R$ 2.500 a R$ 4.000 · horário a combinar",
+   "area": "industrial",
+   "link": "https://www.empregasaojose.com.br/vagasempregos/jacarei/caldeireiro-88/",
+   "obs": "Corte, dobra, solda e montagem conforme desenho técnico; curso técnico em caldeiraria ou mecânica e 2 anos de experiência.",
    "novo": true
   },
   {
@@ -77,8 +308,7 @@
    "contrato": "CLT · escala",
    "area": "saneamento",
    "link": "https://www.vagas.com.br/vagas/v2847563/pessoa-operadora-de-eta",
-   "obs": "Dosagem de produtos químicos, boletins de operação, manobras hidráulicas e operação de conjuntos moto-bomba; ensino médio e noções de mecânica e hidráulica.",
-   "novo": true
+   "obs": "Dosagem de produtos químicos, boletins de operação, manobras hidráulicas e operação de conjuntos moto-bomba; ensino médio e noções de mecânica e hidráulica."
   },
   {
    "publicada": "2026-12-15",
@@ -91,7 +321,6 @@
    "area": "saneamento",
    "link": "https://folha.qconcursos.com/n/saae-de-sao-lourenco-mg-abre-processo-seletivo-com-3-vagas",
    "obs": "Nível médio; seleção por análise de documentos (tempo de serviço e formação); edital nº 001/2026 com cadastro de reserva.",
-   "novo": true,
    "ate": "2026-12-28"
   },
   {
@@ -104,8 +333,7 @@
    "contrato": "CLT",
    "area": "projeto",
    "link": "https://www.vagas.com.br/vagas/v2847003/desenhista-projetos-de-saneamento",
-   "obs": "Desenhos e modelagem 3D de elevatórias, redes coletoras, recalques e emissários; AutoCAD, Civil 3D e BIM.",
-   "novo": true
+   "obs": "Desenhos e modelagem 3D de elevatórias, redes coletoras, recalques e emissários; AutoCAD, Civil 3D e BIM."
   },
   {
    "publicada": "2026-12-15",
@@ -117,8 +345,7 @@
    "contrato": "CLT",
    "area": "saneamento",
    "link": "https://www.vagas.com.br/vagas/v2847223/operador-de-tratamento-de-aguas-e-efluentes",
-   "obs": "Operação das unidades de tratamento, dosagem de químicos e análises de monitoramento; técnico em Química ou Meio Ambiente, desejável ETE/ETA.",
-   "novo": true
+   "obs": "Operação das unidades de tratamento, dosagem de químicos e análises de monitoramento; técnico em Química ou Meio Ambiente, desejável ETE/ETA."
   },
   {
    "publicada": "2026-12-15",
@@ -130,8 +357,7 @@
    "contrato": "CLT · obra de 30 a 90 dias com alojamento",
    "area": "industrial",
    "link": "https://www.vagas.com.br/vagas/v2847106/instrumentista-tubista",
-   "obs": "Dobra, corte e montagem de tubulações de inox e conexões de tomada de impulso em áreas industriais e laboratório.",
-   "novo": true
+   "obs": "Dobra, corte e montagem de tubulações de inox e conexões de tomada de impulso em áreas industriais e laboratório."
   },
   {
    "publicada": "2026-12-15",
@@ -143,8 +369,7 @@
    "contrato": "Efetiva · R$ 3.000 a R$ 4.000 · seg. a sex.",
    "area": "industrial",
    "link": "https://www.empregasaojose.com.br/vagasempregos/cacapava/caldeireiro-82/",
-   "obs": "Traçagem e montagem de chapas, cilindros e tampos em aço carbono; desejável experiência com vasos de pressão e caldeiras.",
-   "novo": true
+   "obs": "Traçagem e montagem de chapas, cilindros e tampos em aço carbono; desejável experiência com vasos de pressão e caldeiras."
   },
   {
    "publicada": "2026-12-14",
@@ -156,8 +381,7 @@
    "contrato": "CLT · R$ 2.477,26 · escala 12x36, 8h às 20h",
    "area": "predial",
    "link": "https://riovagas.com.br/riovagas/bombeiro-hidraulico-construtora-r-2-47726-magalhaes-bastos/",
-   "obs": "Manutenção em tubulações, caixas d'água, bombas e redes de água e esgoto entre unidades residenciais; ensino médio e CNH B.",
-   "novo": true
+   "obs": "Manutenção em tubulações, caixas d'água, bombas e redes de água e esgoto entre unidades residenciais; ensino médio e CNH B."
   },
   {
    "publicada": "2026-12-14",
@@ -169,8 +393,7 @@
    "contrato": "CLT · R$ 3.810,00 · seg. a sex., 9h às 18h",
    "area": "predial",
    "link": "https://riovagas.com.br/riovagas/bombeiro-hidraulico-instituicao-religiosa-r-3-81000-centro-do-rio-2-vagas/",
-   "obs": "Montagem de tubulações, cisternas e pressurizadores conforme projeto e normas ABNT, testes de pressão e estanqueidade; 5 anos de experiência.",
-   "novo": true
+   "obs": "Montagem de tubulações, cisternas e pressurizadores conforme projeto e normas ABNT, testes de pressão e estanqueidade; 5 anos de experiência."
   },
   {
    "publicada": "2026-12-14",
@@ -182,8 +405,7 @@
    "contrato": "CLT · enviar pretensão salarial · seg. a sex., 7h às 17h",
    "area": "projeto",
    "link": "https://riovagas.com.br/riovagas/projetista-junior-pleno-industria-pretensao-salarial-duque-de-caxias-6-vagas/",
-   "obs": "Projetos e dimensionamento de sistemas de combate a incêndio em AutoCAD, normas ABNT e ITs do CBMERJ, aprovação no Corpo de Bombeiros.",
-   "novo": true
+   "obs": "Projetos e dimensionamento de sistemas de combate a incêndio em AutoCAD, normas ABNT e ITs do CBMERJ, aprovação no Corpo de Bombeiros."
   },
   {
    "publicada": "2026-12-14",
@@ -195,8 +417,7 @@
    "contrato": "CLT · escala",
    "area": "saneamento",
    "link": "https://www.vagas.com.br/vagas/v2846898/pessoa-operadora-de-eta",
-   "obs": "Dosagem de produtos químicos, boletins de operação, manobras hidráulicas e operação de conjuntos moto-bomba; ensino médio e noções de mecânica e hidráulica.",
-   "novo": true
+   "obs": "Dosagem de produtos químicos, boletins de operação, manobras hidráulicas e operação de conjuntos moto-bomba; ensino médio e noções de mecânica e hidráulica."
   },
   {
    "publicada": "2026-12-14",
@@ -208,8 +429,7 @@
    "contrato": "Efetiva · R$ 3.800 · 40h semanais, seg. a sex.",
    "area": "incendio",
    "link": "https://empregarmc.com.br/vagasempregos/sumare/tecnico-em-sistemas-de-alarme-de-incendio-3/",
-   "obs": "Instalação, programação e manutenção de detecção e alarme (NBR 17240), laudos técnicos; técnico em Eletrotécnica ou Mecânica, viagens frequentes.",
-   "novo": true
+   "obs": "Instalação, programação e manutenção de detecção e alarme (NBR 17240), laudos técnicos; técnico em Eletrotécnica ou Mecânica, viagens frequentes."
   },
   {
    "publicada": "2026-12-11",
@@ -221,8 +441,7 @@
    "contrato": "Efetiva · R$ 2.000 a R$ 3.500",
    "area": "predial",
    "link": "https://empregarmc.com.br/vagasempregos/santa-barbara-doeste-81/encanador-56/",
-   "obs": "Instalações hidráulicas e pneumáticas, manutenção de tubulações, válvulas e bombas, testes de pressão; ensino médio e 2 anos de experiência.",
-   "novo": true
+   "obs": "Instalações hidráulicas e pneumáticas, manutenção de tubulações, válvulas e bombas, testes de pressão; ensino médio e 2 anos de experiência."
   },
   {
    "publicada": "2026-12-11",
@@ -234,8 +453,7 @@
    "contrato": "Efetiva · R$ 2.000 a R$ 3.500",
    "area": "industrial",
    "link": "https://empregarmc.com.br/vagasempregos/santa-barbara-doeste-81/montador-hidraulico-4/",
-   "obs": "Montagem de sistemas hidráulicos e pneumáticos em máquinas, ajuste de válvulas, cilindros e bombas, testes de pressão e vazão; técnico em Mecânica ou Hidráulica.",
-   "novo": true
+   "obs": "Montagem de sistemas hidráulicos e pneumáticos em máquinas, ajuste de válvulas, cilindros e bombas, testes de pressão e vazão; técnico em Mecânica ou Hidráulica."
   },
   {
    "publicada": "2026-12-11",
@@ -248,7 +466,6 @@
    "area": "industrial",
    "link": "https://empregarmc.com.br/vagasempregos/campinas/caldeireiro-134/",
    "obs": "Traçagem, corte e calandragem, montagem de tanques e tubulações industriais e soldagem MIG, TIG e eletrodo; técnico em Mecânica ou Caldeiraria.",
-   "novo": true,
    "ate": "2027-01-08"
   },
   {
