@@ -485,7 +485,7 @@ function rqFichaHTML(matId, h = 'h4') {
   const linhas = ms.map(m => {
     const n = { A: 0, B: 0, C: 0 };
     const nao = RQ_FLUIDOS.filter(f => { const c = rqClasse(f, m, 0); if (n[c] !== undefined) n[c]++; return c === 'C'; });
-    return `<li><a href="/resistencia-quimica?m=${m}"><b>${RQ_MATERIAIS[m][0]}</b> a 20 °C: ${n.A} fluidos resistentes, ${n.B} com restrição e ${n.C} não recomendados →</a>` +
+    return `<li><a href="/resistencia-quimica#rqm-${m}"><b>${RQ_MATERIAIS[m][0]}</b> a 20 °C: ${n.A} fluidos resistentes, ${n.B} com restrição e ${n.C} não recomendados →</a>` +
       (nao.length ? `<small>Não usar com: ${nao.slice(0, 8).map(curto).join(', ')}${nao.length > 8 ? ` e mais ${nao.length - 8}` : ''}.</small>` : '') + '</li>';
   }).join('');
   return `<${h}${h === 'h4' ? '' : ' class="page__h"'}>Resistência química</${h}>
@@ -809,5 +809,7 @@ const RQC = (() => {
     const rola = () => $('rqFicha').scrollIntoView({ block: 'start' });
     if (document.readyState === 'complete') setTimeout(rola); else addEventListener('load', () => setTimeout(rola, 50), { once: true });
   }
+  // troca de material pelo endereço sem recarregar (#rqm-pvc), ex.: resultado da busca do site nesta mesma página
+  addEventListener('hashchange', () => { const m = (location.hash.match(/^#rqm-(\w+)/) || [])[1]; if (m && RQ_MATERIAIS[m]) { st.mat = m; render(); $('rqFicha').scrollIntoView({ block: 'start' }); } });
   render(); abrirHash();
 })();

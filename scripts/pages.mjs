@@ -773,7 +773,7 @@ ${extraGlossario(GLOSSARIO_EXTRA[x.id])}
             <label for="impBusca">Procure um material ou NCM</label>
             <input id="impBusca" type="search" placeholder="Ex.: válvula borboleta, PPR, 8481.80.97" autocomplete="off">
             <div class="nt__chips" id="impCats" role="group" aria-label="Filtrar por categoria"></div>
-            <ol class="imp__lista" id="impLista">${com.map(({ m, r }) => `<li><a href="?m=${m.slug}" data-m="${m.id}">${esc(m.name)}<small>${usd(r.f)}</small></a></li>`).join('')}</ol>
+            <ol class="imp__lista" id="impLista">${com.map(({ m, r }) => `<li><a href="/importacoes/${m.slug}" data-m="${m.id}">${esc(m.name)}<small>${usd(r.f)}</small></a></li>`).join('')}</ol>
           </div>
           <div id="impDestaques"></div>
         </div>
@@ -967,7 +967,7 @@ ${extraGlossario(GLOSSARIO_EXTRA[x.id])}
           <div class="imp__busca">
             <label for="cpBuscaMat">Procure um material ou NCM</label>
             <input id="cpBuscaMat" type="search" placeholder="Ex.: tubo de PVC, válvula de esfera, 7307" autocomplete="off">
-            <ol class="imp__lista" id="cpLista">${mats.map(m => `<li><a href="?m=${m.slug}" data-m="${m.id}">${esc(m.name)}</a></li>`).join('')}</ol>
+            <ol class="imp__lista" id="cpLista">${mats.map(m => `<li><a href="/compras-publicas/${m.slug}" data-m="${m.id}">${esc(m.name)}</a></li>`).join('')}</ol>
           </div>
           <div id="cpTop"></div>
         </div>
