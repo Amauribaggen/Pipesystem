@@ -2075,6 +2075,6 @@ const SECTION_OF_PATH = Object.fromEntries(Object.entries(SECTION_PATHS).map(([i
 // Botões "Copiar link" (ex.: apresentação do portal em Quem Somos)
 document.querySelectorAll('[data-copiar-link]').forEach(b => b.addEventListener('click', async () => {
   const url = b.dataset.copiarLink, txt = b.textContent;
-  try { await navigator.clipboard.writeText(url); b.textContent = 'Link copiado ✓'; } catch { prompt('Copie o link:', url); return; }
+  try { await navigator.clipboard.writeText(url); b.textContent = b.dataset.copiado || 'Link copiado ✓'; } catch { prompt(b.lang === 'en' || b.closest('[lang="en"]') ? 'Copy the link:' : 'Copie o link:', url); return; }
   setTimeout(() => { b.textContent = txt; }, 2500);
 }));
