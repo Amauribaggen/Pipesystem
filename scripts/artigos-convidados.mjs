@@ -1,6 +1,6 @@
 // Artigos técnicos de autores convidados, publicados no próprio portal (/artigos/<slug>).
 // Cada artigo passa pela revisão da Equipe Técnica PipeSystem (Política Editorial, item 1):
-// as correções feitas entram na nota do editor, e links comerciais no meio do texto são retirados.
+// as correções são combinadas com o autor antes de publicar, e links comerciais no meio do texto são retirados.
 const sec = (titulo, html) => `      <h2 class="page__h">${titulo}</h2>\n      ${html}`;
 const ul = itens => `<ul class="inst__list">${itens.map(i => `<li>${i}</li>`).join('')}</ul>`;
 const ol = itens => `<ol class="inst__list">${itens.map(i => `<li>${i}</li>`).join('')}</ol>`;
@@ -38,7 +38,7 @@ export const ARTIGOS_CONVIDADOS = [
       sec('3. PMI (XRF x OES) e aperto controlado (ASME PCC-1)', `<p>No recebimento de aços inoxidáveis (F304L, F316L), aços-liga e duplex (F51), a identificação positiva do material (PMI) em 100% das peças é essencial. Os analisadores portáteis por fluorescência de raios X (XRF) não medem o carbono: para diferenciar o 316L (máximo de 0,03% de C) do 316, ou conferir o aço carbono, usa-se a espectrometria de emissão óptica (OES).</p>
       <p>Na montagem, nunca use os estojos para forçar o alinhamento de tubulações desalinhadas, principalmente ao ligar flanges ASME B16.5 a flanges EN 1092-1, cujos círculos de furação não coincidem. Lubrifique roscas e faces das porcas com o lubrificante especificado e faça o aperto em estrela em passes progressivos (por exemplo, 30%, 60% e 100% do torque final), seguidos de passes circulares de confirmação até que as porcas não girem mais, conforme a ASME PCC-1.</p>`),
     ],
-    notaEditor: `<p><b>Nota do editor.</b> Artigo enviado pela equipe de engenharia da FlangeHub e revisado pela Equipe Técnica PipeSystem antes da publicação, conforme a nossa <a href="/politica-editorial">Política Editorial</a>. Na revisão, corrigimos o valor individual do ensaio Charpy da ASTM A350 LF2 Classe 1 (16 J), ajustamos a definição do certificado 3.1 (o inspetor é independente da produção, não do fabricante), atribuímos à ASME B16.5 os acabamentos das faces de vedação, deixamos claro que a exigência do certificado 3.2 vem da especificação do projeto e retiramos links comerciais do meio do texto. O PipeSystem não tem vínculo comercial com o autor. O conteúdo é orientativo e não substitui a leitura das normas citadas nem o projeto feito por profissional habilitado.</p>`,
+    notaEditor: `<p><b>Nota do editor.</b> Artigo enviado pela equipe de engenharia da FlangeHub e revisado pela Equipe Técnica PipeSystem antes da publicação, conforme a nossa <a href="/politica-editorial">Política Editorial</a>. O PipeSystem não tem vínculo comercial com o autor. O conteúdo é orientativo e não substitui a leitura das normas citadas nem o projeto feito por profissional habilitado.</p>`,
   },
 ];
 
