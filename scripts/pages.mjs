@@ -9,6 +9,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import vm from 'node:vm';
 import { EMPRESA, institutionalPages } from './institucional.mjs';
+import { artigosConvidadosPages } from './artigos-convidados.mjs';
 import { ebookPagina, ebookBannerSistema, ebookBannerGlossario, ebookBannerComparativo, ebookBannerCursos, ebookBannerVagas } from './ebook.mjs';
 
 export const BASE = 'https://www.pipesystem.com.br';
@@ -153,7 +154,7 @@ const secaoAtual = url => url === '/cotar' ? '/cotacoes' : url.startsWith('/sist
 // glossário e comparativos. Etapa 4 (24/11/2026): Radar de Importações e Radar de Compras Públicas.
 // Etapa 5 (24/11/2026): Notícias, Estatísticas e páginas legais.
 // As demais páginas deste modelo continuam no tema escuro.
-const TEMA_CLARO_PG = /^\/(cotar|materiais|sistemas|glossario|comparativos|importacoes|compras-publicas|noticias|estatisticas|privacidade|termos|politica-editorial|ebook)(\/|$)/;
+const TEMA_CLARO_PG = /^\/(cotar|materiais|sistemas|glossario|comparativos|importacoes|compras-publicas|noticias|estatisticas|privacidade|termos|politica-editorial|ebook|artigos\/[a-z0-9-]+)(\/|$)/;
 const temaClaro = url => TEMA_CLARO_PG.test(url);
 function page({ url, title, description, image, imageAlt, crumbs, body, wide, keywords, reviewed, ld: extraLd = [], glossSkip }) {
   const canonical = BASE + url;
@@ -1048,6 +1049,11 @@ ${extraGlossario(GLOSSARIO_EXTRA[x.id])}
   for (const p of institutionalPages()) {
     pages.push({ url: p.url, images: [], html: page({ url: p.url, title: p.title, description: p.description, body: p.body,
       crumbs: [{ name: 'Início', url: '/' }, { name: p.h1, url: p.url }] }) });
+  }
+
+  for (const p of artigosConvidadosPages()) {
+    pages.push({ url: p.url, images: [], html: page({ url: p.url, title: p.title, description: p.description, body: p.body, keywords: p.keywords, ld: p.ld,
+      crumbs: [{ name: 'Início', url: '/' }, { name: 'Artigos', url: '/artigos' }, { name: p.h1, url: p.url }] }) });
   }
 
   writeFileSync(join(outDir, 'cotbox.json'), JSON.stringify(COTBOXES));

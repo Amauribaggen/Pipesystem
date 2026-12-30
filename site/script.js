@@ -1060,6 +1060,11 @@ document.addEventListener('click', e => {
 
 // ===== Artigos técnicos (links conferidos em 17/10 e 23/10/2026) =====
 const ARTICLES = [
+  // Artigos de autores convidados publicados no próprio portal (texto em scripts/artigos-convidados.mjs)
+  { tema: 'Flanges e certificados', interno: true, title: 'Integridade de flanges industriais: certificados EN 10204 3.1 x 3.2 e prevenção de vazamentos',
+    autores: 'Equipe de Engenharia FlangeHub', fonte: 'Publicado no PipeSystem', ano: 2026, url: '/artigos/integridade-flanges-en-10204',
+    resumo: 'O que muda entre os certificados EN 10204 3.1 e 3.2, cinco sinais de alerta no certificado do material (MTC) no recebimento, PMI por XRF x OES e aperto em estrela conforme ASME PCC-1.',
+    chaves: 'flange flanges junta flangeada certificado MTC ASTM A105 A350 LF2 ASME B16.5 EN 1092-1 NACE MR0175 PMI torque aperto PCC-1 RTJ' },
   { tema: 'Perda de carga', title: 'Ajuste da equação de Hazen-Williams para determinação da perda de carga contínua em tubulações de PVC',
     autores: 'Miranda, E. P. et al.', fonte: 'Revista Irriga (UNESP)', ano: 2019, url: 'https://revistas.fca.unesp.br/index.php/irriga/article/view/3907',
     resumo: 'Compara Hazen-Williams com Darcy-Weisbach em tubos de PVC e propõe um ajuste para o cálculo da perda de carga.' },
@@ -1311,17 +1316,18 @@ if (document.querySelector('[data-num]')) {
 (() => {
   const list = document.getElementById('artList');
   if (!list) return;
-  const host = u => new URL(u).hostname.replace(/^www\./, '');
+  const host = u => new URL(u, location.href).hostname.replace(/^www\./, '');
+  const alvo = a => a.interno ? '' : ' target="_blank" rel="noopener noreferrer"';
   list.innerHTML = ARTICLES.map((a, i) => `
     <article class="art">
       <span class="art__num">${String(i + 1).padStart(2, '0')}</span>
       <div class="art__body">
         <span class="art__tema">${a.tema}</span>
-        <h3 class="art__title"><a href="${a.url}" target="_blank" rel="noopener noreferrer">${a.title}</a></h3>
+        <h3 class="art__title"><a href="${a.url}"${alvo(a)}>${a.title}</a></h3>
         <p class="art__meta"><span class="notranslate" translate="no">${a.autores}</span> · ${a.fonte} · ${a.ano}${a.idioma === 'en' ? ' · <span class="art__lang">Em inglês</span>' : ''}</p>
         <p class="art__resumo">${a.resumo}</p>
       </div>
-      <a class="art__btn" href="${a.url}" target="_blank" rel="noopener noreferrer">${a.pdf ? 'Ler (PDF)' : 'Ler o artigo'} ↗<small>${host(a.url)}</small></a>
+      <a class="art__btn" href="${a.url}"${alvo(a)}>${a.pdf ? 'Ler (PDF)' : 'Ler o artigo'}${a.interno ? ' →<small>no PipeSystem</small>' : ` ↗<small>${host(a.url)}</small>`}</a>
     </article>`).join('') +
     `<a class="art art--add" href="#artigo-envio"><span class="art__plus">+</span><div class="art__body"><h3 class="art__title">Adicione seu Artigo Técnico Aqui</h3><p class="art__resumo">Anexe o arquivo ou indique o link do seu trabalho para publicarmos nesta seção.</p></div></a>`;
   const mags = document.getElementById('magList');
@@ -1549,8 +1555,8 @@ function ligaBuscaTopo(input) {
     add('Ferramentas on-line grátis', pick(WEB_TOOLS, t => [t.name, t.cat, t.tipo, t.desc || ''].join(' '),
       t => ({ href: t.url, ext: true, title: t.name, sub: `${t.cat} · ${new URL(t.url).hostname.replace(/^www\./, '')}` })));
 
-    add('Artigos técnicos', pick(ARTICLES, a => [a.tema, a.title, a.autores, a.fonte, a.resumo].join(' '),
-      a => ({ href: a.url, ext: true, title: a.title, sub: `${a.fonte} · ${a.ano}` })));
+    add('Artigos técnicos', pick(ARTICLES, a => [a.tema, a.title, a.autores, a.fonte, a.resumo, a.chaves || ''].join(' '),
+      a => ({ href: a.url, ext: !a.interno, title: a.title, sub: `${a.fonte} · ${a.ano}` })));
     add('Revistas especializadas', pick(MAGAZINES, m => [m.nome, m.pais, m.edicao, m.resumo, 'revista'].join(' '),
       m => ({ href: m.edicaoUrl || m.url, ext: true, title: `${m.nome} — ${m.edicao}`, sub: `Revista · ${m.pais}` })));
     add('Livros técnicos', pick(LIVROS, l => [l.titulo, l.autores, l.editora, l.tema, l.isbn, l.resumo, l.publico, ...l.chaves, 'livro', 'livros', 'literatura', 'bibliografia', 'livro técnico'].join(' '),
@@ -1748,7 +1754,7 @@ function ligaBuscaTopo(input) {
         .map(g => ({ href: '#normas', label: g.name, attrs: ` data-norm-mode="${tipo}" data-norm-group="${g.id}"` })), '#normas', ` data-norm-mode="${tipo}"`)).join(''),
     artigos: () => group('Notícias do setor', [{ href: '/noticias', label: 'Todas as notícias (atualizadas toda semana)' }, { href: '#ultimas-noticias', label: 'Últimas notícias' },
       { href: '/noticias#cursos', label: 'Cursos, treinamentos e eventos' }, { href: '/noticias#vagas', label: 'Vagas do setor' }], '/noticias') +
-      group('Artigos publicados', ARTICLES.map(a => ({ href: a.url, ext: true, label: a.tema })), '#artList') +
+      group('Artigos publicados', ARTICLES.map(a => ({ href: a.url, ext: !a.interno, label: a.tema })), '#artList') +
       group('Revistas especializadas', MAGAZINES.map(m => ({ href: m.edicaoUrl || m.url, ext: true, label: m.nome })), '#revistas') +
       group('Literatura: livros técnicos', LIVROS.map(l => ({ href: '#livro-' + l.id, label: l.titulo, attrs: ' data-novo' })), '#livros') +
       group('', [{ href: '#artigo-envio', label: 'Adicione seu artigo técnico aqui' }]),

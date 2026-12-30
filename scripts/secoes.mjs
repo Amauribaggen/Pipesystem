@@ -118,7 +118,7 @@ function contaArtigos(src) {
 // Índice de busca do texto das páginas (busca.json): cada trecho vai de um título (h2 a h4) ao seguinte, com o id
 // mais próximo para o link. A busca da página inicial carrega o arquivo só quando o visitante começa a digitar.
 function indiceBusca(out, D, secoes) {
-  const extras = [['/noticias', 'Notícias do setor'], ['/politica-editorial', 'Política editorial'], ['/termos', 'Termos de uso'], ['/privacidade', 'Política de privacidade'], ['/eventos/sessao-tecnica-2026-11-18', 'Eventos · Sessão técnica 18/11/2026']];
+  const extras = [['/noticias', 'Notícias do setor'], ['/politica-editorial', 'Política editorial'], ['/termos', 'Termos de uso'], ['/privacidade', 'Política de privacidade'], ['/eventos/sessao-tecnica-2026-11-18', 'Eventos · Sessão técnica 18/11/2026'], ['/artigos/integridade-flanges-en-10204', 'Artigo técnico · Flanges e certificados EN 10204']];
   for (const [path, nome] of extras) {
     try {
       const h = readFileSync(join(out, path.slice(1) + '.html'), 'utf8');
